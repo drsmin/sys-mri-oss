@@ -1,0 +1,119 @@
+package ${package};
+
+import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 옛 MCI HTTP 호환 입구 — SYS-MRI 현대화 에이전트가 넣었다(D-050). MCI 허브(또는 채널)는 바꾸지 않고 백엔드 주소만 이 앱으로 돌린다: 원본 MCI
+ * 어댑터와 같은 {@code /mci.do}(헤더 {@code X-MCI-IF-ID}, 폼 매개변수)를 받아 새 서비스를 부르고, 원본과 같은 Java 직렬화 HashMap
+ * ({@code rspCode} "00"·{@code body})을 돌려준다.
+ *
+ * <ul>
+ *   <li>인터페이스 표·응답 모양은 {@code sysmri/compat/mci/<인터페이스 ID>.json}(protocol http). {@code body} 는 원본 실행에서 적은
+ *       직렬화 모양(원본 클래스 쌍둥이·값 타입)으로 바꿔 보낸다.
+ *   <li>오류: 원본 어댑터는 서비스 예외를 잡지 않아 HTTP 500 이다 — 여기서도 던진다(업무 오류도 422 가 아니라 500).
+ *   <li>이 앱에 없는 인터페이스: {@code sysmri.compat.legacy-url} 이 있으면 원본 백엔드 {@code /mci.do} 로 헤더째 넘기고, 없으면 원본처럼
+ *       "등록되지 않은 MCI 인터페이스" 예외(500).
+ * </ul>
+ */
+@RestController
+public class LegacyMciGateway {
+
+  public static final String IF_HEADER = "X-MCI-IF-ID";
+  private static final String SHAPES = "classpath*:sysmri/compat/mci/*.json";
+
+  private final LegacyWire wire;
+  private final Map<String, JsonNode> routes;
+  private final String legacyUrl;
+  private final HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
+
+  public LegacyMciGateway(
+      ApplicationContext ctx, @Value("${sysmri.compat.legacy-url:}") String legacyUrl)
+      throws IOException {
+    this.wire = new LegacyWire(ctx);
+    this.legacyUrl = legacyUrl.endsWith("/") ? legacyUrl.substring(0, legacyUrl.length() - 1) : legacyUrl;
+    this.routes = LegacyWire.routes(SHAPES, "http", getClass().getClassLoader());
+  }
+
+  /** 이 앱이 받는 MCI HTTP 인터페이스 ID. */
+  public Set<String> codes() {
+    return Collections.unmodifiableSet(routes.keySet());
+  }
+
+  @RequestMapping("/mci.do")
+  public void handle(HttpServletRequest request, HttpServletResponse response) throws Exception {
+    String id = request.getHeader(IF_HEADER);
+    Map<String, Object> input = LegacyWire.params(request.getParameterMap());
+    JsonNode route = id == null ? null : routes.get(id);
+    if (route == null && !legacyUrl.isEmpty()) {
+      forward(request, input, response);
+      return;
+    }
+    if (route == null) {
+      throw new IllegalArgumentException("등록되지 않은 MCI 인터페이스: " + id);
+    }
+    HashMap<String, Object> result = new HashMap<>();
+    result.put("rspCode", "00");
+    result.put("body", body(route, input));
+    // 원본 어댑터는 Content-Type 을 정하지 않는다
+    ObjectOutputStream out = new ObjectOutputStream(response.getOutputStream());
+    out.writeObject(result);
+    out.flush();
+  }
+
+  /**
+   * 원본 모양으로 바꾼 서비스 결과. 서비스 예외는 던진다(원본 500) — 업무 오류(오류 코드가 있는 예외)는 새 REST API 의 422 처리(D-046)에 걸리지 않게
+   * 코드 없는 예외로 싸서 던진다.
+   */
+  public Object body(JsonNode route, Map<String, Object> input) throws Exception {
+    try {
+      return wire.wire(wire.call(route, input), route.get("data"), 0);
+    } catch (InvocationTargetException e) {
+      Throwable x = e.getTargetException();
+      if (LegacyWire.code(x) != null) {
+        throw new IllegalStateException("MCI 서비스 오류(원본 어댑터처럼 500): " + x.getMessage(), x);
+      }
+      if (x instanceof Exception ex) {
+        throw ex;
+      }
+      throw (Error) x;
+    }
+  }
+
+  /** 아직 옮기지 않은 인터페이스: X-MCI-* 헤더째 원본 백엔드로 넘기고 받은 것을 그대로 돌려준다. */
+  private void forward(HttpServletRequest request, Map<String, Object> input, HttpServletResponse response)
+      throws IOException, InterruptedException {
+    HttpRequest.Builder b =
+        HttpRequest.newBuilder(URI.create(legacyUrl + "/mci.do"))
+            .header("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
+            .POST(HttpRequest.BodyPublishers.ofString(LegacyWire.form(input), StandardCharsets.UTF_8));
+    for (Enumeration<String> names = request.getHeaderNames(); names.hasMoreElements(); ) {
+      String n = names.nextElement();
+      if (n.regionMatches(true, 0, "X-MCI-", 0, 6)) {
+        b.header(n, request.getHeader(n));
+      }
+    }
+    HttpResponse<byte[]> r = http.send(b.build(), HttpResponse.BodyHandlers.ofByteArray());
+    response.setStatus(r.statusCode());
+    r.headers().firstValue("Content-Type").ifPresent(response::setContentType);
+    response.getOutputStream().write(r.body());
+  }
+}

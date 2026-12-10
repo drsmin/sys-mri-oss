@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 가상 pom(D-094 벤치) — 공개 좌표를 빌린 최소 모양. 실제 pom 의 일부만 흉내 낸다 -->
+<project>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-test</artifactId>
+  <version>2.2.2.RELEASE</version>
+  <dependencies>
+    <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.12</version></dependency>
+  </dependencies>
+</project>

@@ -1,0 +1,43 @@
+# format = sysmri-python-stack/1
+# Python 패키지 → 기술 스택 분류·이름(D-107). 탭 구분: 이름 글롭(PEP 503 정규화 이름, 소문자·하이픈) 분류 이름. 위 줄이 먼저.
+# 맞는 줄이 없으면 LIBRARY <패키지 이름>. 이름의 {pkg} 는 그 패키지 이름. 은행 사내 패키지는 이 형식으로 줄을 더한다.
+django	FRAMEWORK	Django
+djangorestframework	FRAMEWORK	Django REST framework
+django-*	LIBRARY	{pkg}
+flask	FRAMEWORK	Flask
+flask-*	LIBRARY	{pkg}
+werkzeug	FRAMEWORK	Werkzeug
+fastapi	FRAMEWORK	FastAPI
+starlette	FRAMEWORK	Starlette
+pydantic	LIBRARY	Pydantic
+quart	FRAMEWORK	Quart
+sanic	FRAMEWORK	Sanic
+tornado	FRAMEWORK	Tornado
+aiohttp	FRAMEWORK	aiohttp
+pyramid	FRAMEWORK	Pyramid
+celery	MIDDLEWARE	Celery
+kombu	MIDDLEWARE	Kombu
+gunicorn	WAS	Gunicorn
+uvicorn	WAS	Uvicorn
+uwsgi	WAS	uWSGI
+waitress	WAS	Waitress
+hypercorn	WAS	Hypercorn
+sqlalchemy	PERSISTENCE	SQLAlchemy
+sqlmodel	PERSISTENCE	SQLModel
+alembic	PERSISTENCE	Alembic
+peewee	PERSISTENCE	peewee
+tortoise-orm	PERSISTENCE	Tortoise ORM
+psycopg2*	DBMS_DRIVER	psycopg2
+psycopg	DBMS_DRIVER	psycopg 3
+psycopg-binary	DBMS_DRIVER	psycopg 3
+asyncpg	DBMS_DRIVER	asyncpg
+pymysql	DBMS_DRIVER	PyMySQL
+mysqlclient	DBMS_DRIVER	mysqlclient
+cx-oracle	DBMS_DRIVER	cx_Oracle
+oracledb	DBMS_DRIVER	python-oracledb
+pyodbc	DBMS_DRIVER	pyodbc
+ibm-db	DBMS_DRIVER	ibm_db
+redis	DBMS_DRIVER	redis-py
+pymongo	DBMS_DRIVER	PyMongo
+jinja2	SCREEN	Jinja2
+mako	SCREEN	Mako

@@ -1,0 +1,57 @@
+# 모델 단가 기본표(D-114) — 오프라인. 1백만 토큰당 USD, 표준(일반) 요금, 짧은 문맥 기준.
+# 모델 = 입력, 출력, 캐시 읽기, 캐시 쓰기[, 바꿔 볼 싼 모델]
+#   캐시 읽기·쓰기를 비우면 입력의 0.1배·1배로 본다. 이름은 소문자, 제공자 앞머리(openai/ · anthropic. 등)를 떼고
+#   가장 긴 앞부분이 맞는 줄을 쓴다(gpt-5-mini-2025-08-07 → gpt-5-mini). 끝이 :free 인 이름(OpenRouter 무료)은 0.
+# 바꾸려면 결과서 기준 파일에 agent.price.<모델> = 입력, 출력, 캐시 읽기, 캐시 쓰기[, 대안] 을 적는다(이 표보다 먼저).
+# 출처(2026-12-05 확인): Anthropic 모델 표 · developers.openai.com/api/docs/pricing · aistudio.google.com/docs/pricing
+date = 2026-12-05
+
+# Anthropic — 캐시 쓰기(5분) = 입력 1.25배
+claude-fable-5-2 = 8, 40, 0.20, 10, claude-sonnet-5-5
+claude-fable-5-1 = 10, 50, 1.00, 12.5, claude-sonnet-5-5
+claude-fable-5 = 10, 50, 1.00, 12.5, claude-sonnet-5-5
+claude-opus-5-5 = 4, 20, 0.20, 5, claude-haiku-5-5
+claude-opus-5 = 5, 25, 0.50, 6.25, claude-haiku-5-5
+claude-opus-4-8 = 5, 25, 0.50, 6.25, claude-haiku-5-5
+claude-opus-4-7 = 5, 25, 0.50, 6.25, claude-haiku-5-5
+claude-opus-4-6 = 5, 25, 0.50, 6.25, claude-haiku-5-5
+claude-sonnet-5-5 = 2, 10, 0.10, 2.5, claude-haiku-5-5
+claude-sonnet-5 = 2, 10, 0.20, 2.5, claude-haiku-5-5
+claude-sonnet-4-6 = 3, 15, 0.30, 3.75, claude-haiku-5-5
+claude-haiku-5-5 = 0.10, 0.50, 0.01, 0.125
+claude-haiku-4-5 = 1, 5, 0.10, 1.25, claude-haiku-5-5
+
+# OpenAI — 캐시는 자동(쓰기 웃돈 없음)
+gpt-5.6-sol = 5, 30, 0.50, 5, gpt-5.6-luna
+gpt-5.6-terra = 2, 12, 0.20, 2, gpt-5.6-luna
+gpt-5.6-luna = 0.20, 1.20, 0.02, 0.20
+gpt-5.5-pro = 30, 180, 30, 30, gpt-5.5
+gpt-5.5 = 5, 30, 0.50, 5, gpt-5.4-mini
+gpt-5.4-pro = 30, 180, 30, 30, gpt-5.4
+gpt-5.4-mini = 0.75, 4.50, 0.075, 0.75, gpt-5.4-nano
+gpt-5.4-nano = 0.20, 1.25, 0.02, 0.20
+gpt-5.4 = 2.50, 15, 0.25, 2.50, gpt-5.4-mini
+gpt-5.2-pro = 21, 168, 21, 21, gpt-5.2
+gpt-5.2 = 1.75, 14, 0.175, 1.75, gpt-5-mini
+gpt-5.1 = 1.25, 10, 0.125, 1.25, gpt-5-mini
+gpt-5-pro = 15, 120, 15, 15, gpt-5
+gpt-5-mini = 0.25, 2, 0.025, 0.25, gpt-5-nano
+gpt-5-nano = 0.05, 0.40, 0.005, 0.05
+gpt-5 = 1.25, 10, 0.125, 1.25, gpt-5-mini
+gpt-4.1-mini = 0.40, 1.60, 0.10, 0.40, gpt-5-nano
+gpt-4.1 = 2, 8, 0.50, 2, gpt-4.1-mini
+gpt-4o-mini = 0.15, 0.60, 0.075, 0.15, gpt-5-nano
+gpt-4o = 2.50, 10, 1.25, 2.50, gpt-4o-mini
+o3 = 2, 8, 0.50, 2, gpt-5-mini
+
+# Google Gemini(유료 등급, 프롬프트 20만 토큰 이하) — 캐시 읽기 = 컨텍스트 캐싱 값, 저장 시간 요금은 넣지 않았다
+gemini-4-argon = 2, 10, 0.10, 2, gemini-3.5-flash-lite
+gemini-3.8-flash = 0.75, 3.75, 0.075, 0.75, gemini-3.5-flash-lite
+gemini-3.6-flash = 0.75, 3.75, 0.075, 0.75, gemini-3.5-flash-lite
+gemini-3.5-flash-lite = 0.30, 2.50, 0.03, 0.30
+gemini-3.1-pro = 2, 12, 0.20, 2, gemini-3.1-flash-lite
+gemini-3.1-flash-lite = 0.25, 1.50, 0.025, 0.25
+gemini-3-flash = 0.50, 3, 0.05, 0.50, gemini-3.1-flash-lite
+gemini-2.5-pro = 1.25, 10, 0.125, 1.25, gemini-2.5-flash
+gemini-2.5-flash-lite = 0.10, 0.40, 0.01, 0.10
+gemini-2.5-flash = 0.30, 2.50, 0.03, 0.30, gemini-2.5-flash-lite

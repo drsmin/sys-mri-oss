@@ -1,0 +1,69 @@
+SYS-MRI
+Copyright 2026 drsmin and the SYS-MRI contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+-------------------------------------------------------------------------------
+Third-party components
+-------------------------------------------------------------------------------
+
+The source tree does not vendor third-party code, except the original Maven POM
+files kept as analysis fixtures under benchmark/bom-sample/m2/ (Apache-2.0;
+JUnit 4 POM under EPL-1.0). Binary distributions (release archives, offline
+bundles) include the components below, each under its own license. Every
+bundle carries this NOTICE and LICENSES.csv (component, version, license and
+license URL), produced by scripts/offline/licenses.py.
+
+Apache License 2.0
+  Spring Framework, Spring Boot, Apache Tomcat (embedded), Apache PDFBox
+  (pdfbox, fontbox, xmpbox), pdfbox-graphics2d, Jackson, Guava, Micrometer,
+  SnakeYAML, sqlite-jdbc, Apache Log4j API, Apache Commons Logging,
+  Error Prone annotations, j2objc annotations, JSR-305 annotations.
+  Apache Tomcat, Apache PDFBox and the Spring projects ship their own NOTICE
+  files inside their jars (META-INF/NOTICE); those notices apply.
+
+Dual-licensed, used under Apache License 2.0
+  JavaParser (LGPL-3.0 or Apache-2.0)
+  JSqlParser (LGPL-2.1 or Apache-2.0)
+  Javassist (MPL-1.1, LGPL-2.1 or Apache-2.0)
+
+MIT License
+  SLF4J, Checker Framework qualifiers, Anthropic Java SDK,
+  React, React DOM, Cytoscape.js, cytoscape-elk, TanStack Table
+
+GNU Lesser General Public License 2.1 or later
+  openhtmltopdf (openhtmltopdf-core, openhtmltopdf-pdfbox)
+  https://github.com/openhtmltopdf/openhtmltopdf
+  Used unmodified as separate jar files; you may replace them with any
+  compatible version. Source is available from the URL above.
+
+Eclipse Public License 1.0 / LGPL 2.1
+  Logback (logback-core, logback-classic)
+
+Eclipse Public License 2.0
+  elkjs (bundled into the web UI JavaScript), https://github.com/kieler/elkjs
+  Jakarta Annotations API (EPL-2.0 or GPL-2.0 with Classpath Exception)
+
+Mozilla Public License 2.0 / Eclipse Public License 1.0
+  H2 Database Engine (runtime, used for test databases)
+
+SIL Open Font License 1.1
+  Pretendard (web UI font), NanumGothic (PDF report font, offline bundle)
+
+GNU General Public License 2.0 with Classpath Exception
+  Eclipse Temurin JRE (offline "full" bundle only), https://adoptium.net
+  Its license and notices are kept unchanged in the bundled jre/legal/ folder.
+
+-------------------------------------------------------------------------------
+Data
+-------------------------------------------------------------------------------
+
+Vulnerability data (offline CVE bundle, built by `sysmri vuln-bundle` from
+OSV.dev, https://osv.dev). OSV aggregates advisories from many sources, each
+under its own terms; for example the GitHub Advisory Database and the PyPA
+Advisory Database are licensed CC-BY-4.0. See
+https://google.github.io/osv.dev/data/ for the per-source licenses. Bundles that
+include this data must keep this attribution.
+
+Spring Boot BOM version tables (sysmri-bom/1) are facts extracted from the
+published Maven POMs of the Spring Boot project (Apache-2.0).

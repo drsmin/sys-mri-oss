@@ -1,0 +1,21 @@
+# AC-13: 분석 결과에 나와야 할 기술 스택과 근거 위치. 같은 항목의 근거가 여럿이면 줄도 여럿.
+category	name	version	file	line	snippet
+LANGUAGE	Java	1.6	bank-core/pom.xml	11	<java.version>1.6</java.version>
+LANGUAGE	Java	1.6	bank-channel/pom.xml	11	<java.version>1.6</java.version>
+FRAMEWORK	Spring Framework	4.3.30.RELEASE	bank-core/pom.xml	12	<spring.version>4.3.30.RELEASE</spring.version>
+FRAMEWORK	Spring Framework	4.3.30.RELEASE	bank-channel/pom.xml	12	<spring.version>4.3.30.RELEASE</spring.version>
+PERSISTENCE	iBATIS SqlMap	2.3.4.726	bank-core/pom.xml	20	<artifactId>ibatis-sqlmap</artifactId><version>2.3.4.726</version>
+PERSISTENCE	JDBC (JSP 스크립틀릿 직접)	-	bank-channel/src/main/webapp/WEB-INF/jsp/branch/branchList.jsp	22	conn.prepareStatement(
+DBMS	Oracle	-	bank-core/src/main/resources/config/jdbc.properties	3	jdbc.url=jdbc:oracle:thin:
+DBMS_DRIVER	ojdbc6	11.2.0.4	bank-core/pom.xml	22	<artifactId>ojdbc6</artifactId><version>11.2.0.4</version>
+CONNECTION_POOL	commons-dbcp	1.4	bank-core/pom.xml	21	<artifactId>commons-dbcp</artifactId><version>1.4</version>
+LIBRARY	Jackson Databind	2.6.7	bank-channel/pom.xml	18	<artifactId>jackson-databind</artifactId><version>2.6.7</version>
+LIBRARY	JSTL	1.2	bank-channel/pom.xml	19	<artifactId>jstl</artifactId><version>1.2</version>
+LIBRARY	jQuery	1.8.3	bank-channel/src/main/webapp/WEB-INF/jsp/transfer/transferHistList.jsp	7	jquery-1.8.3.min.js
+SERVLET	Servlet API	2.5	bank-core/src/main/webapp/WEB-INF/web.xml	5	version="2.5"
+MIDDLEWARE	MCI (HTTP 허브)	-	bank-channel/src/main/resources/config/channel.properties	5	mci.hub.url=
+MIDDLEWARE	MCI (TCP 고정길이 전문)	-	bank-channel/src/main/resources/config/channel.properties	7	mci.tcp.host=
+MIDDLEWARE	거래 게이트웨이 (거래코드)	-	bank-channel/src/main/resources/config/channel.properties	3	core.url=
+SCREEN	JSP	-	bank-channel/src/main/webapp/WEB-INF/jsp/account/accountList.jsp	1	<%@ page contentType
+SCREEN	가상 RIA XML	-	bank-channel/src/main/webapp/screens/TR/TR0201.xml	7	<Screen id="TR0201"
+SCREEN	가상 XML 화면 B형	-	bank-channel/src/main/webapp/xscreens/ACC/ACC0102.xml	6	<form id="ACC0102"

@@ -1,0 +1,2 @@
+queryid,calls,total_exec_time,mean_exec_time,max_exec_time,rows,query
+-812345678901,52000,12400.5,0.238,12.1,52000,SELECT COUNT(*) FROM TB_CUSTOMER WHERE CUST_NO = $1

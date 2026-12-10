@@ -1,0 +1,9 @@
+# AC-15: 현대화 난이도 상대 순서. easier 의 점수가 harder 보다 낮아야 한다(같으면 실패). 거래 = 진입점 하나(FR-80).
+easier	harder	reason
+jsp:/WEB-INF/jsp/account/accountList.jsp	jsp:/WEB-INF/jsp/account/balance.jsp	정형 P01 vs 서비스 누락 비정형
+jsp:/WEB-INF/jsp/account/accountList.jsp	jsp:/WEB-INF/jsp/branch/branchList.jsp	정형 vs JSP 직접 JDBC(미분류)
+jsp:/WEB-INF/jsp/account/accountList.jsp	jsp:/WEB-INF/jsp/main/mainWidget.jsp	정형 vs 채널 우회
+jsp:/WEB-INF/jsp/account/accountList.jsp	jsp:/WEB-INF/jsp/transfer/transferHistList.jsp	거래코드 vs MCI HTTP 경유(외부 연동 1개 추가)
+jsp:/WEB-INF/jsp/account/accountList.jsp	xscr:/xscreens/ACC/ACC0102.xml	거래코드 vs MCI TCP 고정길이 전문(같은 전문 두 정의)
+jsp:/WEB-INF/jsp/transfer/transferHistList.jsp	xscr:/xscreens/ACC/ACC0102.xml	MCI HTTP 조회 vs MCI TCP 전문 + WRITE
+jsp:/WEB-INF/jsp/account/accountList.jsp	ria:/screens/TR/TR0201.xml	조회 1 SQL vs 거래 2개·SQL 5개·WRITE 2 테이블

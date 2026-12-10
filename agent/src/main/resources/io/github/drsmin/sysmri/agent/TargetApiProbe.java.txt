@@ -1,0 +1,190 @@
+package sysmri.probe;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import javax.sql.DataSource;
+import org.h2.jdbcx.JdbcDataSource;
+import org.springframework.context.MessageSource;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.annotation.ClassPathBeanDefinitionScanner;
+import org.springframework.context.support.ReloadableResourceBundleMessageSource;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.converter.ByteArrayHttpMessageConverter;
+import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.http.converter.ResourceHttpMessageConverter;
+import org.springframework.http.converter.StringHttpMessageConverter;
+import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.converter.support.AllEncompassingFormHttpMessageConverter;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.stereotype.Controller;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+
+/**
+ * SYS-MRI 차등 검증용 새 코드 REST 실행기(D-095). 생성 코드의 base 패키지를 스캔해({@code @SpringBootApplication} 은 빼고)
+ * DataSource·JdbcClient·NamedParameterJdbcTemplate·JdbcTemplate·트랜잭션 관리자({@code @Transactional}·TransactionTemplate)와,
+ * 생성 코드가 메시지 묶음({@code messages/*.properties})을 실었고 {@code messageSource} 빈을 따로 두지 않았으면 그 묶음의 MessageSource 를 넣는다.
+ * 그 컨텍스트의 {@code @Controller}·{@code @RestController} 빈 전부와 {@code @ControllerAdvice} 빈을 MockMvc(standalone)에 올려 원본과
+ * 같은 HTTP 요청(메서드·경로·쿼리·JSON 본문)을 보낸다. 결과 = {@code status} + 응답 본문 {@code body}. 처리기가 못 잡은 예외는
+ * {@code status 500, body SYSTEM_ERROR}(원본 실행기와 같은 규칙).
+ */
+public final class TargetApiProbe implements Function<Map<String, Object>, Map<String, Object>> {
+
+  private static final String BOOT_APP = "org.springframework.boot.autoconfigure.SpringBootApplication";
+
+  private final MockMvc mvc;
+  private final ObjectMapper json;
+  private final ObjectMapper reader;
+
+  public TargetApiProbe(Map<String, String> config, List<String> setupSql) throws Exception {
+    quiet();
+    JdbcDataSource ds = new JdbcDataSource();
+    ds.setURL(config.get("jdbc.url"));
+    ds.setUser("sa");
+    ds.setPassword("");
+    try (Connection con = ds.getConnection(); Statement st = con.createStatement()) {
+      for (String sql : setupSql) {
+        st.execute(sql);
+      }
+    }
+    AnnotationConfigApplicationContext ctx = new AnnotationConfigApplicationContext();
+    ctx.setClassLoader(getClass().getClassLoader());
+    ctx.registerBean("dataSource", DataSource.class, () -> ds);
+    ctx.registerBean(JdbcClient.class, () -> JdbcClient.create(ds));
+    ctx.registerBean(NamedParameterJdbcTemplate.class, () -> new NamedParameterJdbcTemplate(ds));
+    ctx.registerBean(JdbcTemplate.class, () -> new JdbcTemplate(ds));
+    DataSourceTransactionManager txm = new DataSourceTransactionManager(ds);
+    ctx.registerBean("transactionManager", PlatformTransactionManager.class, () -> txm);
+    ctx.registerBean(TransactionTemplate.class, () -> new TransactionTemplate(txm));
+    ctx.register(Transactions.class);
+    ClassPathBeanDefinitionScanner scanner = new ClassPathBeanDefinitionScanner(ctx);
+    scanner.setResourceLoader(ctx);
+    scanner.addExcludeFilter((r, f) -> r.getAnnotationMetadata().hasAnnotation(BOOT_APP));
+    scanner.scan(config.get("target.package"));
+    List<String> bundles = new ArrayList<>();
+    for (String b : config.getOrDefault("messages.basenames", "").split("\n")) {
+      if (!b.isBlank()) {
+        bundles.add(b.strip());
+      }
+    }
+    if (!bundles.isEmpty() && !ctx.containsBeanDefinition("messageSource")) {
+      ReloadableResourceBundleMessageSource m = new ReloadableResourceBundleMessageSource();
+      m.setBasenames(bundles.toArray(String[]::new));
+      m.setDefaultEncoding("UTF-8");
+      m.setFallbackToSystemLocale(false);
+      m.setUseCodeAsDefaultMessage(true);
+      ctx.registerBean("messageSource", MessageSource.class, () -> m);
+    }
+    ctx.refresh();
+    List<Object> controllers = new ArrayList<>(ctx.getBeansWithAnnotation(Controller.class).values());
+    if (controllers.isEmpty()) {
+      throw new IllegalStateException(
+          "base 패키지 " + config.get("target.package") + " 에 @RestController 빈이 없다");
+    }
+    List<Object> advices = new ArrayList<>(ctx.getBeansWithAnnotation(ControllerAdvice.class).values());
+    json =
+        Jackson2ObjectMapperBuilder.json()
+            .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+            .build();
+    reader = new ObjectMapper().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
+    List<HttpMessageConverter<?>> converters =
+        List.of(
+            new ByteArrayHttpMessageConverter(),
+            new StringHttpMessageConverter(StandardCharsets.UTF_8),
+            new ResourceHttpMessageConverter(),
+            new AllEncompassingFormHttpMessageConverter(),
+            new MappingJackson2HttpMessageConverter(json));
+    mvc =
+        MockMvcBuilders.standaloneSetup(controllers.toArray())
+            .setControllerAdvice(advices.toArray())
+            .setMessageConverters(converters.toArray(HttpMessageConverter<?>[]::new))
+            .build();
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public Map<String, Object> apply(Map<String, Object> input) {
+    Map<String, Object> out = new LinkedHashMap<>();
+    try {
+      MockHttpServletRequestBuilder rb =
+          MockMvcRequestBuilders.request(
+              HttpMethod.valueOf(String.valueOf(input.get("method"))),
+              java.net.URI.create(String.valueOf(input.get("path"))));
+      Object query =
+          input.get("query") == null ? null : reader.readValue(String.valueOf(input.get("query")), Map.class);
+      if (query instanceof Map<?, ?> q) {
+        for (Map.Entry<?, ?> e : q.entrySet()) {
+          if (e.getValue() instanceof List<?> l) {
+            l.forEach(v -> rb.param(String.valueOf(e.getKey()), String.valueOf(v)));
+          } else if (e.getValue() != null) {
+            rb.param(String.valueOf(e.getKey()), String.valueOf(e.getValue()));
+          }
+        }
+      }
+      if (input.containsKey("body")) {
+        rb.contentType(MediaType.APPLICATION_JSON)
+            .content(String.valueOf(input.get("body")).getBytes(StandardCharsets.UTF_8));
+      }
+      rb.characterEncoding("UTF-8");
+      MockHttpServletResponse r;
+      try {
+        r = mvc.perform(rb).andReturn().getResponse();
+      } catch (Exception e) {
+        out.put("status", 500);
+        out.put("body", "SYSTEM_ERROR");
+        return out;
+      }
+      out.put("status", r.getStatus());
+      String text = r.getContentAsString(StandardCharsets.UTF_8);
+      Object body = text;
+      if (!text.isEmpty()) {
+        try {
+          body = reader.readValue(text, Object.class);
+        } catch (Exception notJson) {
+          body = text;
+        }
+      }
+      out.put("body", body);
+      return out;
+    } catch (Exception e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  /** MockMvc 가 케이스마다 찍는 INFO 로그를 끈다(Boot 기본 logback 이 있을 때만 — 없으면 그대로). */
+  private static void quiet() {
+    try {
+      Object root =
+          Class.forName("org.slf4j.LoggerFactory").getMethod("getLogger", String.class).invoke(null, "ROOT");
+      Class<?> level = Class.forName("ch.qos.logback.classic.Level");
+      root.getClass().getMethod("setLevel", level).invoke(root, level.getField("WARN").get(null));
+    } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+      // logback 이 아니면 로그 설정은 손대지 않는다
+    }
+  }
+
+  /** {@code @Transactional} 을 켠다(Spring Boot 자동 구성 없이, Boot 처럼 클래스 프록시). */
+  @EnableTransactionManagement(proxyTargetClass = true)
+  static class Transactions {}
+}

@@ -1,0 +1,19 @@
+모은 거래: AC0101, TR0201, BNKACC0102
+실행 클래스 패키지: com.bank.modern · Spring Boot 3.4.5
+공통 포트: 없음
+공통 타입: 없음
+테스트 지원 파일: com.bank.modern.characterization ← AC0101, TR0201, BNKACC0102
+뺀 실행 클래스: AC0101: src/main/java/com/bank/modern/ac0101/Ac0101Application.java
+뺀 실행 클래스: AC0101: src/main/java/com/bank/modern/ac0101/ServletInitializer.java (외부 WAS 진입)
+뺀 실행 클래스: AC0101: src/main/java/com/bank/modern/ac0101/compat/LegacyTxGateway.java (단일 거래 호환 입구)
+뺀 실행 클래스: AC0101: src/main/java/com/bank/modern/ac0101/compat/LegacyWire.java (단일 거래 호환 입구)
+뺀 실행 클래스: TR0201: src/main/java/com/bank/modern/tr0201/ServletInitializer.java (외부 WAS 진입)
+뺀 실행 클래스: TR0201: src/main/java/com/bank/modern/tr0201/Tr0201Application.java
+뺀 실행 클래스: TR0201: src/main/java/com/bank/modern/tr0201/compat/LegacyTxGateway.java (단일 거래 호환 입구)
+뺀 실행 클래스: TR0201: src/main/java/com/bank/modern/tr0201/compat/LegacyWire.java (단일 거래 호환 입구)
+뺀 실행 클래스: BNKACC0102: src/main/java/com/bank/modern/bnkacc0102/Bnkacc0102Application.java
+뺀 실행 클래스: BNKACC0102: src/main/java/com/bank/modern/bnkacc0102/ServletInitializer.java (외부 WAS 진입)
+뺀 실행 클래스: BNKACC0102: src/main/java/com/bank/modern/bnkacc0102/compat/LegacyMciGateway.java (단일 거래 호환 입구)
+뺀 실행 클래스: BNKACC0102: src/main/java/com/bank/modern/bnkacc0102/compat/LegacyMciTcpListener.java (단일 거래 호환 입구)
+뺀 실행 클래스: BNKACC0102: src/main/java/com/bank/modern/bnkacc0102/compat/LegacyWire.java (단일 거래 호환 입구)
+파일 47개 → <작업 폴더>/04-assemble/app (mvn test 로 거래별 특성 테스트)

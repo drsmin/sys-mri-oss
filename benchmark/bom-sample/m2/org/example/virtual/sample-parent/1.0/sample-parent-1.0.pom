@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 가상 pom(D-094 벤치) — 부모의 dependencyManagement 가 범위(test)를 정하고 자식은 범위 없이 적는 모양(실제 netty-parent·netty-buffer) -->
+<project>
+  <groupId>org.example.virtual</groupId>
+  <artifactId>sample-parent</artifactId>
+  <version>1.0</version>
+  <packaging>pom</packaging>
+  <dependencyManagement>
+    <dependencies>
+      <dependency><groupId>org.example.virtual</groupId><artifactId>managed-test-only</artifactId><version>1.0</version><scope>test</scope></dependency>
+    </dependencies>
+  </dependencyManagement>
+</project>

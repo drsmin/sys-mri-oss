@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vbank.inquiry.branch.BranchMapper">
+
+  <select id="selectBranchList" resultType="com.vbank.inquiry.branch.BranchDto">
+SELECT BRANCH_CD, BRANCH_NM, REGION, TEL_NO
+FROM   TB_BRANCH
+WHERE  USE_YN = 'Y'
+<if test="region != null">
+AND    REGION = #{region}</if>
+ORDER BY BRANCH_CD
+  </select>
+</mapper>

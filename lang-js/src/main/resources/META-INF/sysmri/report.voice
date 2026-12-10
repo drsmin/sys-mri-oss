@@ -1,0 +1,32 @@
+# JavaScript·TypeScript(React·Next.js) 결과서 말투(D-111). 바탕은 core default.voice.
+format = sysmri-report-voice/1
+
+[js]
+when = language:js
+label = JavaScript·TypeScript
+patterns = JS*
+term.screen = 화면·라우트
+term.card.entry = 화면·API·액션
+term.part.entry = 화면 라우트(Next.js app·pages, React Router, TanStack Router)·API 라우트·서버 액션
+term.part.type = 클래스·메서드 객체
+term.part.function = 컴포넌트·훅·함수
+term.part.query = 소스 안 SQL(sql 태그 템플릿·query)·ORM 조작(Prisma·TypeORM·Mongoose·Drizzle·Sequelize)
+term.part.dao = 데이터 함수(lib/data·db·repository)
+term.part.controller = 라우트 핸들러·API 호출 함수
+term.flowmap.columns = 화면(라우트·API 호출), 연계(게이트웨이), 처리(라우트 핸들러·서버 액션·데이터 함수), DB
+term.stage.CH_CONTROLLER = 서버 컨트롤러
+term.stage.DAO = 데이터 함수
+glossary.entry = 진입점 | 사용자가 여는 화면 라우트(URL), 화면이 부르는 API 라우트(Route Handler·pages/api), 폼이 부르는 서버 액션('use server')
+glossary.orm = ORM | 클래스·스키마로 테이블을 다루는 방식(Prisma·TypeORM·Mongoose·Drizzle·Sequelize). 모델 조작(prisma.user.findMany()·this.userRepository.find()·User.findById()·db.insert(users))을 그 모델이 맵핑된 테이블·컬렉션의 CRUD 로 센다. MongoDB 컬렉션도 테이블로 보인다
+text.overview.purpose = 이 결과서는 대상 시스템의 JavaScript·TypeScript 소스와 의존성 파일(package.json·잠금 파일)을 정적 분석해 만든 코드 그래프로부터 기술 스택, 구조, 화면 흐름, 패턴, 데이터 접근(CRUD), 현대화 난이도를 정리한다. 앱을 빌드·실행하지 않고(Node 설치 없이) 원문만 읽으므로 운영 영향이 없고, 같은 원문이면 언제 다시 만들어도 같은 결과가 나온다.
+text.overview.method = 언어 플러그인이 .js·.jsx·.ts·.tsx 와 package.json·잠금 파일을 읽어 화면 라우트(Next.js app·pages 폴더 규칙, React Router·TanStack Router 선언) → 컴포넌트·훅 → API 호출(fetch·axios·생성 클라이언트) → 서버 API(같이 분석한 백엔드·Next.js API) → SQL·ORM 조작 → 테이블 연결을 만든다. 연결마다 근거 위치(파일:줄)와 신뢰도(높음·중간·낮음)를 남기고, 낮음은 결과서에서 후보(?)로 표시한다. 패턴 분류·난이도는 공개된 규칙·가중치 파일로 계산하며 부록에 공식을 싣는다.
+text.structure.intro = 모듈은 package.json 이 있는 폴더 단위다. 진입점은 사용자가 여는 화면 라우트(URL), 화면이 부르는 API 라우트, 폼이 부르는 서버 액션이다.
+text.flows.intro = 화면·API·서버 액션마다 그 뒤 호출(컴포넌트 그리기·훅·함수 호출·API 호출)을 따라가 단계(화면 → API 호출 → 서버 API → 핸들러 → 데이터 함수 → SQL → 테이블)와 닿는 테이블을 정리했다. 거래 {transactions}건.
+text.data.intro = 화면·API·서버 액션이 어떤 테이블을 어떻게 쓰는지(C 생성·R 조회·U 변경·D 삭제) 보인다. ORM 조작은 그 모델이 맵핑된 테이블·컬렉션으로 센다. 테이블 {tables}개 · 진입점 {screens}개. ? 는 후보 연결.
+text.data.tables.note = 쓰는 화면이 여럿인 테이블은 현대화 때 함께 옮기거나 공통 데이터 함수·API 로 묶는다.
+text.sql.intro = 분석이 모은 SQL {total}개(sql 태그 템플릿·query 문자열과 ORM 조작)에 정적 규칙을 걸었다. ORM 조작은 SQL 본문이 없어 문장 규칙이 걸리지 않는다. 소견 {count}건, 소견이 있는 SQL {sqls}개. 실행 계획과 데이터 양은 보지 않았으므로 '느리다'가 아니라 '느려질 수 있는 모양'이다.
+finding.stack.flagged.action = 보안 패치가 끊긴 기술부터 교체 계획을 세운다(예: Node.js 22·24 LTS, 지원 중인 Next.js 15·16, React 18 이상 createRoot 방식). 현대화 난이도의 기술 부채 항목이 이 목록에서 나온다.
+finding.pattern.unclassified.action = 화면이 서버 API 없이 끝나거나(백엔드를 함께 분석하지 않음), 컴포넌트가 데이터 접근을 직접 하는 구조인지 확인하고 필요하면 API 호출 함수·데이터 함수 계층으로 분리한다. 백엔드 소스를 같은 폴더에 두고 다시 분석하면 화면 → 서버 API 가 이어진다.
+finding.front.secret.action = 화면 번들(.js)은 누구나 내려받아 볼 수 있다. 키는 Route Handler·서버 액션·백엔드 API 로 옮겨 서버에서만 쓰고(Next.js 는 NEXT_PUBLIC_ 없는 환경 변수·server-only), 이미 배포된 키는 폐기·재발급한다.
+finding.front.fetch.loop.action = 목록 수만큼 왕복이 생긴다(네트워크 N+1). 여러 건을 한 번에 받는 API 로 바꾸거나, 꼭 따로 불러야 하면 Promise.all 로 병렬로 묶는다. Next.js 면 서버 컴포넌트에서 한 번에 읽어 내려준다.
+finding.front.client.large.action = 'use client' 경계가 크면 그 아래 전부가 번들로 간다. 상호작용이 필요한 작은 부분만 클라이언트 컴포넌트로 떼고, 나머지는 서버 컴포넌트·작은 컴포넌트로 나눈다(next/dynamic 지연 로딩).

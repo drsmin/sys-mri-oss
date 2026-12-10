@@ -1,0 +1,21 @@
+규칙: java-default@2026.11.30 (lang-java-0.1.0-SNAPSHOT.jar)
+거래 7개 · 비정형 43% · 검토 대기 3건 (임계값 80%)
+  P01 JSP 폼 → 채널 MVC → 거래코드 — 거래 3 (완전 1) · 평균 91%
+      SCREEN_JSP > CH_CONTROLLER > {TX} > SERVICE > DAO > QUERY > TABLE
+  P02 RIA XML → 거래코드 직행 — 거래 1 (완전 1) · 평균 100%
+      SCREEN_RIA > {TX} > SERVICE > DAO > QUERY > TABLE
+  P03 JSP+Ajax → 채널 JSON → MCI HTTP — 거래 1 (완전 1) · 평균 100%
+      SCREEN_JSP > CH_CONTROLLER > {MCI_HTTP} > SERVICE > DAO > QUERY > TABLE
+  P04 XML 화면 → 채널 → MCI TCP 전문 — 거래 1 (완전 1) · 평균 100%
+      SCREEN_XML > CH_CONTROLLER > {MCI_TCP} > SERVICE > DAO > QUERY > TABLE
+  P05 단일 앱 Spring MVC 3계층 — 거래 0 (완전 0) · 평균 0%
+      SCREEN_JSP > CH_CONTROLLER > SERVICE > DAO > QUERY > TABLE
+  P06 배치 → (서비스) → DAO — 거래 0 (완전 0) · 평균 0%
+      BATCH_JOB > SERVICE? > DAO > QUERY > TABLE
+  P07 REST API → 컨트롤러 → 서비스 → DAO — 거래 0 (완전 0) · 평균 0%
+      API_ENDPOINT > CH_CONTROLLER > SERVICE > DAO > QUERY > TABLE
+  P08 REST API → 컨트롤러 → 서비스(SqlSession 직접) — 거래 0 (완전 0) · 평균 0%
+      API_ENDPOINT > CH_CONTROLLER > SERVICE > QUERY > TABLE
+  P09 배치 → 서비스(SqlSession 직접) — 거래 0 (완전 0) · 평균 0%
+      BATCH_JOB > SERVICE > QUERY > TABLE
+  미분류 jsp:/WEB-INF/jsp/branch/branchList.jsp — SCREEN_JSP > QUERY > TABLE

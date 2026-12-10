@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN"
+    "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="transfer">
+
+    <!-- 테이블이 아니라 시퀀스. DUAL 은 TABLE 노드로 만들지 않는다. -->
+    <select id="selectNextTrnSeq" resultClass="long">
+        SELECT SEQ_TRANSFER.NEXTVAL FROM DUAL
+    </select>
+
+    <insert id="insertTransferHist" parameterClass="com.bank.transfer.vo.TransferVO">
+        INSERT INTO TB_TRANSFER_HIST (
+               TRN_SEQ, FROM_ACCT_NO, TO_ACCT_NO, AMOUNT, MEMO, TRN_DTM
+        ) VALUES (
+               #trnSeq#, #fromAcctNo#, #toAcctNo#, #amount#, #memo#, SYSDATE
+        )
+    </insert>
+
+    <select id="selectTransferHistList" parameterClass="java.util.Map"
+            resultClass="com.bank.transfer.vo.TransferVO">
+        SELECT H.TRN_SEQ      AS trnSeq,
+               H.FROM_ACCT_NO AS fromAcctNo,
+               H.TO_ACCT_NO   AS toAcctNo,
+               H.AMOUNT       AS amount,
+               H.MEMO         AS memo
+          FROM TB_TRANSFER_HIST H
+         WHERE (H.FROM_ACCT_NO = #acctNo# OR H.TO_ACCT_NO = #acctNo#)
+           AND H.TRN_DTM &gt;= TO_DATE(#fromDt#, 'YYYYMMDD')
+           AND H.TRN_DTM &lt;  TO_DATE(#toDt#, 'YYYYMMDD') + 1
+         ORDER BY H.TRN_SEQ DESC
+    </select>
+
+    <!-- 수수료(StandardFeePolicy): 금액 구간 표 -->
+    <select id="selectFeeRule" parameterClass="long" resultClass="java.util.HashMap">
+        SELECT R.FEE_AMT
+          FROM TB_FEE_RULE R
+         WHERE #value# BETWEEN R.MIN_AMT AND R.MAX_AMT
+    </select>
+
+    <!-- VIP 등급(VipFeePolicy, 도입 대기) -->
+    <select id="selectVipGrade" parameterClass="java.lang.String" resultClass="java.lang.String">
+        SELECT G.GRADE_CD
+          FROM TB_VIP_GRADE G
+         INNER JOIN TB_ACCOUNT A ON A.CUST_NO = G.CUST_NO
+         WHERE A.ACCT_NO = #value#
+    </select>
+
+</sqlMap>

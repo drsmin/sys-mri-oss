@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CLI 로그: 경고 이상만. PDF 렌더러(PDFBox)의 대체 글꼴 경고는 결과와 상관없어 감춘다(D-063). -->
+<configuration>
+  <appender name="ERR" class="ch.qos.logback.core.ConsoleAppender">
+    <target>System.err</target>
+    <encoder><pattern>%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern></encoder>
+  </appender>
+  <logger name="org.apache.pdfbox" level="ERROR"/>
+  <logger name="org.apache.fontbox" level="ERROR"/>
+  <root level="WARN"><appender-ref ref="ERR"/></root>
+</configuration>

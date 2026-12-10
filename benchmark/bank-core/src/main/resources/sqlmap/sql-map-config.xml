@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMapConfig PUBLIC "-//ibatis.apache.org//DTD SQL Map Config 2.0//EN"
+    "http://ibatis.apache.org/dtd/sql-map-config-2.dtd">
+<sqlMapConfig>
+    <settings useStatementNamespaces="true" cacheModelsEnabled="false"/>
+    <!-- 데이터소스는 Spring(context-common.xml)이 넣는다 -->
+    <sqlMap resource="sqlmap/account/Account_SqlMap.xml"/>
+    <sqlMap resource="sqlmap/transfer/Transfer_SqlMap.xml"/>
+</sqlMapConfig>

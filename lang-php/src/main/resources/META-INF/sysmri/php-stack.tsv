@@ -1,0 +1,42 @@
+# format = sysmri-php-stack/1
+# Composer 패키지 → 기술 스택 분류·이름(D-142). 탭 구분: 이름 글롭(vendor/package 소문자) 분류 이름. 위 줄이 먼저.
+# 맞는 줄이 없으면 LIBRARY <패키지 이름>. {pkg} 는 그 패키지 이름. 사내 패키지는 이 형식으로 줄을 더한다.
+laravel/framework	FRAMEWORK	Laravel
+laravel/lumen-framework	FRAMEWORK	Lumen
+laravel/octane	WAS	Laravel Octane
+laravel/*	LIBRARY	{pkg}
+illuminate/database	PERSISTENCE	Eloquent(Illuminate Database)
+illuminate/*	LIBRARY	{pkg}
+symfony/framework-bundle	FRAMEWORK	Symfony
+symfony/http-kernel	FRAMEWORK	Symfony HttpKernel
+symfony/twig-bundle	SCREEN	Twig(Symfony)
+symfony/*	LIBRARY	{pkg}
+slim/slim	FRAMEWORK	Slim
+codeigniter4/framework	FRAMEWORK	CodeIgniter 4
+codeigniter/framework	FRAMEWORK	CodeIgniter 3
+cakephp/cakephp	FRAMEWORK	CakePHP
+yiisoft/yii2	FRAMEWORK	Yii 2
+laminas/laminas-mvc	FRAMEWORK	Laminas MVC
+zendframework/zendframework	FRAMEWORK	Zend Framework
+zendframework/*	LIBRARY	{pkg}
+laminas/*	LIBRARY	{pkg}
+doctrine/orm	PERSISTENCE	Doctrine ORM
+doctrine/dbal	PERSISTENCE	Doctrine DBAL
+doctrine/doctrine-bundle	PERSISTENCE	DoctrineBundle
+doctrine/mongodb-odm	PERSISTENCE	Doctrine MongoDB ODM
+propel/propel	PERSISTENCE	Propel
+jenssegers/mongodb	PERSISTENCE	Laravel MongoDB
+mongodb/mongodb	DBMS_DRIVER	MongoDB PHP 라이브러리
+predis/predis	DBMS_DRIVER	Predis(Redis)
+phpredis/phpredis	DBMS_DRIVER	phpredis
+twig/twig	SCREEN	Twig
+smarty/smarty	SCREEN	Smarty
+livewire/livewire	SCREEN	Livewire
+inertiajs/inertia-laravel	SCREEN	Inertia(Laravel)
+filament/filament	SCREEN	Filament
+php-amqplib/php-amqplib	MIDDLEWARE	RabbitMQ(php-amqplib)
+enqueue/*	MIDDLEWARE	{pkg}
+aws/aws-sdk-php	LIBRARY	AWS SDK for PHP
+guzzlehttp/guzzle	LIBRARY	Guzzle
+monolog/monolog	LIBRARY	Monolog
+phpunit/phpunit	LIBRARY	PHPUnit

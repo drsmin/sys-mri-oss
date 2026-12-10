@@ -1,0 +1,95 @@
+# 생성 규칙: benchmark/expected/README.md. 줄 번호는 snippet 이 그 줄에 있는지 테스트가 검사한다.
+id	kind	file	line	snippet
+jsp:/WEB-INF/jsp/account/accountList.jsp	ENTRYPOINT	bank-channel/src/main/webapp/WEB-INF/jsp/account/accountList.jsp	6	<title>계좌 조회</title>
+ria:/screens/TR/TR0201.xml	ENTRYPOINT	bank-channel/src/main/webapp/screens/TR/TR0201.xml	7	<Screen id="TR0201"
+java:com.bank.channel.account.web.AccountController#list	FUNCTION	bank-channel/src/main/java/com/bank/channel/account/web/AccountController.java	27	public String list(
+java:com.bank.channel.common.tx.TxClient#call	FUNCTION	bank-channel/src/main/java/com/bank/channel/common/tx/TxClient.java	27	public Map call(
+java:com.bank.channel.common.tx.TxClient#encode	FUNCTION	bank-channel/src/main/java/com/bank/channel/common/tx/TxClient.java	58	private String encode(
+java:com.bank.gateway.TxGatewayController#handle	FUNCTION	bank-core/src/main/java/com/bank/gateway/TxGatewayController.java	39	public void handle(
+java:com.bank.gateway.TxGatewayController#invoke	FUNCTION	bank-core/src/main/java/com/bank/gateway/TxGatewayController.java	55	private void invoke(
+java:com.bank.gateway.TxGatewayController#toMap	FUNCTION	bank-core/src/main/java/com/bank/gateway/TxGatewayController.java	72	private Map toMap(
+java:com.bank.gateway.TxMappingRegistry#find	FUNCTION	bank-core/src/main/java/com/bank/gateway/TxMappingRegistry.java	44	public TxMapping find(
+java:com.bank.account.service.impl.AccountServiceImpl#getAccountList	FUNCTION	bank-core/src/main/java/com/bank/account/service/impl/AccountServiceImpl.java	34	public List getAccountList(
+java:com.bank.transfer.service.impl.TransferServiceImpl#transfer	FUNCTION	bank-core/src/main/java/com/bank/transfer/service/impl/TransferServiceImpl.java	49	public Map transfer(
+java:com.bank.transfer.service.impl.TransferServiceImpl#checkActive	FUNCTION	bank-core/src/main/java/com/bank/transfer/service/impl/TransferServiceImpl.java	88	private void checkActive(
+java:com.bank.transfer.service.impl.TransferServiceImpl#balanceParam	FUNCTION	bank-core/src/main/java/com/bank/transfer/service/impl/TransferServiceImpl.java	97	private Map balanceParam(
+java:com.bank.account.dao.AccountDao#selectAccountList	FUNCTION	bank-core/src/main/java/com/bank/account/dao/AccountDao.java	14	public List selectAccountList(
+java:com.bank.account.dao.AccountDao#selectAccountForUpdate	FUNCTION	bank-core/src/main/java/com/bank/account/dao/AccountDao.java	19	public AccountVO selectAccountForUpdate(
+java:com.bank.account.dao.AccountDao#updateBalance	FUNCTION	bank-core/src/main/java/com/bank/account/dao/AccountDao.java	24	public int updateBalance(
+java:com.bank.transfer.dao.TransferDao#selectNextTrnSeq	FUNCTION	bank-core/src/main/java/com/bank/transfer/dao/TransferDao.java	15	public long selectNextTrnSeq(
+java:com.bank.transfer.dao.TransferDao#insertTransferHist	FUNCTION	bank-core/src/main/java/com/bank/transfer/dao/TransferDao.java	20	public void insertTransferHist(
+java:com.bank.common.dao.BaseDao#list	FUNCTION	bank-core/src/main/java/com/bank/common/dao/BaseDao.java	23	protected List list(
+java:com.bank.common.dao.BaseDao#select	FUNCTION	bank-core/src/main/java/com/bank/common/dao/BaseDao.java	31	protected Object select(
+java:com.bank.common.dao.BaseDao#update	FUNCTION	bank-core/src/main/java/com/bank/common/dao/BaseDao.java	39	protected int update(
+java:com.bank.common.dao.BaseDao#insert	FUNCTION	bank-core/src/main/java/com/bank/common/dao/BaseDao.java	47	protected Object insert(
+java:com.bank.common.util.StringUtil#isEmpty	FUNCTION	bank-core/src/main/java/com/bank/common/util/StringUtil.java	11	public static boolean isEmpty(
+java:com.bank.common.util.StringUtil#nvl	FUNCTION	bank-core/src/main/java/com/bank/common/util/StringUtil.java	15	public static String nvl(
+sqlmap:account.selectAccountList	QUERY	bank-core/src/main/resources/sqlmap/account/Account_SqlMap.xml	18	<select id="selectAccountList"
+sqlmap:account.selectAccountForUpdate	QUERY	bank-core/src/main/resources/sqlmap/account/Account_SqlMap.xml	31	<select id="selectAccountForUpdate"
+sqlmap:account.updateBalance	QUERY	bank-core/src/main/resources/sqlmap/account/Account_SqlMap.xml	38	<update id="updateBalance"
+sqlmap:transfer.selectNextTrnSeq	QUERY	bank-core/src/main/resources/sqlmap/transfer/Transfer_SqlMap.xml	7	<select id="selectNextTrnSeq"
+sqlmap:transfer.insertTransferHist	QUERY	bank-core/src/main/resources/sqlmap/transfer/Transfer_SqlMap.xml	11	<insert id="insertTransferHist"
+jsp:/WEB-INF/jsp/transfer/transferHistList.jsp	ENTRYPOINT	bank-channel/src/main/webapp/WEB-INF/jsp/transfer/transferHistList.jsp	6	<title>이체 내역 조회</title>
+java:com.bank.channel.transfer.web.TransferHistController#histList	FUNCTION	bank-channel/src/main/java/com/bank/channel/transfer/web/TransferHistController.java	36	public Map histList(
+java:com.bank.channel.common.mci.MciClient#send	FUNCTION	bank-channel/src/main/java/com/bank/channel/common/mci/MciClient.java	31	public Map send(
+java:com.bank.channel.common.mci.MciClient#buildGuid	FUNCTION	bank-channel/src/main/java/com/bank/channel/common/mci/MciClient.java	64	private String buildGuid(
+java:com.bank.channel.common.mci.MciClient#toQuery	FUNCTION	bank-channel/src/main/java/com/bank/channel/common/mci/MciClient.java	70	private String toQuery(
+java:com.bank.gateway.mci.MciAdapterController#handle	FUNCTION	bank-core/src/main/java/com/bank/gateway/mci/MciAdapterController.java	53	public void handle(
+java:com.bank.gateway.mci.MciAdapterController#resolve	FUNCTION	bank-core/src/main/java/com/bank/gateway/mci/MciAdapterController.java	65	private String[] resolve(
+java:com.bank.gateway.mci.MciAdapterController#toMap	FUNCTION	bank-core/src/main/java/com/bank/gateway/mci/MciAdapterController.java	73	private Map toMap(
+java:com.bank.transfer.service.impl.TransferHistServiceImpl#getTransferHistList	FUNCTION	bank-core/src/main/java/com/bank/transfer/service/impl/TransferHistServiceImpl.java	23	public List getTransferHistList(
+java:com.bank.transfer.dao.TransferDao#selectTransferHistList	FUNCTION	bank-core/src/main/java/com/bank/transfer/dao/TransferDao.java	25	public List selectTransferHistList(
+sqlmap:transfer.selectTransferHistList	QUERY	bank-core/src/main/resources/sqlmap/transfer/Transfer_SqlMap.xml	19	<select id="selectTransferHistList"
+xscr:/xscreens/ACC/ACC0102.xml	ENTRYPOINT	bank-channel/src/main/webapp/xscreens/ACC/ACC0102.xml	6	<form id="ACC0102"
+java:com.bank.channel.account.xsvc.AccountOpenController#open	FUNCTION	bank-channel/src/main/java/com/bank/channel/account/xsvc/AccountOpenController.java	29	public Map open(
+java:com.bank.channel.account.xsvc.AccountOpenController#parseResponse	FUNCTION	bank-channel/src/main/java/com/bank/channel/account/xsvc/AccountOpenController.java	41	private Map parseResponse(
+java:com.bank.channel.common.mci.TelegramBuilder#text	FUNCTION	bank-channel/src/main/java/com/bank/channel/common/mci/TelegramBuilder.java	15	public TelegramBuilder text(
+java:com.bank.channel.common.mci.TelegramBuilder#number	FUNCTION	bank-channel/src/main/java/com/bank/channel/common/mci/TelegramBuilder.java	20	public TelegramBuilder number(
+java:com.bank.channel.common.mci.TelegramBuilder#toBytes	FUNCTION	bank-channel/src/main/java/com/bank/channel/common/mci/TelegramBuilder.java	30	public byte[] toBytes(
+java:com.bank.channel.common.mci.TelegramBuilder#pad	FUNCTION	bank-channel/src/main/java/com/bank/channel/common/mci/TelegramBuilder.java	38	private String pad(
+java:com.bank.channel.common.mci.MciTcpClient#send	FUNCTION	bank-channel/src/main/java/com/bank/channel/common/mci/MciTcpClient.java	37	public byte[] send(
+java:com.bank.channel.common.mci.MciTcpClient#readTelegram	FUNCTION	bank-channel/src/main/java/com/bank/channel/common/mci/MciTcpClient.java	57	private byte[] readTelegram(
+java:com.bank.channel.common.mci.MciTcpClient#closeQuietly	FUNCTION	bank-channel/src/main/java/com/bank/channel/common/mci/MciTcpClient.java	65	private void closeQuietly(
+java:com.bank.gateway.mci.MciTcpListener#run	FUNCTION	bank-core/src/main/java/com/bank/gateway/mci/MciTcpListener.java	53	public void run(
+java:com.bank.gateway.mci.MciTcpListener#handle	FUNCTION	bank-core/src/main/java/com/bank/gateway/mci/MciTcpListener.java	70	private void handle(
+java:com.bank.gateway.mci.MciTcpListener#reply	FUNCTION	bank-core/src/main/java/com/bank/gateway/mci/MciTcpListener.java	94	private void reply(
+java:com.bank.gateway.mci.MciInterfaceTable#find	FUNCTION	bank-core/src/main/java/com/bank/gateway/mci/MciInterfaceTable.java	38	public String[] find(
+java:com.bank.gateway.mci.TelegramLayout#load	FUNCTION	bank-core/src/main/java/com/bank/gateway/mci/TelegramLayout.java	24	public static TelegramLayout load(
+java:com.bank.gateway.mci.TelegramLayout#parse	FUNCTION	bank-core/src/main/java/com/bank/gateway/mci/TelegramLayout.java	41	public Map parse(
+java:com.bank.gateway.mci.TelegramLayout#format	FUNCTION	bank-core/src/main/java/com/bank/gateway/mci/TelegramLayout.java	57	public String format(
+java:com.bank.gateway.mci.TelegramLayout#zeros	FUNCTION	bank-core/src/main/java/com/bank/gateway/mci/TelegramLayout.java	73	private static String zeros(
+java:com.bank.gateway.mci.TelegramLayout#text	FUNCTION	bank-core/src/main/java/com/bank/gateway/mci/TelegramLayout.java	87	private static String text(
+java:com.bank.account.service.impl.AccountServiceImpl#openAccount	FUNCTION	bank-core/src/main/java/com/bank/account/service/impl/AccountServiceImpl.java	45	public Map openAccount(
+java:com.bank.account.dao.AccountDao#selectCustomerCount	FUNCTION	bank-core/src/main/java/com/bank/account/dao/AccountDao.java	36	public int selectCustomerCount(
+java:com.bank.account.dao.AccountDao#selectNextAcctNo	FUNCTION	bank-core/src/main/java/com/bank/account/dao/AccountDao.java	42	public String selectNextAcctNo(
+java:com.bank.account.dao.AccountDao#insertAccount	FUNCTION	bank-core/src/main/java/com/bank/account/dao/AccountDao.java	46	public void insertAccount(
+sqlmap:account.selectCustomerCount	QUERY	bank-core/src/main/resources/sqlmap/account/Account_SqlMap.xml	51	<select id="selectCustomerCount"
+sqlmap:account.selectNextAcctNo	QUERY	bank-core/src/main/resources/sqlmap/account/Account_SqlMap.xml	55	<select id="selectNextAcctNo"
+sqlmap:account.insertAccount	QUERY	bank-core/src/main/resources/sqlmap/account/Account_SqlMap.xml	59	<insert id="insertAccount"
+jsp:/WEB-INF/jsp/account/balance.jsp	ENTRYPOINT	bank-channel/src/main/webapp/WEB-INF/jsp/account/balance.jsp	6	<title>잔액 조회</title>
+jsp:/WEB-INF/jsp/branch/branchList.jsp	ENTRYPOINT	bank-channel/src/main/webapp/WEB-INF/jsp/branch/branchList.jsp	9	<title>지점 안내</title>
+jsp:/WEB-INF/jsp/main/mainWidget.jsp	ENTRYPOINT	bank-channel/src/main/webapp/WEB-INF/jsp/main/mainWidget.jsp	24	<div class="widget">
+java:com.bank.channel.account.web.AccountController#balance	FUNCTION	bank-channel/src/main/java/com/bank/channel/account/web/AccountController.java	39	public String balance(
+java:com.bank.account.dao.AccountDao#selectBalance	FUNCTION	bank-core/src/main/java/com/bank/account/dao/AccountDao.java	32	public Map selectBalance(
+sqlmap:account.selectBalance	QUERY	bank-core/src/main/resources/sqlmap/account/Account_SqlMap.xml	45	<select id="selectBalance"
+jspsql:/WEB-INF/jsp/branch/branchList.jsp#1	QUERY	bank-channel/src/main/webapp/WEB-INF/jsp/branch/branchList.jsp	22	conn.prepareStatement("SELECT BRANCH_CD
+table:TB_BRANCH	TABLE	bank-core/db/schema.sql	3	CREATE TABLE TB_BRANCH (
+table:TB_ACCOUNT	TABLE	bank-core/db/schema.sql	18	CREATE TABLE TB_ACCOUNT (
+table:TB_CUSTOMER	TABLE	bank-core/db/schema.sql	11	CREATE TABLE TB_CUSTOMER (
+table:TB_TRANSFER_HIST	TABLE	bank-core/db/schema.sql	30	CREATE TABLE TB_TRANSFER_HIST (
+java:com.bank.transfer.fee.FeePolicy#calculate	FUNCTION	bank-core/src/main/java/com/bank/transfer/fee/FeePolicy.java	9	long calculate(
+java:com.bank.transfer.fee.StandardFeePolicy#calculate	FUNCTION	bank-core/src/main/java/com/bank/transfer/fee/StandardFeePolicy.java	18	public long calculate(
+java:com.bank.transfer.fee.VipFeePolicy#calculate	FUNCTION	bank-core/src/main/java/com/bank/transfer/fee/VipFeePolicy.java	17	public long calculate(
+java:com.bank.common.notice.NoticeSender#send	FUNCTION	bank-core/src/main/java/com/bank/common/notice/NoticeSender.java	8	void send(
+java:com.bank.common.notice.SmsNoticeSender#send	FUNCTION	bank-core/src/main/java/com/bank/common/notice/SmsNoticeSender.java	10	public void send(
+java:com.bank.common.notice.PushNoticeSender#send	FUNCTION	bank-core/src/main/java/com/bank/common/notice/PushNoticeSender.java	8	public void send(
+java:com.bank.common.realname.RealNameVerifier#verify	FUNCTION	bank-core/src/main/java/com/bank/common/realname/RealNameVerifier.java	10	String verify(
+java:com.bank.common.realname.KftcRealNameVerifier#verify	FUNCTION	bank-core/src/main/java/com/bank/common/realname/KftcRealNameVerifier.java	8	public String verify(
+java:com.bank.transfer.dao.TransferDao#selectFeeRule	FUNCTION	bank-core/src/main/java/com/bank/transfer/dao/TransferDao.java	30	public Map selectFeeRule(
+java:com.bank.transfer.dao.TransferDao#selectVipGrade	FUNCTION	bank-core/src/main/java/com/bank/transfer/dao/TransferDao.java	35	public String selectVipGrade(
+sqlmap:transfer.selectFeeRule	QUERY	bank-core/src/main/resources/sqlmap/transfer/Transfer_SqlMap.xml	34	<select id="selectFeeRule"
+sqlmap:transfer.selectVipGrade	QUERY	bank-core/src/main/resources/sqlmap/transfer/Transfer_SqlMap.xml	41	<select id="selectVipGrade"
+table:TB_FEE_RULE	TABLE	bank-core/db/schema.sql	40	CREATE TABLE TB_FEE_RULE (
+table:TB_VIP_GRADE	TABLE	bank-core/db/schema.sql	47	CREATE TABLE TB_VIP_GRADE (
+file:bank-core/src/main/resources/mci/layout/ACC0102.xml	CONTAINER	bank-core/src/main/resources/mci/layout/ACC0102.xml	3	<layout id="ACC0102"
+file:bank-core/src/main/resources/mci/layout/ACC0102R.xml	CONTAINER	bank-core/src/main/resources/mci/layout/ACC0102R.xml	3	<layout id="ACC0102R"

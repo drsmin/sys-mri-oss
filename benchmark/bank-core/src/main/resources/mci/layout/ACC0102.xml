@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 계좌 개설 요청 개별부. 공통 헤더(50바이트) 뒤에 온다. 길이는 EUC-KR 바이트. -->
+<layout id="ACC0102" direction="request" length="75">
+    <field name="custNo"  length="10" type="AN"/>
+    <field name="acctNm"  length="50" type="AN"/>
+    <field name="initAmt" length="15" type="N"/>
+</layout>

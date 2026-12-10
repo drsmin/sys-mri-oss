@@ -1,0 +1,56 @@
+# SYS-MRI 거래 패턴 JavaScript·TypeScript 기본 묶음(D-111). java-default·python-default 와 함께 실린다.
+# 언어 기본 묶음끼리는 같은 이름 역할의 판정 줄을 합친다(PatternRules.bundled). 화면 쪽 API 호출 함수(API_CLIENT)가 백엔드
+# API 진입점(API_ENDPOINT, 어느 언어든)에 core 가 이어 주므로 한 흐름이 화면에서 서버 테이블까지 간다.
+format = sysmri-patterns/1
+bundle = js-default
+# 이 묶음의 패턴은 모두 JS·TS 노드가 있는 흐름에만 견준다(D-112)
+language = js
+version = 2026.12.04-2
+
+[role SCREEN_SPA]
+# Next.js App·Pages Router 화면, React Router·TanStack Router 라우트
+match.strong = kind = ENTRYPOINT ; language = js ; attr.entry.type = page
+
+[role SERVER_ACTION]
+# Next.js 서버 액션('use server')
+match.strong = kind = ENTRYPOINT ; language = js ; attr.entry.type = action
+
+[role API_CLIENT]
+# 백엔드 HTTP 를 부르는 화면 쪽 함수(fetch·axios·생성 클라이언트·감싼 함수)
+match.strong = kind = FUNCTION ; language = js ; attr.http.calls ?
+
+[role ROUTE_HANDLER]
+# Next.js Route Handler(app/**/route.ts 의 GET·POST…)·pages/api 기본 내보내기
+match.strong = kind = FUNCTION ; language = js ; attr.js.handler = true
+
+[role SERVICE]
+# services/ 폴더·NestJS 관례 파일 이름 *.service.ts(D-113)
+match.package = kind = FUNCTION ; language = js ; attr.js.module ~ (^|/)(services?|usecases?)(/|$)|\.service$
+
+[role DAO]
+match.package = kind = FUNCTION ; language = js ; attr.js.module ~ (^|/)(data|db|database|repositor(y|ies)|queries|dao|models?|prisma|crud)(/|$|\.)|\.(repository|dao)$
+
+[pattern JS01]
+name = SPA 화면 → API 호출 → 서버 API → SQL
+group = JS·TS 화면(React·Next.js)
+stages = SCREEN_SPA > API_CLIENT > API_ENDPOINT > CH_CONTROLLER > SERVICE? > DAO? > QUERY > TABLE
+
+name = 화면 → API 호출 → JS 서버 라우트(Next.js·Express·NestJS) → SQL
+name = 화면 → API 호출 → Next.js Route Handler → SQL
+group = JS·TS 화면(React·Next.js)
+stages = SCREEN_SPA > API_CLIENT > API_ENDPOINT > ROUTE_HANDLER > DAO? > QUERY > TABLE
+
+[pattern JS03]
+name = Next.js 서버 화면 → 데이터 함수 → SQL
+group = JS·TS 화면(React·Next.js)
+stages = SCREEN_SPA > DAO? > QUERY > TABLE
+
+[pattern JS04]
+name = 서버 액션 → SQL
+group = JS·TS 화면(React·Next.js)
+stages = SERVER_ACTION > DAO? > QUERY > TABLE
+
+[pattern JS05]
+name = 서버 라우트 핸들러(Next.js·Express·NestJS) → SQL
+group = JS·TS 서버(Next.js API·Express·Koa·Fastify·NestJS)
+stages = API_ENDPOINT > ROUTE_HANDLER > SERVICE? > DAO? > QUERY > TABLE

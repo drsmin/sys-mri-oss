@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 가상 pom(D-094 벤치) — 공개 좌표를 빌린 최소 모양. 실제 pom 의 일부만 흉내 낸다 -->
+<project>
+  <groupId>org.springframework</groupId>
+  <artifactId>spring-beans</artifactId>
+  <version>5.2.2.RELEASE</version>
+</project>

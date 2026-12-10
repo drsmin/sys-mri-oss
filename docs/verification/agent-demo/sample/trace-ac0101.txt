@@ -1,0 +1,7 @@
+추적: jsp:/WEB-INF/jsp/account/accountList.jsp — 경로 2개
+끝점:
+  R    high     table:TB_ACCOUNT
+  R    high     table:TB_CUSTOMER
+경로:
+  [high] jsp:/WEB-INF/jsp/account/accountList.jsp -ROUTES_TO-> java:com.bank.channel.account.web.AccountController#list -ROUTES_TO(AC0101)-> java:com.bank.account.service.impl.AccountServiceImpl#getAccountList -CALLS-> java:com.bank.account.dao.AccountDao#selectAccountList -EXECUTES-> sqlmap:account.selectAccountList -READS-> table:TB_ACCOUNT
+  [high] jsp:/WEB-INF/jsp/account/accountList.jsp -ROUTES_TO-> java:com.bank.channel.account.web.AccountController#list -ROUTES_TO(AC0101)-> java:com.bank.account.service.impl.AccountServiceImpl#getAccountList -CALLS-> java:com.bank.account.dao.AccountDao#selectAccountList -EXECUTES-> sqlmap:account.selectAccountList -READS-> table:TB_CUSTOMER

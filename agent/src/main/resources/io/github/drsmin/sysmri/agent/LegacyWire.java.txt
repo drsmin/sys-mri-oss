@@ -1,0 +1,369 @@
+package ${package};
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.beans.Introspector;
+import java.beans.PropertyDescriptor;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.Serializable;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.RecordComponent;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.TemporalAccessor;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.aop.support.AopUtils;
+import org.springframework.context.ApplicationContext;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+import org.springframework.stereotype.Service;
+
+/**
+ * 옛 채널 호환 입구들의 공통 도움 — SYS-MRI 현대화 에이전트가 넣었다(D-048·050). 원본 게이트웨이·MCI 수신부가 하던 일 중 새 서비스와 이어 붙이는
+ * 부분: 호환 정보({@code sysmri/compat/…/*.json}) 읽기, 거래 패키지 @Service 의 원본 메서드 찾기, 원본이 넘기던 매개변수 Map 을 새 메서드
+ * 매개변수로, 새 결과를 원본 Java 직렬화 모양(원본 클래스 쌍둥이·값 타입)으로.
+ */
+public class LegacyWire {
+
+  private static final int MAX_DEPTH = 16;
+
+  private final ApplicationContext ctx;
+  private final Map<String, Object[]> targets = new ConcurrentHashMap<>();
+
+  public LegacyWire(ApplicationContext ctx) {
+    this.ctx = ctx;
+  }
+
+  /** 호환 정보 파일들(거래코드 또는 인터페이스 ID → 내용). {@code protocol} 이 비지 않으면 그 프로토콜 것만. */
+  public static Map<String, JsonNode> routes(String pattern, String protocol, ClassLoader loader)
+      throws IOException {
+    Map<String, JsonNode> out = new TreeMap<>();
+    ObjectMapper json = new ObjectMapper();
+    for (Resource r : new PathMatchingResourcePatternResolver(loader).getResources(pattern)) {
+      try (InputStream in = r.getInputStream()) {
+        JsonNode n = json.readTree(in);
+        if (protocol.isEmpty() || protocol.equals(n.path("protocol").asText())) {
+          out.put(n.path("tx").asText(), n);
+        }
+      }
+    }
+    return out;
+  }
+
+  /** 새 서비스를 부른다. 서비스가 던진 예외는 {@link InvocationTargetException} 으로 그대로 나온다. */
+  public Object call(JsonNode route, Map<String, Object> input) throws Exception {
+    Object[] t = targets.computeIfAbsent(route.path("tx").asText(), k -> target(route));
+    Method m = (Method) t[1];
+    return m.getParameterCount() == 0
+        ? m.invoke(t[0])
+        : m.invoke(t[0], argument(m.getParameterTypes()[0], route, input));
+  }
+
+  /** 거래 패키지의 @Service 빈 중 원본 서비스 메서드와 같은 이름(매개변수 0~1개). */
+  private Object[] target(JsonNode route) {
+    String pkg = route.path("package").asText();
+    String name = route.path("method").asText();
+    for (Object b : ctx.getBeansWithAnnotation(Service.class).values()) {
+      String p = AopUtils.getTargetClass(b).getPackageName();
+      if (!p.equals(pkg) && !p.startsWith(pkg + ".")) {
+        continue;
+      }
+      for (Method m : b.getClass().getMethods()) {
+        if (m.getName().equals(name) && m.getParameterCount() <= 1) {
+          return new Object[] {b, m};
+        }
+      }
+    }
+    throw new IllegalStateException(pkg + " 의 @Service 빈에 public " + name + "(…) 이 없다");
+  }
+
+  /** 원본 게이트웨이가 넘기던 매개변수 Map 을 새 메서드 매개변수로: Map 그대로 · record 는 구성 요소 이름 · 문자열 하나는 그 키. */
+  private static Object argument(Class<?> type, JsonNode route, Map<String, Object> input) throws Exception {
+    if (Map.class.isAssignableFrom(type)) {
+      return new HashMap<>(input);
+    }
+    if (type.isRecord()) {
+      RecordComponent[] rc = type.getRecordComponents();
+      Class<?>[] types = new Class<?>[rc.length];
+      Object[] args = new Object[rc.length];
+      for (int i = 0; i < rc.length; i++) {
+        types[i] = rc[i].getType();
+        args[i] = scalar(input.get(rc[i].getName()), types[i]);
+      }
+      Constructor<?> c = type.getDeclaredConstructor(types);
+      c.setAccessible(true);
+      return c.newInstance(args);
+    }
+    if (type == String.class) {
+      return input.get(route.path("single").asText());
+    }
+    throw new IllegalStateException("호환 입구가 지원하지 않는 매개변수 타입: " + type.getName());
+  }
+
+  /** 새 코드 결과를 원본 직렬화 모양으로. 모양을 모르면 맵·리스트·값으로. */
+  public Object wire(Object v, JsonNode shape, int depth) throws Exception {
+    if (v == null) {
+      return null;
+    }
+    if (depth > MAX_DEPTH) {
+      throw new IllegalStateException("응답이 너무 깊다(순환 참조?)");
+    }
+    String kind = shape == null ? "null" : shape.path("kind").asText();
+    String type = shape == null ? "" : shape.path("type").asText();
+    switch (kind) {
+      case "map" -> {
+        Map<String, Object> props = props(v);
+        @SuppressWarnings("unchecked")
+        Map<Object, Object> m = (Map<Object, Object>) newInstance(type, HashMap.class);
+        JsonNode entries = shape.path("entries");
+        for (Iterator<String> it = entries.fieldNames(); it.hasNext(); ) {
+          String k = it.next();
+          m.put(k, wire(props.get(k), entries.get(k), depth + 1));
+        }
+        for (Map.Entry<String, Object> e : props.entrySet()) {
+          if (!entries.has(e.getKey()) && e.getValue() != null) {
+            m.put(e.getKey(), wire(e.getValue(), null, depth + 1));
+          }
+        }
+        return m;
+      }
+      case "list" -> {
+        @SuppressWarnings("unchecked")
+        Collection<Object> out = (Collection<Object>) newInstance(type, ArrayList.class);
+        for (Object x : items(v)) {
+          out.add(wire(x, shape.get("item"), depth + 1));
+        }
+        return out;
+      }
+      case "bean" -> {
+        Class<?> c = Class.forName(type, true, getClass().getClassLoader());
+        Object o = c.getDeclaredConstructor().newInstance();
+        Map<String, Object> props = props(v);
+        JsonNode fields = shape.path("fields");
+        for (Class<?> k = c; k != null && Serializable.class.isAssignableFrom(k); k = k.getSuperclass()) {
+          // 쌍둥이가 선언한 필드 모두(기본 직렬화면 직렬 필드, 직접 직렬화면 transient 까지 — 원본에서 옮긴 직렬화 메서드가 읽는다, D-052)
+          for (Field f : k.getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.isSynthetic()) {
+              continue;
+            }
+            Object x = props.get(f.getName());
+            if (x == null) {
+              continue;
+            }
+            f.setAccessible(true);
+            JsonNode fs = fields.get(f.getName());
+            String fk = fs == null ? "null" : fs.path("kind").asText();
+            f.set(o, "value".equals(fk) || "null".equals(fk) ? scalar(x, f.getType()) : wire(x, fs, depth + 1));
+          }
+        }
+        return o;
+      }
+      case "enum" -> {
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        Class<Enum> c = (Class<Enum>) Class.forName(type, true, getClass().getClassLoader());
+        @SuppressWarnings("unchecked")
+        Object e = Enum.valueOf(c, v instanceof Enum<?> x ? x.name() : String.valueOf(v));
+        return e;
+      }
+      case "value" -> {
+        return scalar(v, Class.forName(type, false, getClass().getClassLoader()));
+      }
+      default -> {
+        if (v instanceof Enum<?> e) {
+          return e.name();
+        }
+        if (v instanceof Collection<?> || v.getClass().isArray()) {
+          List<Object> out = new ArrayList<>();
+          for (Object x : items(v)) {
+            out.add(wire(x, null, depth + 1));
+          }
+          return out;
+        }
+        if (v instanceof Map<?, ?> || v.getClass().isRecord() || !(v instanceof Serializable)) {
+          HashMap<String, Object> m = new HashMap<>();
+          for (Map.Entry<String, Object> e : props(v).entrySet()) {
+            m.put(e.getKey(), wire(e.getValue(), null, depth + 1));
+          }
+          return m;
+        }
+        return v;
+      }
+    }
+  }
+
+  private static Object newInstance(String type, Class<?> fallback) throws Exception {
+    try {
+      return Class.forName(type).getDeclaredConstructor().newInstance();
+    } catch (ReflectiveOperationException | RuntimeException e) {
+      return fallback.getDeclaredConstructor().newInstance();
+    }
+  }
+
+  private static List<Object> items(Object v) {
+    List<Object> out = new ArrayList<>();
+    if (v instanceof Collection<?> c) {
+      out.addAll(c);
+    } else if (v.getClass().isArray()) {
+      for (int i = 0; i < java.lang.reflect.Array.getLength(v); i++) {
+        out.add(java.lang.reflect.Array.get(v, i));
+      }
+    } else {
+      out.add(v);
+    }
+    return out;
+  }
+
+  /** 객체의 이름 → 값: Map · record 구성 요소 · JavaBean getter. */
+  private static Map<String, Object> props(Object v) throws Exception {
+    Map<String, Object> out = new LinkedHashMap<>();
+    if (v instanceof Map<?, ?> m) {
+      m.forEach((k, x) -> out.put(String.valueOf(k), x));
+    } else if (v.getClass().isRecord()) {
+      for (RecordComponent rc : v.getClass().getRecordComponents()) {
+        Method a = rc.getAccessor();
+        a.setAccessible(true);
+        out.put(rc.getName(), a.invoke(v));
+      }
+    } else if (!v.getClass().getName().startsWith("java.")) {
+      for (PropertyDescriptor pd : Introspector.getBeanInfo(v.getClass(), Object.class).getPropertyDescriptors()) {
+        if (pd.getReadMethod() != null) {
+          pd.getReadMethod().setAccessible(true);
+          out.put(pd.getName(), pd.getReadMethod().invoke(v));
+        }
+      }
+    }
+    return out;
+  }
+
+  /** 값 하나를 원본 타입으로(문자열·숫자·불리언·문자·날짜). */
+  public static Object scalar(Object v, Class<?> t) {
+    Class<?> want = box(t);
+    if (v == null) {
+      if (!t.isPrimitive()) {
+        return null;
+      }
+      return t == boolean.class ? Boolean.FALSE : t == char.class ? Character.valueOf('\0') : scalar(BigDecimal.ZERO, t);
+    }
+    if (want.isInstance(v)) {
+      return v;
+    }
+    if (want == String.class) {
+      if (v instanceof Enum<?> e) {
+        return e.name();
+      }
+      return v instanceof BigDecimal b ? b.toPlainString() : String.valueOf(v);
+    }
+    if (want == Boolean.class) {
+      return Boolean.valueOf(String.valueOf(v));
+    }
+    if (want == Character.class) {
+      String s = String.valueOf(v);
+      return s.isEmpty() ? Character.valueOf('\0') : Character.valueOf(s.charAt(0));
+    }
+    if (Number.class.isAssignableFrom(want) && (v instanceof Number || v instanceof CharSequence)) {
+      String s = String.valueOf(v).trim();
+      if (s.isEmpty()) {
+        return t.isPrimitive() ? scalar(BigDecimal.ZERO, t) : null;
+      }
+      BigDecimal n = new BigDecimal(s);
+      if (want == BigDecimal.class) return n;
+      if (want == Long.class) return n.longValueExact();
+      if (want == Integer.class) return n.intValueExact();
+      if (want == Short.class) return n.shortValueExact();
+      if (want == Byte.class) return n.byteValueExact();
+      if (want == Double.class) return n.doubleValue();
+      if (want == Float.class) return n.floatValue();
+      if (want == BigInteger.class) return n.toBigIntegerExact();
+    }
+    Instant at = instant(v);
+    if (at != null) {
+      if (want == java.sql.Timestamp.class) return java.sql.Timestamp.from(at);
+      if (want == java.sql.Date.class) return new java.sql.Date(at.toEpochMilli());
+      if (want == java.util.Date.class) return java.util.Date.from(at);
+    }
+    return v;
+  }
+
+  private static Instant instant(Object v) {
+    ZoneId zone = ZoneId.systemDefault();
+    if (v instanceof Instant i) return i;
+    if (v instanceof LocalDateTime d) return d.atZone(zone).toInstant();
+    if (v instanceof LocalDate d) return d.atStartOfDay(zone).toInstant();
+    if (v instanceof java.util.Date d) return d.toInstant();
+    if (v instanceof TemporalAccessor ta && ta.isSupported(java.time.temporal.ChronoField.INSTANT_SECONDS)) {
+      return Instant.from(ta);
+    }
+    return null;
+  }
+
+  private static Class<?> box(Class<?> t) {
+    if (!t.isPrimitive()) return t;
+    if (t == long.class) return Long.class;
+    if (t == int.class) return Integer.class;
+    if (t == boolean.class) return Boolean.class;
+    if (t == double.class) return Double.class;
+    if (t == float.class) return Float.class;
+    if (t == short.class) return Short.class;
+    if (t == byte.class) return Byte.class;
+    return Character.class;
+  }
+
+  /** 업무 오류 코드(특성 검증 실행기와 같은 이름). 없으면 null. */
+  public static String code(Throwable t) {
+    for (String name : new String[] {"code", "getCode", "getMsgCode"}) {
+      try {
+        Object v = t.getClass().getMethod(name).invoke(t);
+        if (v != null) {
+          return String.valueOf(v);
+        }
+      } catch (ReflectiveOperationException ignored) {
+        // 다음 이름
+      }
+    }
+    return null;
+  }
+
+  /** 폼 본문(값이 null 인 키는 뺀다) — 원본으로 넘길 때. */
+  public static String form(Map<String, Object> input) {
+    StringBuilder body = new StringBuilder();
+    for (Map.Entry<String, Object> e : input.entrySet()) {
+      if (e.getValue() == null) {
+        continue;
+      }
+      if (body.length() > 0) {
+        body.append('&');
+      }
+      body.append(URLEncoder.encode(e.getKey(), StandardCharsets.UTF_8))
+          .append('=')
+          .append(URLEncoder.encode(String.valueOf(e.getValue()), StandardCharsets.UTF_8));
+    }
+    return body.toString();
+  }
+
+  /** 요청 매개변수 → 원본 게이트웨이가 넘기던 Map(첫 값). */
+  public static Map<String, Object> params(Map<String, String[]> parameters) {
+    Map<String, Object> input = new HashMap<>();
+    for (Map.Entry<String, String[]> e : parameters.entrySet()) {
+      input.put(e.getKey(), e.getValue().length == 0 ? null : e.getValue()[0]);
+    }
+    return input;
+  }
+}

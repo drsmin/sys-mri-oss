@@ -1,0 +1,34 @@
+-- 실행 계획 모음 (가상 예시, D-103 시험용 — 실제 운영 DB 값이 아니다)
+-- 계획마다 위에 "-- sql: <매퍼 문장 id>" 를 적으면 동적 SQL 도 문장 id 로 맞는다.
+
+-- sql: account.selectAccountList
+EXPLAIN PLAN FOR SELECT A.ACCT_NO FROM TB_ACCOUNT A WHERE A.CUST_NO = :1;
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);
+
+Plan hash value: 2236354010
+
+----------------------------------------------------------------------------------
+| Id  | Operation          | Name        | Rows  | Bytes | Cost (%CPU)| Time     |
+----------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT   |             |    20 |   640 |   310   (1)| 00:00:01 |
+|   1 |  HASH JOIN         |             |    20 |   640 |   310   (1)| 00:00:01 |
+|   2 |   TABLE ACCESS FULL| TB_ACCOUNT  |    20 |   400 |   305   (1)| 00:00:01 |
+|*  3 |   INDEX UNIQUE SCAN| PK_CUSTOMER |     1 |    12 |     1   (0)| 00:00:01 |
+----------------------------------------------------------------------------------
+
+EXPLAIN SELECT G.GRADE_CD FROM TB_VIP_GRADE G INNER JOIN TB_ACCOUNT A ON A.CUST_NO = G.CUST_NO WHERE A.ACCT_NO = ?;
++----+-------------+-------+------------+--------+---------------+---------+---------+-------+------+----------+-------+
+| id | select_type | table | partitions | type   | possible_keys | key     | key_len | ref   | rows | filtered | Extra |
++----+-------------+-------+------------+--------+---------------+---------+---------+-------+------+----------+-------+
+|  1 | SIMPLE      | A     | NULL       | const  | PRIMARY       | PRIMARY | 58      | const |    1 |   100.00 | NULL  |
+|  1 | SIMPLE      | G     | NULL       | eq_ref | PRIMARY       | PRIMARY | 42      | const |    1 |   100.00 | NULL  |
++----+-------------+-------+------------+--------+---------------+---------+---------+-------+------+----------+-------+
+
+EXPLAIN ANALYZE SELECT COUNT(*) FROM TB_CUSTOMER WHERE CUST_NO = $1;
+                                         QUERY PLAN
+--------------------------------------------------------------------------------------------
+ Aggregate  (cost=8.30..8.31 rows=1 width=8) (actual time=0.031..0.032 rows=1 loops=1)
+   ->  Index Only Scan using pk_customer on tb_customer  (cost=0.28..8.29 rows=1 width=0) (actual time=0.020..0.021 rows=1 loops=1)
+         Index Cond: (cust_no = '0000000001'::text)
+ Planning Time: 0.110 ms
+ Execution Time: 0.058 ms

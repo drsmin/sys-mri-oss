@@ -1,0 +1,54 @@
+WORKLOAD REPOSITORY report for
+
+DB Name         DB Id    Instance     Inst num Startup Time    Release     RAC
+------------ ----------- ------------ -------- --------------- ----------- ---
+BANKDEMO      1234567890 bankdemo1           1 01-Dec-26 08:00 19.0.0.0.0  NO
+
+※ 가상 예시(D-103 시험용) — 실제 운영 DB 값이 아니다.
+
+SQL ordered by Elapsed Time         DB/Inst: BANKDEMO/bankdemo1  Snaps: 101-102
+-> Resources reported for PL/SQL code includes the resources used by all SQL
+   statements called by the code.
+
+        Elapsed                  Elapsed Time
+        Time (s)    Executions  per Exec (s)  %Total   %CPU    %IO    SQL Id
+---------------- -------------- ------------- ------ ------ ------ -------------
+         1,830.5            900          2.03   61.2   35.1   60.2 3kq7x9w2m1ab4
+Module: JDBC Thin Client
+SELECT H.TRN_SEQ AS trnSeq, H.FROM_ACCT_NO AS fromAcctNo, H.TO_ACCT_NO AS toA
+cctNo, H.AMOUNT AS amount, H.MEMO AS memo FROM TB_TRANSFER_HIST H WHERE (H.F
+
+            12.4         52,000          0.00    0.4   90.0    1.0 8fz2n0c5d7yq1
+Module: JDBC Thin Client
+SELECT X FROM TB_UNKNOWN WHERE A = :1
+
+          -------------------------------------------------------------
+
+SQL ordered by Executions           DB/Inst: BANKDEMO/bankdemo1  Snaps: 101-102
+
+                                              Elapsed
+ Executions   Rows Processed  Rows per Exec   Time (s)   %CPU   %IO    SQL Id
+------------ --------------- -------------- ---------- ------ ------ -------------
+      52,000          52,000            1.0       12.4   90.0    1.0 8fz2n0c5d7yq1
+Module: JDBC Thin Client
+SELECT X FROM TB_UNKNOWN WHERE A = :1
+
+         900          27,000           30.0    1,830.5   35.1   60.2 3kq7x9w2m1ab4
+Module: JDBC Thin Client
+SELECT H.TRN_SEQ AS trnSeq, H.FROM_ACCT_NO AS fromAcctNo, H.TO_ACCT_NO AS toA
+
+          -------------------------------------------------------------
+
+Complete List of SQL Text           DB/Inst: BANKDEMO/bankdemo1  Snaps: 101-102
+
+SQL Id       SQL Text
+------------ ------------------------------------------------------------------
+3kq7x9w2m1ab4 SELECT H.TRN_SEQ AS trnSeq, H.FROM_ACCT_NO AS fromAcctNo, H.TO_AC
+              CT_NO AS toAcctNo, H.AMOUNT AS amount, H.MEMO AS memo FROM TB_TRAN
+              SFER_HIST H WHERE (H.FROM_ACCT_NO = :1 OR H.TO_ACCT_NO = :2 ) AND H
+              .TRN_DTM >= TO_DATE(:3 , 'YYYYMMDD') AND H.TRN_DTM < TO_DATE(:4 , '
+              YYYYMMDD') + 1 ORDER BY H.TRN_SEQ DESC
+
+8fz2n0c5d7yq1 SELECT X FROM TB_UNKNOWN WHERE A = :1
+
+          -------------------------------------------------------------

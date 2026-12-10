@@ -1,0 +1,335 @@
+package sysmri.probe;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.RecordComponent;
+import java.sql.Connection;
+import java.sql.Statement;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import javax.sql.DataSource;
+import org.h2.jdbcx.JdbcDataSource;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.annotation.ClassPathBeanDefinitionScanner;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * SYS-MRI 차등 검증용 새 코드 실행기(D-026). 생성 코드의 base 패키지를 스캔해(@SpringBootApplication 은 빼고) DataSource·JdbcClient·
+ * NamedParameterJdbcTemplate·JdbcTemplate·트랜잭션 관리자(DataSourceTransactionManager, {@code @Transactional}·TransactionTemplate)만
+ * 넣은 Spring 컨텍스트를 띄우고, @Service 빈의 거래 메서드를 같은 입력으로 부른다. 입력은
+ * 생성자로 받는 base 패키지 인터페이스 중 구현 빈이 없는 것은 외부 연동 포트로 보고 기록용 구현을 넣는다(호출은 결과의 {@code ext}, D-034).
+ * 값을 돌려받는 메서드는 원본이 받은 값을 같은 순서로 재생한다(입력의 {@code @sysmri.ext}, D-036).
+ * 매개변수가 Map 이면 그대로, record 면 구성 요소 이름으로, 문자열 하나면 그 값으로 넘긴다. 업무 오류 코드는 예외의 code()·getCode() 로 읽는다.
+ */
+public final class TargetTxProbe implements Function<Map<String, Object>, Map<String, Object>> {
+
+  private static final String BOOT_APP = "org.springframework.boot.autoconfigure.SpringBootApplication";
+
+  private final Object bean;
+  private final Method method;
+  private final String singleKey;
+  /** 이번 거래에서 외부 부작용 포트가 받은 호출(D-034). 케이스마다 비운다. */
+  private final List<Object> calls = new java.util.ArrayList<>();
+  /** 이번 케이스에 재생할 원본 외부 호출(D-036, 입력의 {@link #REPLAY_KEY} 로 받는다). */
+  private List<Object> replies = List.of();
+  /** 재생 값을 넘기는 입력 키(에이전트 ExternalPorts.REPLAY_KEY 와 같다). */
+  public static final String REPLAY_KEY = "@sysmri.ext";
+
+  public TargetTxProbe(Map<String, String> config, List<String> setupSql) throws Exception {
+    JdbcDataSource ds = new JdbcDataSource();
+    ds.setURL(config.get("jdbc.url"));
+    ds.setUser("sa");
+    ds.setPassword("");
+    try (Connection con = ds.getConnection(); Statement st = con.createStatement()) {
+      for (String sql : setupSql) {
+        st.execute(sql);
+      }
+    }
+    AnnotationConfigApplicationContext ctx = new AnnotationConfigApplicationContext();
+    ctx.setClassLoader(getClass().getClassLoader());
+    ctx.registerBean("dataSource", DataSource.class, () -> ds);
+    ctx.registerBean(JdbcClient.class, () -> JdbcClient.create(ds));
+    ctx.registerBean(NamedParameterJdbcTemplate.class, () -> new NamedParameterJdbcTemplate(ds));
+    ctx.registerBean(JdbcTemplate.class, () -> new JdbcTemplate(ds));
+    DataSourceTransactionManager txm = new DataSourceTransactionManager(ds);
+    ctx.registerBean("transactionManager", PlatformTransactionManager.class, () -> txm);
+    ctx.registerBean(TransactionTemplate.class, () -> new TransactionTemplate(txm));
+    ctx.register(Transactions.class);
+    ClassPathBeanDefinitionScanner scanner = new ClassPathBeanDefinitionScanner(ctx);
+    scanner.setResourceLoader(ctx);
+    scanner.addExcludeFilter((reader, f) -> reader.getAnnotationMetadata().hasAnnotation(BOOT_APP));
+    scanner.scan(config.get("target.package"));
+    // 여러 거래를 모은 프로젝트에서 거래끼리 합친 공통 타입(D-061) — 그 패키지의 빈(Repository 등)도 같이 띄운다
+    String common = config.getOrDefault("common.package", "");
+    if (!common.isEmpty()) {
+      scanner.scan(common);
+    }
+    recordPorts(
+        ctx,
+        config.get("target.package"),
+        config.getOrDefault("ports.package", ""),
+        common);
+    ctx.refresh();
+    String name = config.get("service.method");
+    Object found = null;
+    Method m = null;
+    for (Object b : ctx.getBeansWithAnnotation(Service.class).values()) {
+      for (Method c : b.getClass().getMethods()) {
+        if (c.getName().equals(name) && c.getParameterCount() <= 1) {
+          found = b;
+          m = c;
+        }
+      }
+    }
+    if (m == null) {
+      throw new IllegalStateException("@Service 빈에 public " + name + "(…) 메서드가 없다");
+    }
+    bean = found;
+    method = m;
+    singleKey = config.get("input.single");
+  }
+
+  /**
+   * 외부 부작용 포트(D-034): 스캔한 빈이 생성자로 받는 base 패키지(여러 거래를 모은 프로젝트면 공통 포트 패키지도, D-043)의 인터페이스 중 구현 빈이
+   * 없는 것. 기록용 구현을 넣어 호출(포트.메서드·인자)을 순서대로 적는다 — 운영 어댑터(SMS 게이트웨이 등)는 이 거래 밖이다.
+   */
+  private void recordPorts(
+      AnnotationConfigApplicationContext ctx, String pkg, String portsPkg, String commonPkg)
+      throws ClassNotFoundException {
+    ClassLoader cl = getClass().getClassLoader();
+    List<Class<?>> beans = new java.util.ArrayList<>();
+    for (String n : ctx.getBeanDefinitionNames()) {
+      String cn = ctx.getBeanDefinition(n).getBeanClassName();
+      if (cn != null
+          && (cn.startsWith(pkg + ".") || (!commonPkg.isEmpty() && cn.startsWith(commonPkg + ".")))) {
+        beans.add(Class.forName(cn, false, cl));
+      }
+    }
+    java.util.Set<Class<?>> ports = new java.util.LinkedHashSet<>();
+    for (Class<?> b : beans) {
+      for (Constructor<?> c : b.getDeclaredConstructors()) {
+        for (Class<?> t : c.getParameterTypes()) {
+          if (t.isInterface()
+              && (t.getName().startsWith(pkg + ".")
+                  || (!portsPkg.isEmpty() && t.getName().startsWith(portsPkg + ".")))
+              && beans.stream().noneMatch(t::isAssignableFrom)) {
+            ports.add(t);
+          }
+        }
+      }
+    }
+    for (Class<?> p : ports) {
+      registerRecorder(ctx, p, cl);
+    }
+  }
+
+  @SuppressWarnings("unchecked")
+  private <T> void registerRecorder(AnnotationConfigApplicationContext ctx, Class<T> port, ClassLoader cl) {
+    T recorder =
+        (T)
+            java.lang.reflect.Proxy.newProxyInstance(
+                cl,
+                new Class<?>[] {port},
+                (proxy, m, args) -> {
+                  if (m.getDeclaringClass() == Object.class) {
+                    return switch (m.getName()) {
+                      case "equals" -> proxy == args[0];
+                      case "hashCode" -> System.identityHashCode(proxy);
+                      default -> "기록용 포트(" + port.getSimpleName() + ")";
+                    };
+                  }
+                  if (m.isDefault()) {
+                    return java.lang.reflect.InvocationHandler.invokeDefault(proxy, m, args);
+                  }
+                  String name = port.getSimpleName() + "." + m.getName();
+                  Map<String, Object> call = new LinkedHashMap<>();
+                  call.put("call", name);
+                  call.put("args", args == null ? List.of() : java.util.Arrays.asList(args));
+                  calls.add(call);
+                  if (m.getReturnType() == void.class) {
+                    return null;
+                  }
+                  return replay(name, call, m.getGenericReturnType());
+                });
+    ctx.registerBean(port, () -> recorder);
+  }
+
+  /**
+   * 조회형 포트 재생(D-036): 같은 포트.메서드의 n번째 호출에 원본의 n번째 받은 값({@code ret})을 돌려준다(오류였으면 그 오류를 던진다). 인자가
+   * 달라도 값은 돌려준다 — 흐름을 이어 가야 차이가 {@code ext} 한 곳에 모인다. 원본에 없는 호출은 null.
+   */
+  private Object replay(String name, Map<String, Object> call, java.lang.reflect.Type type) {
+    int seen = 0;
+    for (Object c : calls) {
+      if (c != call && name.equals(((Map<?, ?>) c).get("call"))) {
+        seen++;
+      }
+    }
+    int n = 0;
+    for (Object r : replies) {
+      if (r instanceof Map<?, ?> rec && name.equals(rec.get("call")) && n++ == seen) {
+        if (rec.get("error") != null) {
+          call.put("error", rec.get("error"));
+          throw new IllegalStateException("원본 외부 연동이 오류였다(재생): " + rec.get("error"));
+        }
+        Object v = convert(rec.get("ret"), type);
+        call.put("ret", v);
+        return v;
+      }
+    }
+    return convert(null, type);
+  }
+
+  /** 기록(정규화)된 값을 새 코드의 반환 타입으로: 문자열·숫자·불리언·enum·record(구성 요소 이름)·List·Map. */
+  private static Object convert(Object v, java.lang.reflect.Type type) {
+    Class<?> raw =
+        type instanceof Class<?> c
+            ? c
+            : type instanceof java.lang.reflect.ParameterizedType p ? (Class<?>) p.getRawType() : Object.class;
+    if (v == null) {
+      if (!raw.isPrimitive()) {
+        return null;
+      }
+      return raw == boolean.class ? false : convert(java.math.BigDecimal.ZERO, raw);
+    }
+    if (raw == Object.class || (raw.isInstance(v) && !(v instanceof Map) && !(v instanceof List))) {
+      return v;
+    }
+    if (raw == String.class) {
+      return v instanceof java.math.BigDecimal b ? b.toPlainString() : String.valueOf(v);
+    }
+    if (raw == boolean.class || raw == Boolean.class) {
+      return Boolean.valueOf(String.valueOf(v));
+    }
+    if (raw.isEnum()) {
+      for (Object e : raw.getEnumConstants()) {
+        if (((Enum<?>) e).name().equals(String.valueOf(v))) {
+          return e;
+        }
+      }
+      throw new IllegalStateException("재생 값 " + v + " 이 " + raw.getName() + " 에 없다");
+    }
+    java.math.BigDecimal num =
+        v instanceof java.math.BigDecimal b ? b : v instanceof Number || v instanceof String ? new java.math.BigDecimal(String.valueOf(v)) : null;
+    if (num != null) {
+      if (raw == long.class || raw == Long.class) return num.longValueExact();
+      if (raw == int.class || raw == Integer.class) return num.intValueExact();
+      if (raw == short.class || raw == Short.class) return num.shortValueExact();
+      if (raw == double.class || raw == Double.class) return num.doubleValue();
+      if (raw == float.class || raw == Float.class) return num.floatValue();
+      if (raw == java.math.BigDecimal.class) return num;
+      if (raw == java.math.BigInteger.class) return num.toBigIntegerExact();
+    }
+    if (raw.isRecord() && v instanceof Map<?, ?> m) {
+      RecordComponent[] rc = raw.getRecordComponents();
+      Class<?>[] types = new Class<?>[rc.length];
+      Object[] args = new Object[rc.length];
+      for (int i = 0; i < rc.length; i++) {
+        types[i] = rc[i].getType();
+        args[i] = convert(m.get(rc[i].getName()), rc[i].getGenericType());
+      }
+      try {
+        Constructor<?> c = raw.getDeclaredConstructor(types);
+        c.setAccessible(true);
+        return c.newInstance(args);
+      } catch (ReflectiveOperationException e) {
+        throw new IllegalStateException("재생 값으로 " + raw.getName() + " 를 만들지 못했다", e);
+      }
+    }
+    java.lang.reflect.Type item =
+        type instanceof java.lang.reflect.ParameterizedType p ? p.getActualTypeArguments()[p.getActualTypeArguments().length - 1] : Object.class;
+    if (List.class.isAssignableFrom(raw) && v instanceof List<?> l) {
+      List<Object> out = new java.util.ArrayList<>();
+      l.forEach(x -> out.add(convert(x, item)));
+      return out;
+    }
+    if (Map.class.isAssignableFrom(raw) && v instanceof Map<?, ?> m) {
+      Map<Object, Object> out = new LinkedHashMap<>();
+      m.forEach((k, x) -> out.put(k, convert(x, item)));
+      return out;
+    }
+    throw new IllegalStateException(
+        "재생 값(" + v.getClass().getSimpleName() + ")을 " + raw.getName() + " 로 바꿀 수 없다 — 조회형 포트는 문자열·숫자·record·List·Map 을 돌려준다");
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public Map<String, Object> apply(Map<String, Object> input) {
+    Map<String, Object> out = new LinkedHashMap<>();
+    calls.clear();
+    Object given = input.remove(REPLAY_KEY);
+    replies = given instanceof List<?> l ? (List<Object>) l : List.of();
+    try {
+      Object data =
+          method.getParameterCount() == 0
+              ? method.invoke(bean)
+              : method.invoke(bean, argument(method.getParameterTypes()[0], input));
+      out.put("errCode", "0000");
+      out.put("errMsg", null);
+      out.put("data", data);
+    } catch (InvocationTargetException e) {
+      Throwable t = e.getTargetException();
+      out.put("errCode", code(t));
+      out.put("errMsg", t.getMessage());
+      out.put("data", null);
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException(e);
+    }
+    if (!calls.isEmpty()) {
+      out.put("ext", new java.util.ArrayList<>(calls));
+    }
+    return out;
+  }
+
+  private Object argument(Class<?> type, Map<String, Object> input)
+      throws ReflectiveOperationException {
+    if (Map.class.isAssignableFrom(type)) {
+      return new HashMap<>(input);
+    }
+    if (type.isRecord()) {
+      RecordComponent[] rc = type.getRecordComponents();
+      Class<?>[] types = new Class<?>[rc.length];
+      Object[] args = new Object[rc.length];
+      for (int i = 0; i < rc.length; i++) {
+        types[i] = rc[i].getType();
+        args[i] = input.get(rc[i].getName());
+      }
+      Constructor<?> c = type.getDeclaredConstructor(types);
+      c.setAccessible(true);
+      return c.newInstance(args);
+    }
+    if (type == String.class) {
+      return input.get(singleKey);
+    }
+    throw new IllegalStateException("지원하지 않는 매개변수 타입: " + type.getName());
+  }
+
+  /** {@code @Transactional} 을 켠다(Spring Boot 자동 구성 없이). */
+  @EnableTransactionManagement
+  static class Transactions {}
+
+  private static String code(Throwable t) {
+    for (String name : new String[] {"code", "getCode", "getMsgCode"}) {
+      try {
+        Object v = t.getClass().getMethod(name).invoke(t);
+        if (v != null) {
+          return String.valueOf(v);
+        }
+      } catch (ReflectiveOperationException ignored) {
+        // 다음 이름을 본다
+      }
+    }
+    return "EXCEPTION:" + t.getClass().getSimpleName();
+  }
+}

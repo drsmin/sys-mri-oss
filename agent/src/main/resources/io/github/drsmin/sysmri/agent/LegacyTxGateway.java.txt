@@ -1,0 +1,117 @@
+package ${package};
+
+import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 옛 채널 호환 입구 — SYS-MRI 현대화 에이전트가 넣었다(D-048). 옛 채널은 바꾸지 않고 주소만 이 앱으로 돌리면 된다: 원본 거래 게이트웨이와 같은
+ * {@code POST /tx.do}(헤더 {@code X-TX-CODE}, 폼 매개변수)를 받아 새 서비스를 부르고, 원본과 같은 Java 직렬화 HashMap
+ * ({@code errCode}·{@code errMsg}·{@code data})을 돌려준다.
+ *
+ * <ul>
+ *   <li>거래 표·응답 모양은 {@code sysmri/compat/<거래코드>.json}(원본 실행에서 적은 직렬화 모양). {@code data} 는 그 모양대로 원본 클래스
+ *       (같은 이름·직렬 버전의 쌍둥이)·값 타입({@code Long}·{@code BigDecimal})으로 바꿔 보낸다 — 옛 채널은 원본 공유 jar 로 읽는다.
+ *   <li>업무 오류(예외의 {@code code()}·{@code getCode()}·{@code getMsgCode()})는 원본처럼 HTTP 200 + errCode·errMsg, 그 밖의 예외는 다시
+ *       던진다(500).
+ *   <li>이 앱에 없는 거래코드: {@code sysmri.compat.legacy-url}(예: {@code http://old-core:8080/core})이 있으면 원본 백엔드로 그대로 넘기고
+ *       (교살자 — 아직 옮기지 않은 거래), 없으면 원본처럼 {@code E9001}.
+ * </ul>
+ *
+ * 원본 모양으로 바꾸기·서비스 찾기는 {@link LegacyWire}. 채널이 모두 새 REST API 로 옮기면 이 클래스·{@code sysmri/compat/}·쌍둥이 클래스를 함께 지운다.
+ */
+@RestController
+public class LegacyTxGateway {
+
+  public static final String TX_HEADER = "X-TX-CODE";
+  private static final String SHAPES = "classpath*:sysmri/compat/*.json";
+
+  private final LegacyWire wire;
+  private final Map<String, JsonNode> routes;
+  private final String legacyUrl;
+  private final HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
+
+  public LegacyTxGateway(
+      ApplicationContext ctx, @Value("${sysmri.compat.legacy-url:}") String legacyUrl)
+      throws IOException {
+    this.wire = new LegacyWire(ctx);
+    this.legacyUrl = legacyUrl.endsWith("/") ? legacyUrl.substring(0, legacyUrl.length() - 1) : legacyUrl;
+    this.routes = LegacyWire.routes(SHAPES, "", getClass().getClassLoader());
+  }
+
+  /** 이 앱이 받는 거래코드. */
+  public java.util.Set<String> codes() {
+    return java.util.Collections.unmodifiableSet(routes.keySet());
+  }
+
+  @PostMapping("/tx.do")
+  public void handle(HttpServletRequest request, HttpServletResponse response) throws Exception {
+    String code = request.getHeader(TX_HEADER);
+    Map<String, Object> input = LegacyWire.params(request.getParameterMap());
+    JsonNode route = code == null ? null : routes.get(code);
+    if (route == null && !legacyUrl.isEmpty()) {
+      forward(code, input, response);
+      return;
+    }
+    HashMap<String, Object> result = new HashMap<>();
+    if (route == null) {
+      result.put("errCode", "E9001");
+      result.put("errMsg", "등록되지 않은 거래코드: " + code);
+    } else {
+      invoke(route, input, result);
+    }
+    response.setContentType("application/x-java-serialized-object");
+    ObjectOutputStream out = new ObjectOutputStream(response.getOutputStream());
+    out.writeObject(result);
+    out.flush();
+  }
+
+  private void invoke(JsonNode route, Map<String, Object> input, Map<String, Object> result) throws Exception {
+    try {
+      Object data = wire.call(route, input);
+      result.put("data", wire.wire(data, route.get("data"), 0));
+      result.put("errCode", "0000");
+    } catch (InvocationTargetException e) {
+      Throwable x = e.getTargetException();
+      String c = LegacyWire.code(x);
+      if (c == null) {
+        if (x instanceof Exception ex) {
+          throw ex;
+        }
+        throw (Error) x;
+      }
+      result.put("errCode", c);
+      result.put("errMsg", x.getMessage());
+    }
+  }
+
+  /** 아직 옮기지 않은 거래: 원본 백엔드로 그대로 넘기고 받은 것을 그대로 돌려준다. */
+  private void forward(String code, Map<String, Object> input, HttpServletResponse response)
+      throws IOException, InterruptedException {
+    HttpRequest.Builder b =
+        HttpRequest.newBuilder(URI.create(legacyUrl + "/tx.do"))
+            .header("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
+            .POST(HttpRequest.BodyPublishers.ofString(LegacyWire.form(input), StandardCharsets.UTF_8));
+    if (code != null) {
+      b.header(TX_HEADER, code);
+    }
+    HttpResponse<byte[]> r = http.send(b.build(), HttpResponse.BodyHandlers.ofByteArray());
+    response.setStatus(r.statusCode());
+    r.headers().firstValue("Content-Type").ifPresent(response::setContentType);
+    response.getOutputStream().write(r.body());
+  }
+}

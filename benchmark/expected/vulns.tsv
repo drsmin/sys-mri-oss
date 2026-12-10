@@ -1,0 +1,12 @@
+# AC-36(D-066): 샘플 번들(benchmark/vuln-sample)로 벤치 앱을 맞췄을 때 나와야 할 취약점. 근거마다 한 줄
+# yes = 나와야 한다 · no = 나오면 오탐(다른 artifact·범위 밖·철회·다른 생태계)
+expect	id	coord	version	severity	fixed	location
+yes	CVE-2017-7525	Maven:com.fasterxml.jackson.core:jackson-databind	2.6.7	CRITICAL	2.6.7.1	bank-channel/pom.xml:18
+yes	CVE-2020-11022	npm:jquery	1.8.3	MEDIUM	3.5.0	bank-channel/src/main/webapp/WEB-INF/jsp/transfer/transferHistList.jsp:7
+yes	CVE-2015-9251	npm:jquery	1.8.3	MEDIUM	3.0.0	bank-channel/src/main/webapp/WEB-INF/jsp/transfer/transferHistList.jsp:7
+yes	CVE-2020-11022	npm:jquery	1.8.3	MEDIUM	3.5.0	bank-channel/src/main/webapp/WEB-INF/jsp/main/mainWidget.jsp:8
+yes	CVE-2015-9251	npm:jquery	1.8.3	MEDIUM	3.0.0	bank-channel/src/main/webapp/WEB-INF/jsp/main/mainWidget.jsp:8
+no	CVE-2016-1000027	Maven:org.springframework:spring-web	-	-	-	-
+no	CVE-2021-44228	Maven:org.apache.logging.log4j:log4j-core	-	-	-	-
+no	CVE-SAMPLE-0002	Maven:org.apache.ibatis:ibatis-sqlmap	-	-	-	-
+no	OSV-SAMPLE-0001	Maven:commons-dbcp:commons-dbcp	-	-	-	-

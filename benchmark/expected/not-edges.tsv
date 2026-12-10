@@ -1,0 +1,13 @@
+# 정밀도(AC-1) 함정: 분석기가 만들면 틀린 엣지·노드. 하나라도 나오면 오탐이다.
+from	kind	to	reason
+sqlmap:transfer.selectNextTrnSeq	READS	table:DUAL	DUAL 은 가상 테이블이다
+sqlmap:transfer.selectNextTrnSeq	READS	table:SEQ_TRANSFER	시퀀스는 테이블이 아니다
+java:com.bank.gateway.TxGatewayController#invoke	CALLS	java:com.bank.account.service.impl.AccountServiceImpl#getAccountList	리플렉션 호출. 연결은 채널 호출 지점의 ROUTES_TO 로만 표현한다
+java:com.bank.channel.account.web.AccountController#list	ROUTES_TO	java:com.bank.gateway.TxGatewayController#handle	게이트웨이는 건너뛰고 거래코드가 가리키는 서비스로 바로 잇는다
+java:com.bank.gateway.mci.MciAdapterController#handle	CALLS	java:com.bank.transfer.service.impl.TransferHistServiceImpl#getTransferHistList	MCI 어댑터의 리플렉션 호출. 연결은 채널 호출 지점의 ROUTES_TO 로만
+sqlmap:account.selectNextAcctNo	READS	table:DUAL	DUAL 은 가상 테이블이다
+sqlmap:account.selectNextAcctNo	READS	table:SEQ_ACCOUNT	시퀀스는 테이블이 아니다
+java:com.bank.gateway.mci.MciTcpListener#handle	CALLS	java:com.bank.account.service.impl.AccountServiceImpl#openAccount	TCP 수신기의 리플렉션 호출. 연결은 채널 호출 지점의 ROUTES_TO 로만
+jsp:/WEB-INF/jsp/main/mainWidget.jsp	ROUTES_TO	java:com.bank.gateway.TxGatewayController#handle	브라우저가 게이트웨이를 직접 불러도 거래코드가 가리키는 서비스로 잇는다
+java:com.bank.transfer.service.impl.TransferServiceImpl#transfer	CALLS	java:com.bank.transfer.fee.VipFeePolicy#calculate	XML 이 standardFeePolicy 를 주입한다 — 같은 인터페이스의 다른 구현으로 이으면 오탐
+java:com.bank.transfer.fee.FeePolicy#calculate	CALLS	java:com.bank.transfer.fee.StandardFeePolicy#calculate	인터페이스 → 구현 엣지는 만들지 않는다(호출 지점마다 주입이 다르다). 부른 메서드 → 구현으로만

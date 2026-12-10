@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/inquiry
+    username: inquiry
+    password: change-me
+server:
+  port: 8080

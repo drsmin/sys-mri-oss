@@ -1,0 +1,7 @@
+# AC-37(D-068): 샘플 번들 두 판(prev → 이번)으로 벤치 앱을 맞췄을 때 나와야 할 바뀜. 근거마다 한 줄, 이 순서(새로 걸림 → 바뀜 → 해소)
+change	id	coord	version	reason	location
+NEW	CVE-2020-11022	npm:jquery	1.8.3	새 공지	bank-channel/src/main/webapp/WEB-INF/jsp/main/mainWidget.jsp:8
+NEW	CVE-2020-11022	npm:jquery	1.8.3	새 공지	bank-channel/src/main/webapp/WEB-INF/jsp/transfer/transferHistList.jsp:7
+CHANGED	CVE-2017-7525	Maven:com.fasterxml.jackson.core:jackson-databind	2.6.7	심각도 HIGH → CRITICAL · 고친 버전 나옴 2.6.7.1	bank-channel/pom.xml:18
+RESOLVED	CVE-SAMPLE-0002	Maven:org.apache.ibatis:ibatis-sqlmap	2.3.4.726	영향 범위 좁아짐(공지 수정)	bank-core/pom.xml:20
+RESOLVED	OSV-SAMPLE-0001	Maven:commons-dbcp:commons-dbcp	1.4	공지 빠짐(철회·삭제)	bank-core/pom.xml:21

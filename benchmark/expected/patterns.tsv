@@ -1,0 +1,10 @@
+# AC-12: 진입점별 기대 분류. match = FULL(모든 단계 일치) · PARTIAL(가장 가까운 패턴에서 단계가 빠지거나 더해짐) · NONE(미분류).
+# review = 검토 대기열에 떠야 하는가. FULL 이 아니면 Y — 필수 단계 하나만 빠져도 일치율과 상관없이 Y(FR-83).
+entry	pattern	match	review	deviation
+jsp:/WEB-INF/jsp/account/accountList.jsp	P01	FULL	N	-
+ria:/screens/TR/TR0201.xml	P02	FULL	N	- (거래 2개 AC0101·TR0201 모두 P02)
+jsp:/WEB-INF/jsp/transfer/transferHistList.jsp	P03	FULL	N	-
+xscr:/xscreens/ACC/ACC0102.xml	P04	FULL	N	-
+jsp:/WEB-INF/jsp/account/balance.jsp	P01	PARTIAL	Y	SERVICE 누락 — 거래코드 AC0103 이 DAO 를 바로 가리킨다
+jsp:/WEB-INF/jsp/main/mainWidget.jsp	P01	PARTIAL	Y	CH_CONTROLLER 누락 — 브라우저가 백엔드 /tx.do 를 직접 부른다(채널 우회)
+jsp:/WEB-INF/jsp/branch/branchList.jsp	-	NONE	Y	SCREEN_JSP > QUERY > TABLE — JSP 스크립틀릿이 JDBC 로 직접 읽는다

@@ -1,0 +1,43 @@
+# SYS-MRI 거래 패턴 PHP 기본 묶음(D-142). java-default·python-default·js-default 와 함께 실린다.
+# 언어 기본 묶음끼리는 같은 이름 역할의 판정 줄을 합친다(PatternRules.bundled) — 그래서 여기 줄은 모두 language = php 로 묶는다.
+format = sysmri-patterns/1
+bundle = php-default
+# 이 묶음의 패턴은 모두 PHP 노드가 있는 흐름에만 견준다(D-112)
+language = php
+version = 2026.12.10
+
+[role CH_CONTROLLER]
+# 라우트가 가리키는 함수(Laravel·Symfony·Slim·관례 라우팅·스크립트 페이지 맨 위 코드)
+match.strong = kind = FUNCTION ; language = php ; attr.php.handler = true
+match.name = kind = FUNCTION ; language = php ; owner.name $= Controller
+
+[role SERVICE]
+match.name = kind = FUNCTION ; language = php ; owner.name $= Service
+match.name = kind = FUNCTION ; language = php ; owner.name $= Action
+match.package = kind = FUNCTION ; language = php ; attr.php.namespace ~ \\(Services?|Actions?|UseCases?|Domain|Handlers?)(\\|$)
+
+[role DAO]
+match.name = kind = FUNCTION ; language = php ; owner.name $= Repository
+match.name = kind = FUNCTION ; language = php ; owner.name $= Dao
+match.name = kind = FUNCTION ; language = php ; owner.name $= Repo
+match.package = kind = FUNCTION ; language = php ; attr.php.namespace ~ \\(Repositor(y|ies)|Repos?|Models?|Entity|Entities|Dao|Mappers?)(\\|$)
+
+[pattern PHP01]
+name = 웹 핸들러에서 SQL·ORM 직접
+group = PHP 웹(Laravel·Symfony·순수 PHP)
+stages = API_ENDPOINT > CH_CONTROLLER > QUERY > TABLE
+
+[pattern PHP02]
+name = 웹 핸들러 → 리포지토리·모델
+group = PHP 웹(Laravel·Symfony·순수 PHP)
+stages = API_ENDPOINT > CH_CONTROLLER > DAO > QUERY > TABLE
+
+[pattern PHP03]
+name = 웹 핸들러 → 서비스 → (리포지토리) → SQL·ORM
+group = PHP 웹(Laravel·Symfony·순수 PHP)
+stages = API_ENDPOINT > CH_CONTROLLER > SERVICE > DAO? > QUERY > TABLE
+
+[pattern PHP04]
+name = 콘솔 명령 → (서비스·리포지토리) → SQL·ORM
+group = 배치
+stages = BATCH_JOB > SERVICE? > DAO? > QUERY > TABLE

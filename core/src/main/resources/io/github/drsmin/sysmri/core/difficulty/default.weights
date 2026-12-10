@@ -1,0 +1,49 @@
+# SYS-MRI 현대화 난이도 가중치 기본값(FR-112, D-025). 은행·시스템마다 바꿀 값만 적은 파일을 --weights 로 겹친다.
+# 형식: 한 줄에 `키 = 값`, # 뒤는 주석. 모르는 키는 오류다(오타가 조용히 기본값이 되지 않게).
+# 같은 그래프·같은 규칙·같은 가중치 → 같은 점수(결정론). LLM 은 점수를 정하지 않는다.
+format = sysmri-difficulty/1
+version = default@2026.11.27
+
+# 구성 요소 가중치. 총점 = Σ(가중치 × 구성 요소 점수) ÷ Σ가중치, 0~100.
+weight.complexity   = 30
+weight.irregularity = 35
+weight.dependency   = 20
+weight.debt         = 15
+
+# 항목: `단위 점수, 상한`. 항목 점수 = min(개수 × 단위, 상한), 구성 요소 점수 = min(항목 합, 100).
+# 복잡도 — 거래(진입점 하나)의 경로 묶음 크기
+complexity.paths     = 2, 20    # 진입점에서 테이블·외부 연동까지 경로 수
+complexity.length    = 3, 30    # 가장 긴 경로의 홉 수
+complexity.functions = 3, 30    # 지나는 메서드 수
+complexity.sql       = 6, 30    # 실행하는 SQL 수
+complexity.dynamic   = 4, 20    # 동적 SQL 조건 태그 수
+complexity.writes    = 10, 30   # 쓰는(C·U·D) 테이블 수
+complexity.flows     = 10, 30   # 흐름 수 - 1 (단계 순서가 다른 갈래)
+
+# 비정형 정도 — 패턴 분류(D-021) 기준
+irregularity.mismatch = 1, 100  # 100 - 패턴 일치율 (미분류는 100)
+irregularity.missing  = 20, 40  # 필수 단계가 빠지거나 순서가 다른 흐름 수
+irregularity.unroled  = 5, 20   # 역할을 못 정한 노드 수
+
+# 의존성 — 바깥과 얽힌 정도
+dependency.external      = 25, 50  # MCI 인터페이스 수(미들웨어 경계를 넘는다 — 거래코드보다 무겁다)
+dependency.codes         = 5, 20   # 거래코드 수
+dependency.layouts       = 10, 30  # 고정길이 전문 레이아웃 의존(DEPENDS_ON) 수
+dependency.shared_tables = 5, 25   # 다른 거래와 함께 쓰는 테이블 중 어느 한쪽이라도 쓰기(C·U·D)하는 것
+dependency.shared_code   = 5, 25   # 메서드를 함께 쓰는 다른 거래 수
+
+# 기술 부채 — 기술 스택 EOL 목록(D-022) 판정. 거래가 닿는 모듈에 있는 항목을 가장 나쁜 상태 하나로 센다.
+debt.vulnerable = 15, 60   # 알려진 취약 버전
+debt.eol        = 10, 60   # 지원 종료
+debt.legacy     = 5, 30    # 구식(대체 권장)
+debt.direct     = 10, 40   # 그중 거래의 파일에 근거가 직접 있는 항목
+
+# 모듈 = 이 파일이 있는 폴더(가장 가까운 것). 없으면 경로 첫 폴더.
+module.markers = pom.xml, build.gradle, build.gradle.kts, build.xml, pyproject.toml, setup.py
+# 이 수 이상의 거래가 지나는 모듈은 "공유 모듈"(영향 큼, FR-113)
+module.shared = 3
+
+# 현대화 순서(FR-113): 총점 낮은 순 → 의존성 낮은 순 → 진입점 id 순.
+# 총점·의존성이 둘 다 이 값 이하면 "빠른 성과" 후보.
+order.quick_win            = 30
+order.quick_win_dependency = 30

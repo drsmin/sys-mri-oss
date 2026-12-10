@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.6.0",
+  "id": "GHSA-gxr4-xjj5-5px2",
+  "modified": "2026-11-20T08:00:00Z",
+  "published": "2020-04-29T22:18:00Z",
+  "aliases": ["CVE-2020-11022"],
+  "summary": "Potential XSS vulnerability in jQuery",
+  "affected": [
+    {
+      "package": {"ecosystem": "npm", "name": "jquery"},
+      "ranges": [{"type": "SEMVER", "events": [{"introduced": "1.2.0"}, {"fixed": "3.5.0"}]}]
+    }
+  ],
+  "database_specific": {"severity": "MODERATE"}
+}

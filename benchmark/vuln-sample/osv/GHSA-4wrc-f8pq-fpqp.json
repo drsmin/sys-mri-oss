@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.6.0",
+  "id": "GHSA-4wrc-f8pq-fpqp",
+  "modified": "2026-07-01T00:00:00Z",
+  "published": "2022-01-06T00:00:00Z",
+  "aliases": ["CVE-2016-1000027"],
+  "summary": "Improper Input Validation in Spring Framework (HttpInvokerServiceExporter deserialization)",
+  "affected": [
+    {
+      "package": {"ecosystem": "Maven", "name": "org.springframework:spring-web"},
+      "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "0"}, {"fixed": "6.0.0"}]}]
+    }
+  ],
+  "database_specific": {"severity": "CRITICAL"}
+}

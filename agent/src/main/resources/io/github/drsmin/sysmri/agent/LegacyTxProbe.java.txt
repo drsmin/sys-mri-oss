@@ -1,0 +1,289 @@
+package sysmri.probe;
+
+import com.ibatis.sqlmap.client.SqlMapClient;
+import com.ibatis.sqlmap.client.SqlMapClientBuilder;
+import java.io.File;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.sql.Connection;
+import java.sql.Statement;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.function.Function;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.sql.DataSource;
+import com.ibatis.sqlmap.engine.impl.ExtendedSqlMapClient;
+import com.ibatis.sqlmap.engine.transaction.TransactionManager;
+import com.ibatis.sqlmap.engine.transaction.external.ExternalTransactionConfig;
+import org.springframework.beans.factory.config.BeanDefinition;
+import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
+import org.springframework.beans.factory.config.BeanPostProcessor;
+import org.springframework.beans.factory.config.PlaceholderConfigurerSupport;
+import org.springframework.beans.factory.support.DefaultListableBeanFactory;
+import org.springframework.beans.factory.xml.XmlBeanDefinitionReader;
+import org.springframework.context.EnvironmentAware;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+
+/**
+ * SYS-MRI 차등 검증용 원본 실행기(D-026·D-028). 원본 Spring XML 빈 정의를 그대로 읽고, 데이터소스 빈과 iBATIS SqlMapClient 만 검증 DB 로
+ * 바꿔 끼운 뒤 거래코드 게이트웨이 규약(메서드(Map) → data · errCode · errMsg)대로 서비스 메서드를 부른다.
+ *
+ * <p>트랜잭션은 원본 XML 이 선언한 그대로다: 빈 정의의 후처리기(자동 프록시 생성기 — aop:config·tx:advice)를 등록하고, iBATIS 는 Spring 3 의
+ * SqlMapClientFactoryBean 처럼 그 데이터소스의 트랜잭션에 묶는다(EXTERNAL 트랜잭션 + TransactionAwareDataSourceProxy). 그래서 원본이 롤백하면
+ * 검증 DB 도 롤백되고, 원본에 트랜잭션 선언이 없으면 문장마다 커밋된다. 빈은 꺼낼 때만 만든다(포트를 여는 init-method 빈이 돌지 않게).
+ * 자리표시자({@code ${...}})는 원본 properties 와 실행 때 받은 값({@code legacy.props})으로 푼다 — 못 푼 것은 그 빈을 꺼낼 때 오류로 알린다.
+ * 외부 부작용 포트({@code external.ports})를 구현한 빈은 기록용 프록시로 바꾼다 — 호출은 결과의 {@code ext}(D-034).
+ * 에이전트가 원본과 함께 컴파일한다(--release 8 이라 Java 8 문법만 쓴다).
+ */
+public final class LegacyTxProbe implements Function<Map<String, Object>, Map<String, Object>> {
+
+  /** Spring 4 의 빈 정의 읽기 INFO 로그가 케이스마다 찍히지 않게 한다(참조를 들고 있어야 설정이 남는다). */
+  private static final Logger SPRING_LOG = Logger.getLogger("org.springframework");
+
+  private final Object bean;
+  private final Method method;
+  /** 이번 거래에서 외부 부작용 포트가 받은 호출(D-034). 케이스마다 비운다. */
+  private final List<Object> calls = new java.util.ArrayList<Object>();
+
+  public LegacyTxProbe(Map<String, String> config, List<String> setupSql) throws Exception {
+    SPRING_LOG.setLevel(Level.WARNING);
+    String url = config.get("jdbc.url");
+    org.h2.jdbcx.JdbcDataSource ds = new org.h2.jdbcx.JdbcDataSource();
+    ds.setURL(url);
+    ds.setUser("sa");
+    ds.setPassword("");
+    Connection con = ds.getConnection();
+    try {
+      Statement st = con.createStatement();
+      for (String sql : setupSql) {
+        st.execute(sql);
+      }
+      st.close();
+    } finally {
+      con.close();
+    }
+    Properties props = new Properties();
+    props.setProperty("sysmri.jdbc.url", url);
+    SqlMapClient client;
+    Reader reader =
+        new InputStreamReader(
+            new java.io.FileInputStream(config.get("sqlmap.config")), "UTF-8");
+    try {
+      client = SqlMapClientBuilder.buildSqlMapClient(reader, props);
+    } finally {
+      reader.close();
+    }
+    // Spring 3 SqlMapClientFactoryBean.applyTransactionConfig 와 같다: iBATIS 는 Spring 트랜잭션에 든 연결을 쓴다
+    ExternalTransactionConfig tx = new ExternalTransactionConfig();
+    tx.setDataSource(new TransactionAwareDataSourceProxy(ds));
+    Properties txProps = new Properties();
+    txProps.setProperty("SetAutoCommitAllowed", "false");
+    tx.setProperties(txProps);
+    ((ExtendedSqlMapClient) client).getDelegate().setTxManager(new TransactionManager(tx));
+
+    DefaultListableBeanFactory factory = new DefaultListableBeanFactory();
+    factory.setBeanClassLoader(getClass().getClassLoader());
+    XmlBeanDefinitionReader xml = new XmlBeanDefinitionReader(factory);
+    for (String path : config.get("spring.xml").split(File.pathSeparator)) {
+      xml.loadBeanDefinitions(new FileSystemResource(path));
+    }
+    for (String name : factory.getBeanDefinitionNames()) {
+      BeanDefinition d = factory.getBeanDefinition(name);
+      if (d.getBeanClassName() != null && isDataSource(d.getBeanClassName())) {
+        factory.removeBeanDefinition(name);
+        factory.registerSingleton(name, ds);
+      }
+    }
+    placeholders(factory, config.get("legacy.props"));
+    for (String name : factory.getBeanNamesForType(SqlMapClient.class, true, true)) {
+      factory.removeBeanDefinition(name);
+      factory.registerSingleton(name, client);
+    }
+    for (String name : factory.getBeanNamesForType(BeanPostProcessor.class, true, false)) {
+      factory.addBeanPostProcessor(factory.getBean(name, BeanPostProcessor.class));
+    }
+    factory.addBeanPostProcessor(new PortRecorder(ports(config.get("external.ports")), calls));
+    Class<?> type = Class.forName(config.get("service.class"), true, getClass().getClassLoader());
+    String[] names = factory.getBeanNamesForType(type, true, false);
+    if (names.length == 0) {
+      throw new IllegalStateException("빈 정의에 " + type.getName() + " 가 없다");
+    }
+    try {
+      bean = factory.getBean(names[0]);
+    } catch (org.springframework.beans.BeansException e) {
+      for (Throwable t = e; t != null; t = t.getCause()) {
+        if (t instanceof org.springframework.beans.factory.NoSuchBeanDefinitionException) {
+          String missing = ((org.springframework.beans.factory.NoSuchBeanDefinitionException) t).getBeanName();
+          if (missing != null && missing.startsWith("${")) {
+            throw new IllegalStateException(
+                "원본 빈 구성의 자리표시자 "
+                    + missing
+                    + " 를 못 풀었다 — 실행 환경 값을 준다(--legacy-prop 이름=값)");
+          }
+        }
+      }
+      throw e;
+    }
+    method = bean.getClass().getMethod(config.get("service.method"), Map.class);
+  }
+
+  private List<Class<?>> ports(String names) throws ClassNotFoundException {
+    List<Class<?>> out = new java.util.ArrayList<Class<?>>();
+    if (names != null) {
+      for (String n : names.split("\n")) {
+        if (!n.trim().isEmpty()) {
+          out.add(Class.forName(n.trim(), false, getClass().getClassLoader()));
+        }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * 외부 연동 포트를 구현한 빈을 기록용 프록시로 바꾼다. 내보내기(void, D-034)는 호출(포트.메서드·인자)만 순서대로 적고 진짜 구현은 부르지 않는다 —
+   * 운영이면 문자가 나가고, 비교할 것은 "무엇을 내보내라고 했나"이기 때문이다. 값을 돌려받는 메서드(조회형, D-036)는 진짜 구현을 불러 받은 값
+   * ({@code ret})·오류({@code error})도 적는다 — 검증 환경의 어댑터는 시험계를 가리켜야 한다.
+   */
+  static final class PortRecorder implements BeanPostProcessor {
+
+    private final List<Class<?>> ports;
+    private final List<Object> calls;
+
+    PortRecorder(List<Class<?>> ports, List<Object> calls) {
+      this.ports = ports;
+      this.calls = calls;
+    }
+
+    public Object postProcessBeforeInitialization(Object bean, String name) {
+      return bean;
+    }
+
+    public Object postProcessAfterInitialization(Object bean, String name) {
+      List<Class<?>> hit = new java.util.ArrayList<Class<?>>();
+      for (Class<?> p : ports) {
+        if (p.isInstance(bean)) {
+          hit.add(p);
+        }
+      }
+      if (hit.isEmpty()) {
+        return bean;
+      }
+      final String label = name;
+      final Object real = bean;
+      return java.lang.reflect.Proxy.newProxyInstance(
+          bean.getClass().getClassLoader(),
+          hit.toArray(new Class<?>[0]),
+          new java.lang.reflect.InvocationHandler() {
+            public Object invoke(Object proxy, Method m, Object[] args) throws Throwable {
+              if (m.getDeclaringClass() == Object.class) {
+                if (m.getName().equals("equals")) {
+                  return proxy == args[0];
+                }
+                return m.getName().equals("hashCode")
+                    ? (Object) System.identityHashCode(proxy)
+                    : "기록용 포트(" + label + ")";
+              }
+              Map<String, Object> call = new LinkedHashMap<String, Object>();
+              call.put("call", m.getDeclaringClass().getSimpleName() + "." + m.getName());
+              call.put(
+                  "args",
+                  args == null ? new java.util.ArrayList<Object>() : java.util.Arrays.asList(args));
+              calls.add(call);
+              if (m.getReturnType() == void.class) {
+                return null;
+              }
+              // 조회형(D-036): 진짜 구현을 불러 받은 값을 함께 적는다 — 새 코드 검증 때 같은 순서로 재생한다
+              try {
+                Object ret = m.invoke(real, args);
+                call.put("ret", ret);
+                return ret;
+              } catch (InvocationTargetException e) {
+                Throwable t = e.getTargetException();
+                call.put("error", t.getClass().getSimpleName() + ": " + t.getMessage());
+                throw t;
+              }
+            }
+          });
+    }
+  }
+
+  private boolean isDataSource(String className) {
+    try {
+      return DataSource.class.isAssignableFrom(
+          Class.forName(className, false, getClass().getClassLoader()));
+    } catch (ClassNotFoundException | LinkageError e) {
+      return false;
+    }
+  }
+
+  /** 원본의 자리표시자 후처리기(context:property-placeholder)를 실행 값과 함께 돌린다. 못 푼 이름은 그대로 둔다. */
+  private static void placeholders(DefaultListableBeanFactory factory, String props) {
+    StandardEnvironment env = new StandardEnvironment();
+    Map<String, Object> given = new LinkedHashMap<String, Object>();
+    if (props != null && !props.isEmpty()) {
+      for (String kv : props.split("\n")) {
+        int eq = kv.indexOf('=');
+        if (eq > 0) {
+          given.put(kv.substring(0, eq), kv.substring(eq + 1));
+        }
+      }
+    }
+    env.getPropertySources().addFirst(new MapPropertySource("sysmri", given));
+    for (String name : factory.getBeanNamesForType(BeanFactoryPostProcessor.class, true, false)) {
+      BeanFactoryPostProcessor p = factory.getBean(name, BeanFactoryPostProcessor.class);
+      if (p instanceof PlaceholderConfigurerSupport) {
+        ((PlaceholderConfigurerSupport) p).setIgnoreUnresolvablePlaceholders(true);
+      }
+      if (p instanceof EnvironmentAware) {
+        ((EnvironmentAware) p).setEnvironment(env);
+      }
+      p.postProcessBeanFactory(factory);
+    }
+  }
+
+  @Override
+  public Map<String, Object> apply(Map<String, Object> input) {
+    Map<String, Object> out = new LinkedHashMap<String, Object>();
+    calls.clear();
+    try {
+      Object data = method.invoke(bean, new HashMap<String, Object>(input));
+      out.put("errCode", "0000");
+      out.put("errMsg", null);
+      out.put("data", data);
+    } catch (InvocationTargetException e) {
+      Throwable t = e.getTargetException();
+      out.put("errCode", code(t));
+      out.put("errMsg", t.getMessage());
+      out.put("data", null);
+    } catch (IllegalAccessException e) {
+      throw new IllegalStateException(e);
+    }
+    if (!calls.isEmpty()) {
+      out.put("ext", new java.util.ArrayList<Object>(calls));
+    }
+    return out;
+  }
+
+  private static String code(Throwable t) {
+    for (String name : new String[] {"getMsgCode", "getCode", "code"}) {
+      try {
+        Object v = t.getClass().getMethod(name).invoke(t);
+        if (v != null) {
+          return String.valueOf(v);
+        }
+      } catch (Exception ignored) {
+        // 다음 이름을 본다
+      }
+    }
+    return "EXCEPTION:" + t.getClass().getSimpleName();
+  }
+}

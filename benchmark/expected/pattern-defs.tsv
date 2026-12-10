@@ -1,0 +1,7 @@
+# 벤치마크가 기대하는 기본 패턴(FR-81 기본 묶음의 이 앱 버전). 단계 = 노드 역할, {} = 채널→백엔드 연결 방식(엣지 속성).
+# 모든 단계는 필수다. 실제 규칙 파일(patterns/*.yaml)은 분석기와 함께 만든다 — 이 표는 그 정답이다.
+id	name	stages	fr81_group
+P01	JSP 폼 → 채널 MVC → 거래코드	SCREEN_JSP > CH_CONTROLLER > {TX} > SERVICE > DAO > QUERY > TABLE	Spring MVC 3계층 + iBATIS DAO
+P02	RIA XML → 거래코드 직행	SCREEN_RIA > {TX} > SERVICE > DAO > QUERY > TABLE	RIA XML→채널→MCI→백엔드 (채널 Java 없는 변형)
+P03	JSP+Ajax → 채널 JSON → MCI HTTP	SCREEN_JSP > CH_CONTROLLER > {MCI_HTTP} > SERVICE > DAO > QUERY > TABLE	JSP+Ajax
+P04	XML 화면 → 채널 → MCI TCP 전문	SCREEN_XML > CH_CONTROLLER > {MCI_TCP} > SERVICE > DAO > QUERY > TABLE	RIA XML→채널→MCI→백엔드

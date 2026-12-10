@@ -1,0 +1,123 @@
+# SYS-MRI 거래 패턴 기본 묶음 — Java 웹·배치 레거시(FR-81, D-021).
+# 이 파일은 lang-java 가 싣는 "언어 기본 묶음"이다. 은행 공통·시스템별 규칙은 따로 파일을 만들어
+# `--rules 공통.rules,시스템.rules` 로 겹친다(뒤 파일이 같은 이름의 역할·패턴을 바꾼다, Q-13).
+# 형식: core RulesParser 설명. 역할 판정 근거 세기(Q-12): match.strong(어노테이션·상속·노드 종류)
+#        > match.name(이름 접미사) > match.package(패키지). 같은 세기면 이 파일의 역할 순서.
+format = sysmri-patterns/1
+bundle = java-default
+version = 2026.11.30
+review.threshold = 80
+classify.floor = 60
+
+# ── 진입점 ────────────────────────────────────────────────
+[role SCREEN_JSP]
+match.strong = kind = ENTRYPOINT ; attr.entry.type = jsp
+
+[role SCREEN_RIA]
+# RIA XML 화면(거래코드를 화면이 직접 부르는 형)
+match.strong = kind = ENTRYPOINT ; attr.entry.type = ria
+
+[role SCREEN_XML]
+# XML 화면 B형(채널 컨트롤러를 거쳐 MCI 로 가는 형)
+match.strong = kind = ENTRYPOINT ; attr.entry.type = xscr
+
+[role API_ENDPOINT]
+# 화면이 리포에 없는 REST·JSON 핸들러(따로 배포한 SPA·앱·다른 시스템이 부름, D-093)
+match.strong = kind = ENTRYPOINT ; attr.entry.type = api
+
+[role BATCH_JOB]
+match.strong = kind = ENTRYPOINT ; attr.entry.type = batch
+match.strong = kind = FUNCTION ; owner.attr.java.supertypes has$= Tasklet
+match.strong = kind = FUNCTION ; owner.attr.java.supertypes has$= Job
+match.name = kind = FUNCTION ; owner.name $= Job
+match.name = kind = FUNCTION ; owner.name $= Batch
+
+# ── 계층 ─────────────────────────────────────────────────
+[role CH_CONTROLLER]
+# 웹(채널) 컨트롤러. Java 1.6 + Spring XML 설정이라 어노테이션이 없는 경우가 많다.
+match.strong = kind = FUNCTION ; owner.attr.java.annotations has$= Controller
+match.strong = kind = FUNCTION ; owner.attr.java.supertypes has$= Controller
+match.name = kind = FUNCTION ; owner.name $= Controller
+match.name = kind = FUNCTION ; owner.name $= Action
+match.package = kind = FUNCTION ; owner.attr.java.package ~ \.(web|controller|action)(\.|$)
+
+[role SERVICE]
+match.strong = kind = FUNCTION ; owner.attr.java.annotations has$= Service
+match.strong = kind = FUNCTION ; owner.attr.java.supertypes has$= Service
+match.name = kind = FUNCTION ; owner.name $= ServiceImpl
+match.name = kind = FUNCTION ; owner.name $= Service
+match.name = kind = FUNCTION ; owner.name $= Biz
+match.package = kind = FUNCTION ; owner.attr.java.package ~ \.(service|biz)(\.|$)
+
+[role DAO]
+# iBATIS SqlMapClientDaoSupport·MyBatis SqlSessionDaoSupport·사내 BaseDao·Mapper 인터페이스
+match.strong = kind = FUNCTION ; owner.attr.java.annotations has$= Repository
+match.strong = kind = FUNCTION ; owner.attr.java.annotations has$= Mapper
+match.strong = kind = FUNCTION ; owner.attr.java.supertypes has$= DaoSupport
+match.strong = kind = FUNCTION ; owner.attr.java.supertypes has$= BaseDao
+match.name = kind = FUNCTION ; owner.name $= Dao
+match.name = kind = FUNCTION ; owner.name $= DAO
+match.name = kind = FUNCTION ; owner.name $= Mapper
+match.package = kind = FUNCTION ; owner.attr.java.package ~ \.(dao|mapper|persistence)(\.|$)
+
+[role QUERY]
+match.strong = kind = QUERY
+
+[role TABLE]
+match.strong = kind = TABLE
+
+# ── 채널 → 백엔드 연결(엣지 단계) ──────────────────────────
+[connector MCI_TCP]
+match = edge.mci.protocol = tcp
+
+[connector MCI_HTTP]
+match = edge.mci.protocol = http
+
+[connector TX]
+match = edge.tx.code ?
+
+# ── 정식 패턴 ────────────────────────────────────────────
+[pattern P01]
+name = JSP 폼 → 채널 MVC → 거래코드
+group = Spring MVC 3계층 + iBATIS/MyBatis DAO
+stages = SCREEN_JSP > CH_CONTROLLER > {TX} > SERVICE > DAO > QUERY > TABLE
+
+[pattern P02]
+name = RIA XML → 거래코드 직행
+group = RIA XML → 채널 → MCI → 백엔드 (채널 Java 없는 변형)
+stages = SCREEN_RIA > {TX} > SERVICE > DAO > QUERY > TABLE
+
+[pattern P03]
+name = JSP+Ajax → 채널 JSON → MCI HTTP
+group = JSP+Ajax
+stages = SCREEN_JSP > CH_CONTROLLER > {MCI_HTTP} > SERVICE > DAO > QUERY > TABLE
+
+[pattern P04]
+name = XML 화면 → 채널 → MCI TCP 전문
+group = RIA XML → 채널 → MCI → 백엔드
+stages = SCREEN_XML > CH_CONTROLLER > {MCI_TCP} > SERVICE > DAO > QUERY > TABLE
+
+[pattern P05]
+name = 단일 앱 Spring MVC 3계층
+group = Spring MVC 3계층 + iBATIS/MyBatis DAO
+stages = SCREEN_JSP > CH_CONTROLLER > SERVICE > DAO > QUERY > TABLE
+
+[pattern P06]
+name = 배치 → (서비스) → DAO
+group = 배치
+stages = BATCH_JOB > SERVICE? > DAO > QUERY > TABLE
+
+[pattern P07]
+name = REST API → 컨트롤러 → 서비스 → DAO
+group = REST API 백엔드(화면 분리)
+stages = API_ENDPOINT > CH_CONTROLLER > SERVICE > DAO > QUERY > TABLE
+
+[pattern P08]
+name = REST API → 컨트롤러 → 서비스(SqlSession 직접)
+group = REST API 백엔드(화면 분리)
+stages = API_ENDPOINT > CH_CONTROLLER > SERVICE > QUERY > TABLE
+
+[pattern P09]
+name = 배치 → 서비스(SqlSession 직접)
+group = 배치
+stages = BATCH_JOB > SERVICE > QUERY > TABLE

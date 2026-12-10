@@ -1,0 +1,6 @@
+# 지난 분석 판(D-074): 벤치 앱 사본에 이 편집을 걸면 "6개월 전" 가상 판이 된다. 칸: op	경로	찾을 글	바꿀 글
+# op = delete(파일 지우기) | replace(글 한 곳을 바꾸기, 찾을 글은 정확히 한 번 나와야 한다). \n = 줄바꿈
+delete	bank-channel/src/main/webapp/xscreens/ACC/ACC0102.xml
+delete	bank-channel/src/main/java/com/bank/channel/account/xsvc/AccountOpenController.java
+replace	bank-channel/pom.xml	<artifactId>jackson-databind</artifactId><version>2.6.7</version>	<artifactId>jackson-databind</artifactId><version>2.4.6</version>
+replace	bank-core/src/main/resources/sqlmap/account/Account_SqlMap.xml	</sqlMap>	    <select id="selectAccountMemo" parameterClass="java.util.Map" resultClass="java.util.HashMap">\n        SELECT ACCT_NO, MEMO FROM TB_ACCT_MEMO WHERE ACCT_NO = #acctNo#\n    </select>\n\n</sqlMap>

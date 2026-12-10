@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MCI(멀티채널 통합) 인터페이스 표. 채널 → MCI(HTTP 허브 또는 TCP 고정길이 전문) → 이 표 → 백엔드 서비스.
+  인터페이스 ID 규칙: 기관 3자리(BNK) + 업무 3자리 + 일련 4자리. 전문 레이아웃은 허브가 관리. layout = 요청 개별부, rspLayout = 응답 개별부(있을 때).
+-->
+<mci>
+    <interface id="BNKTRH0301" service="transferHistService" operation="getTransferHistList"
+               layout="TRH0301" protocol="http" timeout="10" desc="이체 내역 조회"/>
+    <interface id="BNKACC0102" service="accountService" operation="openAccount"
+               layout="ACC0102" rspLayout="ACC0102R" protocol="tcp" timeout="10" desc="계좌 개설 (고정길이 전문)"/>
+</mci>

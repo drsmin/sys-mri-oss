@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.6.0",
+  "id": "GHSA-rmxg-73gg-4p98",
+  "modified": "2026-09-15T00:00:00Z",
+  "published": "2018-01-22T00:00:00Z",
+  "aliases": ["CVE-2015-9251"],
+  "summary": "Cross-Site Scripting (XSS) in jquery",
+  "affected": [
+    {
+      "package": {"ecosystem": "npm", "name": "jquery"},
+      "ranges": [{"type": "SEMVER", "events": [{"introduced": "0"}, {"fixed": "3.0.0"}]}]
+    }
+  ],
+  "database_specific": {"severity": "MODERATE"}
+}

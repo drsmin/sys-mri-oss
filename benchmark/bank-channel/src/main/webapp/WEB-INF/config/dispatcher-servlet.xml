@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xsi:schemaLocation="
+         http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.3.xsd
+         http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.3.xsd
+         http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc-4.3.xsd">
+
+    <context:component-scan base-package="com.bank.channel" use-default-filters="false">
+        <context:include-filter type="annotation" expression="org.springframework.stereotype.Controller"/>
+    </context:component-scan>
+
+    <!-- @ResponseBody Map → JSON 은 classpath 의 Jackson 이 맡는다 -->
+    <mvc:annotation-driven/>
+
+    <context:property-placeholder location="classpath:config/channel.properties"/>
+
+    <!-- 백엔드 주소. 운영은 L4 VIP, 가상 값 -->
+    <bean id="txClient" class="com.bank.channel.common.tx.TxClient">
+        <property name="coreUrl" value="${core.url}"/>
+    </bean>
+
+    <mvc:resources mapping="/js/**" location="/js/"/>
+
+    <!-- MCI 허브 주소. 가상 값 -->
+    <bean id="mciClient" class="com.bank.channel.common.mci.MciClient">
+        <property name="hubUrl" value="${mci.hub.url}"/>
+    </bean>
+
+    <!-- MCI TCP 게이트웨이. 고정길이 전문. 가상 값 -->
+    <bean id="mciTcpClient" class="com.bank.channel.common.mci.MciTcpClient">
+        <property name="host" value="${mci.tcp.host}"/>
+        <property name="port" value="${mci.tcp.port}"/>
+        <property name="timeoutMillis" value="${mci.tcp.timeout}"/>
+    </bean>
+
+    <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+        <property name="prefix" value="/WEB-INF/jsp/"/>
+        <property name="suffix" value=".jsp"/>
+    </bean>
+
+</beans>

@@ -1,0 +1,353 @@
+package sysmri.asis;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.fasterxml.jackson.core.StreamWriteFeature;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.lang.reflect.Proxy;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.sql.Connection;
+import java.sql.Driver;
+import java.sql.Statement;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.TreeMap;
+import java.util.function.Function;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+
+/**
+ * SYS-MRI 가 넣은 AS-IS 기준 검증 도구(D-096). 거래 테스트 클래스가 케이스마다 {@code verify(…)} 를 부른다:
+ *
+ * <ol>
+ *   <li>검증 DB(H2 메모리)를 지우고 AS-IS 스키마·시드({@code setup.sql})를 다시 넣는다 — 케이스끼리 안 섞인다
+ *   <li>AS-IS 입력을 매핑({@code mapping.properties})으로 TO-BE 이름·값으로 바꿔 TO-BE 를 부른다(빈 메서드 또는 MockMvc)
+ *   <li>TO-BE 결과(반환값·업무 오류 코드·HTTP 응답)를 매핑으로 AS-IS 모양({@code errCode}·{@code data}, REST 기록이면 본문
+ *       전체 {@code status}·{@code body} 도)으로 되돌리고, 거래 뒤 테이블
+ *       차이({@code db})·외부 연동 호출({@code ext})을 붙인다
+ *   <li>AS-IS 가 실제로 낸 기대값과 같은 정규화(숫자·null·실행 시각 가림)·같은 가림 규칙으로 비교한다
+ * </ol>
+ *
+ * 비교 규칙을 바꾸려면 이 파일이 아니라 매핑 파일을 고친다. 시스템 속성 {@code sysmri.asis.results} 에 파일을 주면 케이스마다 결과 한 줄(JSON)을
+ * 덧붙인다 — {@code sysmri tobe-tests --run} 이 결과 보고서를 만들 때 쓴다.
+ */
+public final class AsIsCheck {
+
+  /** TO-BE 빈 메서드 호출(테스트 클래스의 {@code call(…)}). */
+  @FunctionalInterface
+  public interface Call {
+    Object call(Map<String, Object> in) throws Exception;
+  }
+
+  static final ObjectMapper JSON =
+      JsonMapper.builder()
+          .findAndAddModules()
+          .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+          .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+          .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+          .enable(StreamWriteFeature.WRITE_BIGDECIMAL_AS_PLAIN)
+          .build();
+
+  private final String tx;
+  private final String url;
+  private final ToBeMapping mapping;
+  private final List<String> setup;
+  private final List<Map<String, Object>> calls = new ArrayList<>();
+  private List<?> replies = List.of();
+
+  private AsIsCheck(String tx, String url, ToBeMapping mapping, List<String> setup) {
+    this.tx = tx;
+    this.url = url;
+    this.mapping = mapping;
+    this.setup = setup;
+  }
+
+  /**
+   * @param dir 테스트 자원 폴더(예 {@code /asis/tr0201}): {@code mapping.properties}·{@code setup.sql}
+   * @param jdbcUrl 테스트가 TO-BE 에 넣은 검증 DB 주소(같은 JVM 의 H2 메모리 DB)
+   */
+  public static AsIsCheck load(String dir, String jdbcUrl) {
+    try (InputStream m = resource(dir + "/mapping.properties");
+        InputStream s = resource(dir + "/setup.sql")) {
+      ToBeMapping mapping = ToBeMapping.read(new InputStreamReader(m, StandardCharsets.UTF_8));
+      String sql = new String(s.readAllBytes(), StandardCharsets.UTF_8);
+      List<String> setup = new ArrayList<>();
+      for (String st : sql.split(";\\s*\\R\\s*\\R")) {
+        String t = st.strip();
+        if (t.endsWith(";")) {
+          t = t.substring(0, t.length() - 1).strip();
+        }
+        if (!t.isEmpty() && !t.lines().allMatch(l -> l.isBlank() || l.strip().startsWith("--"))) {
+          setup.add(t);
+        }
+      }
+      return new AsIsCheck(dir.substring(dir.lastIndexOf('/') + 1), jdbcUrl, mapping, setup);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  private static InputStream resource(String name) {
+    InputStream in = AsIsCheck.class.getResourceAsStream(name);
+    if (in == null) {
+      throw new IllegalStateException("테스트 자원이 없다: " + name);
+    }
+    return in;
+  }
+
+  // ------------------------------------------------------------------ 케이스
+
+  /** 빈 메서드 방식: AS-IS 입력·기대값(JSON) 으로 TO-BE {@code call} 을 검증한다. */
+  public void verify(String id, Call call, String input, String expected) {
+    run(
+        id,
+        "bean",
+        in -> {
+          try {
+            return mapping.returned(JSON.convertValue(call.call(in), Object.class));
+          } catch (Exception e) {
+            return mapping.failed(code(e), e.getMessage());
+          }
+        },
+        input,
+        expected);
+  }
+
+  /** 컨트롤러 방식: 매핑의 {@code tobe.http} 로 MockMvc 요청을 만들어 보낸다. */
+  public void verifyHttp(String id, MockMvc mvc, String input, String expected) {
+    run(
+        id,
+        "http",
+        in -> {
+          ToBeMapping.Request r = mapping.request(in);
+          MockHttpServletRequestBuilder b =
+              MockMvcRequestBuilders.request(HttpMethod.valueOf(r.method()), URI.create(r.path()));
+          try {
+            if (r.form()) {
+              b.contentType(MediaType.APPLICATION_FORM_URLENCODED).content((String) r.body());
+            } else if (r.body() != null) {
+              b.contentType(MediaType.APPLICATION_JSON).content(JSON.writeValueAsString(r.body()));
+            }
+            MvcResult res = mvc.perform(b).andReturn();
+            String body = res.getResponse().getContentAsString(StandardCharsets.UTF_8);
+            return mapping.response(res.getResponse().getStatus(), parse(body));
+          } catch (Exception e) {
+            // 컨트롤러 조언이 못 잡은 예외 = 서버에선 500
+            return mapping.failed(null, null);
+          }
+        },
+        input,
+        expected);
+  }
+
+  @SuppressWarnings("unchecked")
+  private void run(
+      String id,
+      String via,
+      Function<Map<String, Object>, Map<String, Object>> call,
+      String input,
+      String expected) {
+    Map<String, Object> in = (Map<String, Object>) read(input);
+    // REST 기록(D-097)이면 매핑의 asis.* 로 AS-IS HTTP 응답을 비교 모양으로 줄인다(거래코드 기록은 그대로)
+    Map<String, Object> want =
+        (Map<String, Object>) Canonical.of(mapping.asis((Map<String, Object>) read(expected)));
+    reset();
+    List<String> tables = mapping.tables();
+    DbState db = tables.isEmpty() ? null : new DbState(AsIsCheck.class.getClassLoader(), url, tables);
+    Map<String, List<Map<String, Object>>> start = db == null ? null : db.rows();
+    calls.clear();
+    replies = want.get("ext") instanceof List<?> l ? l : List.of();
+    Instant from = Instant.now();
+    Map<String, Object> raw = new LinkedHashMap<>(call.apply(mapping.input(in)));
+    if (!calls.isEmpty()) {
+      raw.put("ext", new ArrayList<>(calls));
+    }
+    Instant to = Instant.now().plus(DbState.SLACK);
+    Map<String, Object> got = new TreeMap<>((Map<String, Object>) Canonical.of(raw, from.minus(DbState.SLACK), to));
+    if (db != null) {
+      Map<String, Object> changes = db.changes(start, db.rows(), from);
+      if (!changes.isEmpty()) {
+        got.put("db", changes);
+      }
+    }
+    String w = pretty(mapping.mask(want));
+    String g = pretty(mapping.mask(got));
+    log(id, via, in, w.equals(g), want, got);
+    assertEquals(w, g, "AS-IS 입력 " + input.strip() + " → TO-BE 입력 " + pretty(mapping.input(in)));
+  }
+
+  /** 검증 DB 를 비우고 AS-IS 스키마·시드를 넣는다(H2 — {@code DROP ALL OBJECTS}). */
+  private void reset() {
+    try {
+      Driver d = (Driver) Class.forName("org.h2.Driver").getDeclaredConstructor().newInstance();
+      Properties p = new Properties();
+      p.setProperty("user", "sa");
+      p.setProperty("password", "");
+      try (Connection c = d.connect(url, p);
+          Statement st = c.createStatement()) {
+        st.execute("DROP ALL OBJECTS");
+        for (String sql : setup) {
+          st.execute(sql);
+        }
+      }
+    } catch (Exception e) {
+      throw new IllegalStateException("검증 DB 를 준비하지 못했다(" + url + "): " + e.getMessage(), e);
+    }
+  }
+
+  // ------------------------------------------------------------------ 호출을 돕는 것
+
+  /** AS-IS(→TO-BE) 입력 전체를 요청 객체 하나로(Jackson 변환: record·POJO). 못 바꾸는 값은 예외 = SYSTEM_ERROR 와 같게 본다. */
+  public <T> T bind(Map<String, Object> in, Class<T> type) {
+    return JSON.convertValue(in, type);
+  }
+
+  /** 입력 하나를 매개변수 타입으로. */
+  public <T> T arg(Map<String, Object> in, String name, Class<T> type) {
+    return JSON.convertValue(in.get(name), type);
+  }
+
+  /**
+   * TO-BE 외부 연동 포트(매핑 {@code ext.…})의 기록용 구현 — 호출을 AS-IS 이름으로 적고, 값을 돌려받는 메서드에는 AS-IS 가 받은 값({@code
+   * ret})을 같은 순서로 재생한다. 테스트의 {@code @TestConfiguration} 이 {@code @Primary} 빈으로 넣는다.
+   */
+  @SuppressWarnings("unchecked")
+  public <T> T port(Class<T> type) {
+    return (T)
+        Proxy.newProxyInstance(
+            type.getClassLoader(),
+            new Class<?>[] {type},
+            (proxy, m, args) -> {
+              if (m.getDeclaringClass() == Object.class) {
+                return switch (m.getName()) {
+                  case "equals" -> proxy == args[0];
+                  case "hashCode" -> System.identityHashCode(proxy);
+                  default -> "AS-IS 기록용 포트(" + type.getSimpleName() + ")";
+                };
+              }
+              String name = mapping.extName(type.getSimpleName(), m.getName());
+              if (name == null) {
+                name = type.getSimpleName() + "." + m.getName();
+              }
+              Map<String, Object> rec = new LinkedHashMap<>();
+              rec.put("call", name);
+              rec.put(
+                  "args",
+                  mapping.back(JSON.convertValue(args == null ? List.of() : Arrays.asList(args), Object.class)));
+              int seen = (int) calls.stream().filter(c -> rec.get("call").equals(c.get("call"))).count();
+              calls.add(rec);
+              if (m.getReturnType() == void.class) {
+                return null;
+              }
+              int n = 0;
+              for (Object r : replies) {
+                if (r instanceof Map<?, ?> x && name.equals(x.get("call")) && n++ == seen) {
+                  rec.put("ret", x.get("ret"));
+                  return JSON.convertValue(
+                      mapping.toTobe(x.get("ret")), JSON.constructType(m.getGenericReturnType()));
+                }
+              }
+              return null;
+            });
+  }
+
+  /** TO-BE 업무 예외의 코드: code()·getCode()·getErrorCode()·getMsgCode() (값이 enum 이면 이름, 다시 코드를 가진 객체면 그 코드). 없으면 null. */
+  static String code(Throwable t) {
+    Object v = codeOf(t);
+    if (v != null && !(v instanceof String) && !(v instanceof Enum<?>)) {
+      Object inner = codeOf(v);
+      v = inner != null ? inner : v;
+    }
+    return v == null ? null : v instanceof Enum<?> e ? e.name() : String.valueOf(v);
+  }
+
+  private static Object codeOf(Object o) {
+    for (String name : new String[] {"code", "getCode", "getErrorCode", "getMsgCode"}) {
+      try {
+        Object v = o.getClass().getMethod(name).invoke(o);
+        if (v != null) {
+          return v;
+        }
+      } catch (ReflectiveOperationException ignored) {
+        // 다음 이름
+      }
+    }
+    return null;
+  }
+
+  // ------------------------------------------------------------------ JSON·결과
+
+  static Object read(String json) {
+    try {
+      return JSON.readValue(json, Object.class);
+    } catch (IOException e) {
+      throw new IllegalArgumentException("JSON 이 아니다: " + json, e);
+    }
+  }
+
+  private static Object parse(String body) {
+    if (body == null || body.isBlank()) {
+      return null;
+    }
+    try {
+      return JSON.readValue(body, Object.class);
+    } catch (IOException e) {
+      return body;
+    }
+  }
+
+  static String pretty(Object v) {
+    try {
+      return JSON.writerWithDefaultPrettyPrinter().writeValueAsString(v);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  private void log(String id, String via, Map<String, Object> in, boolean pass, Object want, Object got) {
+    String file = System.getProperty("sysmri.asis.results", "");
+    if (file.isEmpty()) {
+      return;
+    }
+    Map<String, Object> row = new LinkedHashMap<>();
+    row.put("tx", tx);
+    row.put("case", id);
+    row.put("via", via);
+    row.put("pass", pass);
+    row.put("input", in);
+    row.put("expected", mapping.mask(want));
+    row.put("actual", mapping.mask(got));
+    try {
+      synchronized (AsIsCheck.class) {
+        Files.writeString(
+            Path.of(file),
+            JSON.writeValueAsString(row) + "\n",
+            StandardCharsets.UTF_8,
+            StandardOpenOption.CREATE,
+            StandardOpenOption.APPEND);
+      }
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+}

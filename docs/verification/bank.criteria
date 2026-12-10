@@ -1,0 +1,11 @@
+# 결과서 기준 예시(D-076) — 가상은행. 바꿀 값만 적는다. 전체 키·자리 이름은 core 기본값 파일
+# core/src/main/resources/io/github/drsmin/sysmri/core/mri/default.criteria 주석에 있다.
+format = sysmri-mri-criteria/1
+version = 가상은행@2026.12
+grade.low = 25
+grade.high = 45
+grade.names = 쉬움, 보통, 어려움
+phase.names = 1차 시범, 2차 확산, 3차 고난도
+finding.data.writers.off = true
+finding.difficulty.hard.level = 높음
+finding.difficulty.hard.text = 고난도({high}점 이상) 거래 {count}건: {names}. 별도 전담 반을 둔다.

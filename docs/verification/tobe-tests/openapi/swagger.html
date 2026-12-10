@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AS-IS 거래 명세</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui.css">
+</head>
+<body>
+  <div id="ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+  <script>
+    // 같은 폴더의 openapi.json 을 연다(파일로 열면 브라우저가 막는다 — 폴더를 정적 서버로 띄운다: python3 -m http.server)
+    window.ui = SwaggerUIBundle({ url: "openapi.json", dom_id: "#ui", tryItOutEnabled: true });
+  </script>
+</body>
+</html>

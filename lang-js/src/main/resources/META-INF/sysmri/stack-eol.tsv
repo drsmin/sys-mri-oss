@@ -1,0 +1,21 @@
+# format = sysmri-eol/1
+# as-of = 2026-12-04
+# JavaScript·TypeScript 쪽 EOL·구식 목록(D-111). 형식은 lang-java stack-eol.tsv 와 같다. 이름은 js-stack.tsv 의 이름.
+# 근거: Node.js·Next.js 는 endoflife.date(2026-12-04 확인). React 는 공식 지원 종료일이 없어 코드 수준만 구식으로 본다.
+Node.js	<18	EOL	2023-09	Node.js 17 이하 지원 종료
+Node.js	18	EOL	2025-04	Node.js 18 지원 종료. 22·24 LTS 로
+Node.js	19	EOL	2023-06	홀수 판(단기) 지원 종료
+Node.js	20	EOL	2026-04	Node.js 20 지원 종료. 22·24 LTS 로
+Node.js	21	EOL	2024-06	홀수 판(단기) 지원 종료
+Node.js	23	EOL	2025-06	홀수 판(단기) 지원 종료
+Node.js	25	EOL	2026-06	홀수 판(단기) 지원 종료
+Next.js	<13	EOL	2022-11	Next.js 12 이하 지원 종료
+Next.js	13	EOL	2024-12	Next.js 13 지원 종료
+Next.js	14	EOL	2025-10	Next.js 14 지원 종료. 15·16 으로
+Vue	2.	EOL	2023-12	Vue 2 지원 종료. Vue 3 로
+Angular	<19	EOL	2025-11	Angular 18 이하 지원 종료
+AngularJS	*	EOL	2022-01	AngularJS(1.x) 지원 종료
+React	<16	LEGACY	-	React 15 이하. 생명주기·렌더 API 가 크게 다르다
+React 코드 수준	15	LEGACY	-	createClass 등 React 15 이하 방식이 소스에 있다
+React 코드 수준	16	LEGACY	-	componentWillMount 등 안전하지 않은 생명주기가 소스에 있다(React 19 에서 UNSAFE_ 접두 필요)
+React 코드 수준	17	LEGACY	-	ReactDOM.render 가 소스에 있다(React 18 에서 구식, 19 에서 제거). createRoot 로

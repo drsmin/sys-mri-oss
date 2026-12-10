@@ -1,0 +1,11 @@
+# format = sysmri-vuln/1
+# as-of = 2026-08-31
+# built = 2026-09-01
+# source = OSV Maven(4) npm(1)
+# 칸: 생태계 패키지 id 별칭 심각도 범위(시작..고침|시작..=마지막) 낱개버전 요약 — D-066
+# 지난 반입 판(가상, D-068 비교 벤치용): jackson 은 고친 버전 전·HIGH, CVE-2020-11022 아직 없음, ibatis 범위 넓음, dbcp 공지 철회 전
+Maven	com.fasterxml.jackson.core:jackson-databind	GHSA-qxxx-2pp7-5hmx	CVE-2017-7525	HIGH	0..=2.6.7|2.7.0..2.7.9.1|2.8.0..2.8.8.1		Deserialization of Untrusted Data in jackson-databind
+Maven	commons-dbcp:commons-dbcp	OSV-SAMPLE-0001		HIGH	0..		가상 철회 공지 — 지난 판에는 있었고 이번 판에서 철회돼 빠진다
+Maven	org.apache.ibatis:ibatis-sqlmap	OSV-SAMPLE-0002	CVE-SAMPLE-0002	CRITICAL	2.0..		가상 공지 — 지난 판은 영향 범위가 끝없이 열려 있었다
+Maven	org.apache.logging.log4j:log4j-core	GHSA-jfh8-c2jp-5v3q	CVE-2021-44228	CRITICAL	2.0-beta9..2.3.1|2.4..2.12.2|2.13.0..2.15.0		Remote code injection in Log4j
+npm	jquery	GHSA-rmxg-73gg-4p98	CVE-2015-9251	MEDIUM	0..3.0.0		Cross-Site Scripting (XSS) in jquery

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  계좌 이체 화면 (가상 RIA 화면 형식). 채널 Java 를 거치지 않고 백엔드 거래를 바로 부른다.
+  - 화면 로드: AC0101(계좌 목록) 로 출금계좌 콤보를 채운다
+  - 이체 버튼: TR0201(계좌 이체)
+-->
+<Screen id="TR0201" title="계좌 이체" width="800" height="400" onload="form_onload">
+    <Include src="lib::common.js"/>
+
+    <Datasets>
+        <Dataset id="dsSearch">
+            <Column id="custNo" type="STRING" size="10"/>
+        </Dataset>
+        <Dataset id="dsAcctList">
+            <Column id="acctNo" type="STRING" size="14"/>
+            <Column id="acctNm" type="STRING" size="50"/>
+            <Column id="balance" type="BIGDECIMAL"/>
+        </Dataset>
+        <Dataset id="dsTransferIn">
+            <Column id="fromAcctNo" type="STRING" size="14"/>
+            <Column id="toAcctNo" type="STRING" size="14"/>
+            <Column id="amount" type="BIGDECIMAL"/>
+            <Column id="memo" type="STRING" size="100"/>
+        </Dataset>
+        <Dataset id="dsTransferOut">
+            <Column id="trnSeq" type="BIGDECIMAL"/>
+            <Column id="balance" type="BIGDECIMAL"/>
+        </Dataset>
+    </Datasets>
+
+    <Layout>
+        <Static id="stcFrom" text="출금계좌" left="20" top="20"/>
+        <Combo id="cboFromAcct" left="120" top="20" width="300"
+               innerdataset="dsAcctList" codecolumn="acctNo" datacolumn="acctNm"/>
+        <Static id="stcTo" text="입금계좌" left="20" top="60"/>
+        <Edit id="edtToAcct" left="120" top="60" width="300" maxlength="14"/>
+        <Static id="stcAmt" text="이체금액" left="20" top="100"/>
+        <MaskEdit id="medAmount" left="120" top="100" width="200" mask="#,###"/>
+        <Static id="stcMemo" text="메모" left="20" top="140"/>
+        <Edit id="edtMemo" left="120" top="140" width="300" maxlength="100"/>
+        <Button id="btnTransfer" text="이체" left="120" top="190" onclick="btnTransfer_onclick"/>
+        <Static id="stcResult" left="20" top="240" width="600"/>
+    </Layout>
+
+    <Script type="javascript"><![CDATA[
+function form_onload(obj, e)
+{
+    dsSearch.setColumn(0, "custNo", gv_loginCustNo);
+    fn_tx("selectAcctList", "AC0101", "dsSearch", "dsAcctList", "fn_callback");
+}
+
+function btnTransfer_onclick(obj, e)
+{
+    if (fn_isEmpty(edtToAcct.value) || fn_isEmpty(medAmount.value)) {
+        alert("입금계좌와 금액을 입력하세요.");
+        return;
+    }
+    dsTransferIn.clearData();
+    dsTransferIn.addRow();
+    dsTransferIn.setColumn(0, "fromAcctNo", cboFromAcct.value);
+    dsTransferIn.setColumn(0, "toAcctNo", edtToAcct.value);
+    dsTransferIn.setColumn(0, "amount", medAmount.value);
+    dsTransferIn.setColumn(0, "memo", edtMemo.value);
+    fn_tx("transfer", "TR0201", "dsTransferIn", "dsTransferOut", "fn_callback");
+}
+
+function fn_callback(svcId, errCode, errMsg)
+{
+    if (errCode != "0000") {
+        alert(errMsg);
+        return;
+    }
+    if (svcId == "transfer") {
+        stcResult.text = "이체 완료. 거래번호 " + dsTransferOut.getColumn(0, "trnSeq")
+                       + ", 잔액 " + dsTransferOut.getColumn(0, "balance");
+        fn_tx("selectAcctList", "AC0101", "dsSearch", "dsAcctList", "fn_callback");
+    }
+}
+    ]]></Script>
+</Screen>

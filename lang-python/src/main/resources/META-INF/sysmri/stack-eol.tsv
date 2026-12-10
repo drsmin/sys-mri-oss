@@ -1,0 +1,28 @@
+# format = sysmri-eol/1
+# as-of = 2026-12-04
+# Python 쪽 EOL·구식 목록(D-107). 형식은 lang-java stack-eol.tsv 와 같다. 이름은 python-stack.tsv 의 이름.
+Python	2.	EOL	2020-01	Python 2 지원 종료. 3.x 로 옮기는 일 자체가 현대화 대상
+Python	3.0	EOL	2009-06	지원 종료
+Python	3.1	EOL	2012-04	지원 종료
+Python	3.2	EOL	2016-02	지원 종료
+Python	3.3	EOL	2017-09	지원 종료
+Python	3.4	EOL	2019-03	지원 종료
+Python	3.5	EOL	2020-09	지원 종료
+Python	3.6	EOL	2021-12	지원 종료
+Python	3.7	EOL	2023-06	지원 종료
+Python	3.8	EOL	2024-10	지원 종료
+Python	3.9	EOL	2025-10	지원 종료
+Python	3.10	EOL	2026-10	지원 종료
+Python 문법 수준	2.x	EOL	2020-01	Python 2 문법(print 문·except E, e 등)이 소스에 있다
+Django	<4.2	EOL	2024-04	4.1 이하 지원 종료
+Django	4.2	EOL	2026-04	4.2 LTS 지원 종료. 5.2 LTS 이상으로
+Django	5.0	EOL	2025-04	지원 종료
+Django	5.1	EOL	2025-12	지원 종료
+Flask	0.	EOL	2018-04	Flask 0.x 지원 종료
+Flask	1.	EOL	2021-05	Flask 1.x 지원 종료(2.x 이상)
+Werkzeug	<2	EOL	2021-05	Werkzeug 1.x 이하 지원 종료
+SQLAlchemy	<1.4	EOL	2023-01	1.3 이하 지원 종료
+SQLAlchemy	1.4	LEGACY	-	1.4 는 2.0 이행용 판. 2.0 스타일로 옮기는 것을 권장
+Celery	<5	EOL	2021-10	Celery 4.x 이하 지원 종료
+psycopg2	*	LEGACY	-	신규 개발은 psycopg 3 권장
+cx_Oracle	*	LEGACY	2022-05	python-oracledb 로 이름·패키지 바뀜

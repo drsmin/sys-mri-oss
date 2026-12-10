@@ -1,0 +1,123 @@
+# format = sysmri-stack/1
+# 기술 스택 판정 목록(FR-90~93, D-022). 탭 구분: 종류 맞춤 파일 분류 이름 [버전]
+#  artifact  맞춤 = artifactId 글롭(또는 groupId:artifactId). pom·gradle·ant·jar 에 쓴다. 이름의 {artifact} 는 그 artifactId. 위 줄이 먼저
+#  script    맞춤 = JS 라이브러리 기본 이름 글롭(파일명 jquery-1.8.3.min.js → jquery). <script src> 와 .js 파일 이름에 쓴다
+#  line      맞춤 = 정규식(줄 하나). 파일 = 파일 이름 글롭(쉼표). 파일마다 첫 줄 하나만. 버전 칸 생략 = $1(없으면 -)
+#  file      맞춤 = 파일 이름 글롭. 그 파일이 있으면 1줄을 근거로
+# 맞는 artifact 가 없으면 LIBRARY <artifactId> 로 둔다. 은행 고유 설정 키(MCI 등)는 아래 line 규칙을 고쳐 맞춘다.
+artifact	spring-boot*	-	FRAMEWORK	Spring Boot
+artifact	spring-security-oauth	-	FRAMEWORK	Spring Security OAuth (구)
+artifact	spring-security-oauth2	-	FRAMEWORK	Spring Security OAuth (구)
+artifact	spring-security-jwt	-	LIBRARY	spring-security-jwt
+artifact	spring-security-*	-	FRAMEWORK	Spring Security
+artifact	spring-batch-*	-	FRAMEWORK	Spring Batch
+artifact	spring-data-*	-	FRAMEWORK	Spring Data
+artifact	spring-ws-*	-	FRAMEWORK	Spring Web Services
+artifact	spring-cloud-*	-	FRAMEWORK	Spring Cloud
+# 이름이 spring- 으로 시작해도 Spring Framework 와 버전 줄이 따로인 프로젝트(그대로 두면 'Spring Framework 1.2.4' 처럼 섞인다)
+artifact	spring-webflow	-	FRAMEWORK	Spring Web Flow
+artifact	spring-binding	-	FRAMEWORK	Spring Web Flow
+artifact	spring-js*	-	FRAMEWORK	Spring Web Flow
+artifact	spring-faces	-	FRAMEWORK	Spring Web Flow
+artifact	spring-integration-*	-	FRAMEWORK	Spring Integration
+artifact	spring-session*	-	FRAMEWORK	Spring Session
+artifact	spring-retry	-	LIBRARY	{artifact}
+artifact	spring-plugin-*	-	LIBRARY	{artifact}
+artifact	spring-hateoas	-	LIBRARY	{artifact}
+artifact	spring-kafka*	-	LIBRARY	{artifact}
+artifact	spring-amqp	-	LIBRARY	{artifact}
+artifact	spring-rabbit*	-	LIBRARY	{artifact}
+artifact	spring-ldap-*	-	LIBRARY	{artifact}
+artifact	spring-restdocs-*	-	LIBRARY	{artifact}
+artifact	spring-statemachine-*	-	LIBRARY	{artifact}
+artifact	spring-shell*	-	LIBRARY	{artifact}
+artifact	spring-vault-*	-	LIBRARY	{artifact}
+artifact	spring-graphql	-	LIBRARY	{artifact}
+artifact	spring-pulsar*	-	LIBRARY	{artifact}
+artifact	spring-*	-	FRAMEWORK	Spring Framework
+artifact	spring	-	FRAMEWORK	Spring Framework
+artifact	egovframework.rte.*	-	FRAMEWORK	eGovFrame
+artifact	struts2-core	-	FRAMEWORK	Struts 2
+artifact	struts*	-	FRAMEWORK	Struts
+artifact	ibatis*	-	PERSISTENCE	iBATIS SqlMap
+artifact	mybatis-spring	-	PERSISTENCE	MyBatis-Spring
+artifact	mybatis	-	PERSISTENCE	MyBatis
+artifact	hibernate-core	-	PERSISTENCE	Hibernate
+artifact	ojdbc*	-	DBMS_DRIVER	{artifact}
+artifact	classes12	-	DBMS_DRIVER	{artifact}
+artifact	mysql-connector-*	-	DBMS_DRIVER	{artifact}
+artifact	mariadb-java-client	-	DBMS_DRIVER	{artifact}
+artifact	postgresql	-	DBMS_DRIVER	{artifact}
+artifact	mssql-jdbc	-	DBMS_DRIVER	{artifact}
+artifact	sqljdbc*	-	DBMS_DRIVER	{artifact}
+artifact	jtds	-	DBMS_DRIVER	{artifact}
+artifact	db2jcc*	-	DBMS_DRIVER	{artifact}
+artifact	tibero*	-	DBMS_DRIVER	{artifact}
+artifact	Altibase*	-	DBMS_DRIVER	{artifact}
+artifact	h2	-	DBMS_DRIVER	{artifact}
+artifact	commons-dbcp2	-	CONNECTION_POOL	commons-dbcp2
+artifact	commons-dbcp	-	CONNECTION_POOL	commons-dbcp
+artifact	HikariCP*	-	CONNECTION_POOL	HikariCP
+artifact	c3p0	-	CONNECTION_POOL	c3p0
+artifact	servlet-api	-	SERVLET	Servlet API
+artifact	javax.servlet-api	-	SERVLET	Servlet API
+artifact	jakarta.servlet-api	-	SERVLET	Servlet API
+artifact	jsp-api	-	SERVLET	JSP API
+artifact	javax.servlet.jsp-api	-	SERVLET	JSP API
+artifact	jstl	-	LIBRARY	JSTL
+artifact	jackson-databind	-	LIBRARY	Jackson Databind
+artifact	jackson-mapper-asl	-	LIBRARY	Jackson 1.x (codehaus)
+artifact	log4j	-	LIBRARY	Log4j 1.x
+artifact	log4j-core	-	LIBRARY	Log4j 2
+artifact	commons-collections	-	LIBRARY	Commons Collections
+artifact	commons-fileupload	-	LIBRARY	Commons FileUpload
+artifact	xstream	-	LIBRARY	XStream
+artifact	fastjson	-	LIBRARY	fastjson
+script	jquery	-	LIBRARY	jQuery
+script	jquery-ui	-	LIBRARY	jQuery UI
+script	jquery.ui	-	LIBRARY	jQuery UI
+script	react	-	SCREEN	React
+script	react-dom	-	SCREEN	React
+script	vue	-	SCREEN	Vue
+script	angular	-	SCREEN	AngularJS
+script	bootstrap	-	LIBRARY	Bootstrap
+line	jQuery (?:JavaScript Library )?v(\d+\.\d+(?:\.\d+)?)	*.js	LIBRARY	jQuery
+line	<%@\s*page\b	*.jsp	SCREEN	JSP	-
+line	^\s*<Screen\b	*.xml	SCREEN	가상 RIA XML	-
+line	^\s*<form\s+id=	*.xml	SCREEN	가상 XML 화면 B형	-
+line	^\s*<FDL\b	*.xfdl,*.xml	SCREEN	Nexacro/XPlatform	-
+line	inswave\.com/websquare	*.xml	SCREEN	WebSquare	-
+line	"react"\s*:\s*"[\^~>=]*(\d[\w.]*)\"	package.json	SCREEN	React
+line	"vue"\s*:\s*"[\^~>=]*(\d[\w.]*)\"	package.json	SCREEN	Vue
+line	jdbc:oracle:	*.properties,*.xml,*.yml,*.yaml,*.java,*.jsp	DBMS	Oracle	-
+line	oracle\.jdbc\.(?:driver\.)?OracleDriver	*.properties,*.xml,*.yml,*.yaml,*.java,*.jsp	DBMS	Oracle	-
+line	jdbc:(?:mysql|mariadb):	*.properties,*.xml,*.yml,*.yaml,*.java,*.jsp	DBMS	MySQL/MariaDB	-
+line	jdbc:postgresql:	*.properties,*.xml,*.yml,*.yaml,*.java,*.jsp	DBMS	PostgreSQL	-
+line	jdbc:(?:sqlserver|jtds:sqlserver):	*.properties,*.xml,*.yml,*.yaml,*.java,*.jsp	DBMS	SQL Server	-
+line	jdbc:db2:	*.properties,*.xml,*.yml,*.yaml,*.java,*.jsp	DBMS	DB2	-
+line	jdbc:tibero:|com\.tmax\.tibero\.jdbc	*.properties,*.xml,*.yml,*.yaml,*.java,*.jsp	DBMS	Tibero	-
+line	jdbc:Altibase:|Altibase\.jdbc	*.properties,*.xml,*.yml,*.yaml,*.java,*.jsp	DBMS	Altibase	-
+line	jdbc:cubrid:	*.properties,*.xml,*.yml,*.yaml,*.java,*.jsp	DBMS	CUBRID	-
+line	(?i)\b(?:ROWNUM\b|SYSDATE\b|NVL2?\s*\(|DECODE\s*\(|CONNECT\s+BY\b|VARCHAR2\b)|\(\+\)	*.xml,*.sql	DBMS	Oracle	-
+line	\b(?:ROWNUM\b|SYSDATE\b|NVL2?\s*\(|CONNECT BY\b)|\(\+\)	*.java,*.jsp	DBMS	Oracle	-
+line	(?i)\b(?:IFNULL\s*\(|DATE_FORMAT\s*\(|AUTO_INCREMENT)	*.xml,*.sql	DBMS	MySQL/MariaDB	-
+line	(?i)\b(?:GETDATE\s*\(\)|ISNULL\s*\(|SELECT\s+TOP\s+\d)	*.xml,*.sql	DBMS	SQL Server	-
+line	\.(?:prepareStatement|createStatement|prepareCall)\s*\(	*.jsp	PERSISTENCE	JDBC (JSP 스크립틀릿 직접)	-
+line	DriverManager\.getConnection\s*\(	*.java	PERSISTENCE	JDBC (직접)	-
+line	-//ibatis\.apache\.org//DTD SQL Map	*.xml	PERSISTENCE	iBATIS SqlMap	-
+line	-//mybatis\.org//DTD	*.xml	PERSISTENCE	MyBatis	-
+line	org\.apache\.commons\.dbcp\.BasicDataSource	*.xml,*.java	CONNECTION_POOL	commons-dbcp	-
+line	org\.apache\.commons\.dbcp2\.BasicDataSource	*.xml,*.java	CONNECTION_POOL	commons-dbcp2	-
+line	com\.zaxxer\.hikari	*.xml,*.java	CONNECTION_POOL	HikariCP	-
+line	java:comp/env/|jee:jndi-lookup|JndiObjectFactoryBean|javax\.naming\.InitialContext	*.xml,*.java,*.jsp,*.properties	CONNECTION_POOL	JNDI DataSource (WAS)	-
+line	springframework\.org/schema/beans	*.xml	FRAMEWORK	Spring Framework	-
+line	(?i)^\s*[\w.]*mci[\w.]*\.(?:url|uri)\s*=\s*https?:	*.properties	MIDDLEWARE	MCI (HTTP 허브)	-
+line	(?i)^\s*[\w.]*mci[\w.]*\.(?:host|ip)\s*=	*.properties	MIDDLEWARE	MCI (TCP 고정길이 전문)	-
+line	(?i)^\s*(?:core|gateway|gw)[\w]*\.url\s*=	*.properties	MIDDLEWARE	거래 게이트웨이 (거래코드)	-
+file	jeus-web-dd.xml	-	WAS	JEUS
+file	jeus-web.xml	-	WAS	JEUS
+file	weblogic.xml	-	WAS	WebLogic
+file	jboss-web.xml	-	WAS	JBoss/WildFly
+file	ibm-web-bnd.xml	-	WAS	WebSphere
+file	ibm-web-bnd.xmi	-	WAS	WebSphere
+file	context.xml	-	WAS	Tomcat

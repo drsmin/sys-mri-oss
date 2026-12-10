@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN"
+    "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="account">
+
+    <typeAlias alias="accountVO" type="com.bank.account.vo.AccountVO"/>
+
+    <!-- 공통 컬럼. 두 SELECT 가 include 한다. -->
+    <sql id="accountColumns">
+        A.ACCT_NO  AS acctNo,
+        A.CUST_NO  AS custNo,
+        A.ACCT_NM  AS acctNm,
+        A.BALANCE  AS balance,
+        A.STATUS   AS status,
+        A.OPEN_DT  AS openDt
+    </sql>
+
+    <select id="selectAccountList" parameterClass="java.util.Map" resultClass="accountVO">
+        SELECT <include refid="accountColumns"/>,
+               C.CUST_NM AS custNm
+          FROM TB_ACCOUNT A
+         INNER JOIN TB_CUSTOMER C
+            ON C.CUST_NO = A.CUST_NO
+         WHERE A.CUST_NO = #custNo#
+        <isNotEmpty property="excludeStatus">
+           AND A.STATUS &lt;&gt; #excludeStatus#
+        </isNotEmpty>
+         ORDER BY A.ACCT_NO
+    </select>
+
+    <select id="selectAccountForUpdate" parameterClass="string" resultClass="accountVO">
+        SELECT <include refid="accountColumns"/>
+          FROM TB_ACCOUNT A
+         WHERE A.ACCT_NO = #value#
+           FOR UPDATE
+    </select>
+
+    <update id="updateBalance" parameterClass="java.util.Map">
+        UPDATE TB_ACCOUNT
+           SET BALANCE = BALANCE + #amount#,
+               LAST_TRN_DTM = SYSDATE
+         WHERE ACCT_NO = #acctNo#
+    </update>
+
+    <select id="selectBalance" parameterClass="string" resultClass="java.util.HashMap">
+        SELECT ACCT_NO AS "acctNo", BALANCE AS "balance", NVL(LAST_TRN_DTM, SYSDATE) AS "lastTrnDtm"
+          FROM TB_ACCOUNT
+         WHERE ACCT_NO = #value#
+    </select>
+
+    <select id="selectCustomerCount" parameterClass="string" resultClass="int">
+        SELECT COUNT(*) FROM TB_CUSTOMER WHERE CUST_NO = #value#
+    </select>
+
+    <select id="selectNextAcctNo" resultClass="string">
+        SELECT '110' || LPAD(SEQ_ACCOUNT.NEXTVAL, 11, '0') FROM DUAL
+    </select>
+
+    <insert id="insertAccount" parameterClass="accountVO">
+        INSERT INTO TB_ACCOUNT (ACCT_NO, CUST_NO, ACCT_NM, BALANCE, STATUS, OPEN_DT)
+        VALUES (#acctNo#, #custNo#, #acctNm#, #balance#, #status#, TO_CHAR(SYSDATE, 'YYYYMMDD'))
+    </insert>
+
+</sqlMap>

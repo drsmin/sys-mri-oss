@@ -1,0 +1,5 @@
+# AC-3 정밀도 함정: impact_of(table) 결과에 나오면 틀린 화면.
+table	screen	reason
+table:TB_ACCOUNT	jsp:/WEB-INF/jsp/transfer/transferHistList.jsp	이체 내역은 TB_TRANSFER_HIST 만 읽는다(계좌 테이블 조인 없음)
+table:TB_CUSTOMER	jsp:/WEB-INF/jsp/transfer/transferHistList.jsp	〃
+table:TB_VIP_GRADE	ria:/screens/TR/TR0201.xml	VIP 수수료 빈은 주입되지 않았다 — 인터페이스 구현을 모두 이으면 나오는 오탐

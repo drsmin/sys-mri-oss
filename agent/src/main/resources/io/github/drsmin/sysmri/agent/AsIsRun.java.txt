@@ -1,0 +1,294 @@
+package sysmri.asis;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.lang.reflect.InvocationTargetException;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
+
+/**
+ * SYS-MRI 가 지금(AS-IS) 프로젝트에 넣은 회귀 테스트 실행 도구(D-098). 거래 테스트 클래스가 케이스마다 {@code check("c01")} 을 부른다:
+ *
+ * <ol>
+ *   <li>검증 DB(H2 메모리, 케이스마다 새로)에 스키마·시드({@code setup.sql})를 넣는다 — 케이스끼리 안 섞인다
+ *   <li>원본 실행기(Spring XML 빈 + iBATIS, 또는 REST 핸들러 MockMvc)가 운영 DB 대신 그 DB 로 지금 코드를 그대로 부른다
+ *   <li>결과(응답·거래 뒤 테이블 차이·외부 연동 호출)를 SYS-MRI 비교 규칙(숫자·null·실행 시각 가림)으로 정리해, 같은 코드를 처음 돌려 기록한
+ *       기대값({@code cases.json})과 맞춘다
+ * </ol>
+ *
+ * 기대값은 사람이 쓴 값이 아니라 지금 코드가 실제로 낸 값이다. 고친 뒤 깨진 케이스는 "동작이 바뀐 곳"이다 — 의도한 변경이면 {@code sysmri
+ * asis-tests} 로 다시 만든다. 경로는 모듈 폴더 기준이다(Maven·Gradle 테스트의 작업 폴더, 다르면 {@code -Dsysmri.asis.basedir=}).
+ * 시스템 속성 {@code sysmri.asis.results} 에 파일을 주면 케이스마다 결과 한 줄(JSON)을 덧붙인다. Java 8 문법만 쓴다.
+ */
+public final class AsIsRun {
+
+  private static final AtomicInteger DB_SEQ = new AtomicInteger();
+  /** 실행기가 받는 설정 중 모듈 기준 경로인 것(여러 개면 줄마다 하나). */
+  private static final String[] PATHS = {
+    "sqlmap.config", "spring.xml", "mybatis.config", "mybatis.mappers", "app.properties"
+  };
+
+  private final String key;
+  private final String tx;
+  private final String probe;
+  private final String mode;
+  private final Map<String, String> config;
+  private final List<String> setup;
+  private final List<String> tables;
+  private final Map<String, Map<String, Object>> cases;
+
+  private AsIsRun(
+      String key,
+      Properties p,
+      List<String> setup,
+      Map<String, Map<String, Object>> cases) {
+    this.key = key;
+    this.tx = p.getProperty("sysmri.tx", key);
+    this.probe = p.getProperty("sysmri.probe");
+    this.mode = p.getProperty("sysmri.h2.mode", "Oracle");
+    String tableList = p.getProperty("sysmri.tables", "").trim();
+    this.tables = new ArrayList<String>();
+    if (!tableList.isEmpty()) {
+      for (String t : tableList.split(",")) {
+        tables.add(t.trim());
+      }
+    }
+    File base = new File(System.getProperty("sysmri.asis.basedir", System.getProperty("user.dir")));
+    this.config = new LinkedHashMap<String, String>();
+    for (String name : p.stringPropertyNames()) {
+      if (!name.startsWith("sysmri.")) {
+        config.put(name, resolve(name, p.getProperty(name), base));
+      }
+    }
+    this.setup = setup;
+    this.cases = cases;
+  }
+
+  /** {@code src/test/resources/sysmri/asis/<key>/} 의 자료를 읽는다. */
+  @SuppressWarnings("unchecked")
+  public static AsIsRun load(String key) {
+    String dir = "sysmri/asis/" + key + "/";
+    try {
+      Properties p = new Properties();
+      p.load(new java.io.StringReader(text(dir + "asis.properties")));
+      List<String> setup = new ArrayList<String>();
+      StringBuilder cur = new StringBuilder();
+      for (String line : text(dir + "setup.sql").split("\r?\n", -1)) {
+        if (line.trim().equals(";")) {
+          if (cur.toString().trim().length() > 0) {
+            setup.add(cur.toString().trim());
+          }
+          cur.setLength(0);
+        } else if (!line.startsWith("-- ")) {
+          cur.append(line).append('\n');
+        }
+      }
+      if (cur.toString().trim().length() > 0) {
+        setup.add(cur.toString().trim());
+      }
+      Map<String, Map<String, Object>> cases = new LinkedHashMap<String, Map<String, Object>>();
+      for (Object c : (List<Object>) JsonText.parse(text(dir + "cases.json").trim())) {
+        Map<String, Object> m = (Map<String, Object>) c;
+        cases.put(String.valueOf(m.get("id")), m);
+      }
+      return new AsIsRun(key, p, setup, cases);
+    } catch (IOException e) {
+      throw new IllegalStateException("AS-IS 회귀 테스트 자료를 못 읽었다: " + dir, e);
+    }
+  }
+
+  /** 케이스 하나를 돌려 기록과 맞춘다. 다르면 AssertionError(기대·실제를 보여 준다). JUnit 4·5 어느 쪽에서도 쓴다. */
+  @SuppressWarnings("unchecked")
+  public void check(String id) {
+    Map<String, Object> c = cases.get(id);
+    if (c == null) {
+      throw new IllegalArgumentException(key + ": 케이스가 없다 " + id);
+    }
+    Map<String, Object> input = new LinkedHashMap<String, Object>();
+    Object in = c.get("input");
+    if (in instanceof Map) {
+      input.putAll((Map<String, Object>) in);
+    }
+    Object expected = c.get("expected");
+    Object actual = run(input);
+    boolean pass = AgentJson.write(sorted(expected)).equals(AgentJson.write(sorted(actual)));
+    report(id, pass, input, expected, actual);
+    if (!pass) {
+      throw new AssertionError(
+          "["
+              + tx
+              + " "
+              + id
+              + "] "
+              + c.get("label")
+              + " — 지금 코드의 결과가 기록과 다르다(동작이 바뀌었다)\n입력: "
+              + AgentJson.write(input)
+              + "\n기록(기대): "
+              + AgentJson.write(sorted(expected))
+              + "\n지금(실제): "
+              + AgentJson.write(sorted(actual)));
+    }
+  }
+
+  /** 원본 실행기로 거래 하나를 돌린 결과(정규화한 것). 차등 검증 하네스와 같은 순서·같은 규칙이다. */
+  @SuppressWarnings("unchecked")
+  Object run(Map<String, Object> input) {
+    Map<String, String> cfg = new LinkedHashMap<String, String>(config);
+    String url =
+        "jdbc:h2:mem:sysmri_asis_"
+            + DB_SEQ.incrementAndGet()
+            + ";MODE="
+            + mode
+            + ";DB_CLOSE_DELAY=-1";
+    cfg.put("jdbc.url", url);
+    Function<Map<String, Object>, Map<String, Object>> f = start(cfg);
+    DbState db =
+        tables.isEmpty() ? null : new DbState(AsIsRun.class.getClassLoader(), url, tables);
+    Map<String, List<Map<String, Object>>> before = db == null ? null : db.rows();
+    Instant from = Instant.now();
+    Map<String, Object> raw;
+    try {
+      raw = f.apply(input);
+    } catch (RuntimeException e) {
+      raw = new LinkedHashMap<String, Object>();
+      raw.put("errCode", "HARNESS_ERROR");
+      raw.put("errMsg", root(e).toString());
+    }
+    Instant to = Instant.now().plus(DbState.SLACK);
+    Map<String, Object> out = (Map<String, Object>) Canonical.of(raw, from.minus(DbState.SLACK), to);
+    Object code = out.get("errCode");
+    if (code instanceof String && ((String) code).startsWith("EXCEPTION:")) {
+      out.put("errCode", "SYSTEM_ERROR");
+      out.remove("errMsg");
+    }
+    if (db != null) {
+      Map<String, Object> changes = db.changes(before, db.rows(), from);
+      if (!changes.isEmpty()) {
+        out.put("db", changes);
+      }
+    }
+    return out;
+  }
+
+  @SuppressWarnings("unchecked")
+  private Function<Map<String, Object>, Map<String, Object>> start(Map<String, String> cfg) {
+    try {
+      Class<?> type = Class.forName(probe, true, AsIsRun.class.getClassLoader());
+      return (Function<Map<String, Object>, Map<String, Object>>)
+          type.getConstructor(Map.class, List.class).newInstance(cfg, setup);
+    } catch (InvocationTargetException e) {
+      throw new IllegalStateException(
+          tx + ": 원본 실행기를 띄우지 못했다(빈 구성·H2·라이브러리 확인): " + root(e), e.getTargetException());
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException(tx + ": 원본 실행기를 찾지 못했다: " + e, e);
+    }
+  }
+
+  private static String resolve(String name, String value, File base) {
+    boolean path = false;
+    for (String p : PATHS) {
+      path |= p.equals(name);
+    }
+    if (!path || value.trim().isEmpty()) {
+      return value;
+    }
+    StringBuilder sb = new StringBuilder();
+    for (String v : value.split("\n")) {
+      if (v.trim().isEmpty()) {
+        continue;
+      }
+      File f = new File(v.trim());
+      String abs = (f.isAbsolute() ? f : new File(base, v.trim())).getAbsolutePath();
+      if (sb.length() > 0) {
+        sb.append(name.equals("spring.xml") ? File.pathSeparator : "\n");
+      }
+      sb.append(abs);
+    }
+    return sb.toString();
+  }
+
+  /** 맵 키를 정렬한 사본(기록·실행 결과를 같은 글자로 비교하려고). */
+  private static Object sorted(Object v) {
+    if (v instanceof Map) {
+      Map<String, Object> out = new TreeMap<String, Object>();
+      for (Map.Entry<?, ?> e : ((Map<?, ?>) v).entrySet()) {
+        out.put(String.valueOf(e.getKey()), sorted(e.getValue()));
+      }
+      return out;
+    }
+    if (v instanceof Collection) {
+      List<Object> out = new ArrayList<Object>();
+      for (Object x : (Collection<?>) v) {
+        out.add(sorted(x));
+      }
+      return out;
+    }
+    return v;
+  }
+
+  private void report(
+      String id, boolean pass, Map<String, Object> input, Object expected, Object actual) {
+    String file = System.getProperty("sysmri.asis.results");
+    if (file == null || file.isEmpty()) {
+      return;
+    }
+    Map<String, Object> line = new LinkedHashMap<String, Object>();
+    line.put("tx", tx);
+    line.put("case", id);
+    line.put("via", "asis");
+    line.put("pass", pass);
+    line.put("input", input);
+    line.put("expected", expected);
+    line.put("actual", actual);
+    synchronized (AsIsRun.class) {
+      try {
+        Writer w = new OutputStreamWriter(new FileOutputStream(file, true), "UTF-8");
+        try {
+          w.write(AgentJson.write(line) + "\n");
+        } finally {
+          w.close();
+        }
+      } catch (IOException e) {
+        throw new IllegalStateException("결과 파일에 못 썼다: " + file, e);
+      }
+    }
+  }
+
+  private static String text(String resource) throws IOException {
+    InputStream in = AsIsRun.class.getClassLoader().getResourceAsStream(resource);
+    if (in == null) {
+      throw new IOException("테스트 자원이 없다: " + resource);
+    }
+    try {
+      ByteArrayOutputStream b = new ByteArrayOutputStream();
+      byte[] buf = new byte[8192];
+      for (int n; (n = in.read(buf)) > 0; ) {
+        b.write(buf, 0, n);
+      }
+      return new String(b.toByteArray(), "UTF-8");
+    } finally {
+      in.close();
+    }
+  }
+
+  private static Throwable root(Throwable e) {
+    Throwable t = e;
+    while (t.getCause() != null && t.getCause() != t) {
+      t = t.getCause();
+    }
+    return t;
+  }
+}

@@ -1,0 +1,5 @@
+[
+  {"label": "답변 등록(열린 문의)", "body": {"inqNo": "Q0003", "answer": "앱을 다시 설치해 주세요"}},
+  {"label": "작성자를 준 답변", "body": {"inqNo": "Q0001", "answer": "한도 상향은 지점에서", "uptUserId": "BR0101"}},
+  {"label": "닫힌 문의에 답변", "body": {"inqNo": "Q0004", "answer": "확인했습니다"}}
+]

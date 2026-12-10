@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.3.xsd">
+
+    <!-- DAO: 공통 부모 빈으로 sqlMapClient 를 한 번만 넣는다 -->
+    <bean id="baseDao" abstract="true">
+        <property name="sqlMapClient" ref="sqlMapClient"/>
+    </bean>
+
+    <bean id="accountDao" class="com.bank.account.dao.AccountDao" parent="baseDao"/>
+    <bean id="transferDao" class="com.bank.transfer.dao.TransferDao" parent="baseDao"/>
+
+    <!-- 서비스: 인터페이스 하나에 구현 하나. 빈 이름이 거래코드 표(tx-mapping.xml)의 bean 값이다 -->
+    <bean id="accountService" class="com.bank.account.service.impl.AccountServiceImpl">
+        <property name="accountDao" ref="accountDao"/>
+        <!-- 대외계 실명확인 어댑터(값을 돌려받는 외부 연동) -->
+        <property name="realNameVerifier" ref="kftcRealNameVerifier"/>
+    </bean>
+
+    <bean id="transferService" class="com.bank.transfer.service.impl.TransferServiceImpl">
+        <property name="accountDao" ref="accountDao"/>
+        <property name="transferDao" ref="transferDao"/>
+        <!-- 인터페이스 주입: 수수료는 빈 ref 로 구현체가 정해진다(vipFeePolicy 는 도입 대기) -->
+        <property name="feePolicy" ref="standardFeePolicy"/>
+        <!-- 알림 구현체는 실행 환경 설정(-Dnotice.sender=smsNoticeSender|pushNoticeSender)으로 고른다 -->
+        <property name="noticeSender" ref="${notice.sender}"/>
+    </bean>
+
+    <bean id="standardFeePolicy" class="com.bank.transfer.fee.StandardFeePolicy">
+        <property name="transferDao" ref="transferDao"/>
+    </bean>
+    <bean id="vipFeePolicy" class="com.bank.transfer.fee.VipFeePolicy">
+        <property name="transferDao" ref="transferDao"/>
+    </bean>
+    <bean id="smsNoticeSender" class="com.bank.common.notice.SmsNoticeSender"/>
+    <bean id="pushNoticeSender" class="com.bank.common.notice.PushNoticeSender"/>
+    <bean id="kftcRealNameVerifier" class="com.bank.common.realname.KftcRealNameVerifier"/>
+
+    <bean id="transferHistService" class="com.bank.transfer.service.impl.TransferHistServiceImpl">
+        <property name="transferDao" ref="transferDao"/>
+    </bean>
+
+    <bean id="mciInterfaceTable" class="com.bank.gateway.mci.MciInterfaceTable"/>
+
+    <bean id="mciTcpListener" class="com.bank.gateway.mci.MciTcpListener" init-method="start">
+        <property name="interfaceTable" ref="mciInterfaceTable"/>
+        <property name="port" value="17001"/>
+    </bean>
+
+    <bean id="txMappingRegistry" class="com.bank.gateway.TxMappingRegistry">
+        <property name="mappingLocation" value="classpath:tx/tx-mapping.xml"/>
+    </bean>
+
+</beans>

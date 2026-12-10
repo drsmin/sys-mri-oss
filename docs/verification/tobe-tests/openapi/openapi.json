@@ -1,0 +1,920 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AS-IS 거래 명세 (SYS-MRI 기록)",
+    "version": "asis",
+    "description": "원본을 실제로 돌려 기록한 케이스를 예시로 단 명세다. 요청 예시를 고르고 Try it out 으로 TO-BE 서버에 dummy 거래를 날린다. 응답 예시는 AS-IS 가 낸 값(AS-IS 이름)이다 — 자동 비교는 `sysmri tobe-replay`."
+  },
+  "servers": [{"url":"http://localhost:8080"}],
+  "paths": {
+    "/api/v1/accounts": {
+      "get": {
+        "tags": ["AC0101"],
+        "summary": "AC0101 계좌 조회",
+        "description": "AS-IS `com.bank.account.service.impl.AccountServiceImpl#getAccountList` · 기록 케이스 9개 · TO-BE `GET /api/v1/accounts`",
+        "operationId": "ac0101Tobe",
+        "parameters": [
+          {
+            "name": "customerNo",
+            "in": "query",
+            "required": false,
+            "schema": {"type":"string"},
+            "examples": {
+              "c01": {"summary":"c01 기준(모든 키 = 첫 값)","value":"C000000001"},
+              "c02": {"summary":"c02 custNo = C000000002","value":"C000000002"},
+              "c03": {"summary":"c03 custNo = C000000003","value":"C000000003"},
+              "c04": {"summary":"c04 custNo = C000000004","value":"C000000004"},
+              "c05": {"summary":"c05 custNo 앞뒤 공백","value":" C000000001 "},
+              "c06": {"summary":"c06 custNo 빈 문자열","value":""},
+              "c07": {"summary":"c07 custNo 공백만","value":"   "},
+              "c09": {"summary":"c09 custNo 없는 값","value":"ZZ_NOT_FOUND"}
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "AS-IS 가 낸 응답(AS-IS 이름: errCode·data·db 테이블 차이)",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "c01": {
+                    "summary": "c01 AS-IS 응답",
+                    "value": {
+                      "data": [
+                        {"acctNm":"급여통장","acctNo":"11000000000001","balance":320000,"custNm":"김가상","custNo":"C000000001","openDt":"20200101","status":"01"},
+                        {"acctNm":"보통예금","acctNo":"11000000000003","balance":1500000,"custNm":"김가상","custNo":"C000000001","openDt":"20200102","status":"01"},
+                        {"acctNo":"11000000000004","balance":7,"custNm":"김가상","custNo":"C000000001","openDt":"20210501","status":"02"}
+                      ],
+                      "errCode": "0000"
+                    }
+                  },
+                  "c02": {
+                    "summary": "c02 AS-IS 응답",
+                    "value": {
+                      "data": [
+                        {"acctNm":"보통예금","acctNo":"11000000000005","balance":99000000000,"custNm":"이가상","custNo":"C000000002","openDt":"20210316","status":"01"}
+                      ],
+                      "errCode": "0000"
+                    }
+                  },
+                  "c03": {"summary":"c03 AS-IS 응답","value":{"data":[],"errCode":"0000"}},
+                  "c04": {"summary":"c04 AS-IS 응답","value":{"data":[],"errCode":"0000"}},
+                  "c05": {
+                    "summary": "c05 AS-IS 응답",
+                    "value": {
+                      "data": [
+                        {"acctNm":"급여통장","acctNo":"11000000000001","balance":320000,"custNm":"김가상","custNo":"C000000001","openDt":"20200101","status":"01"},
+                        {"acctNm":"보통예금","acctNo":"11000000000003","balance":1500000,"custNm":"김가상","custNo":"C000000001","openDt":"20200102","status":"01"},
+                        {"acctNo":"11000000000004","balance":7,"custNm":"김가상","custNo":"C000000001","openDt":"20210501","status":"02"}
+                      ],
+                      "errCode": "0000"
+                    }
+                  },
+                  "c06": {"summary":"c06 AS-IS 응답","value":{"data":[],"errCode":"0000"}},
+                  "c07": {"summary":"c07 AS-IS 응답","value":{"data":[],"errCode":"0000"}},
+                  "c08": {"summary":"c08 AS-IS 응답","value":{"data":[],"errCode":"0000"}},
+                  "c09": {"summary":"c09 AS-IS 응답","value":{"data":[],"errCode":"0000"}}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transfers": {
+      "post": {
+        "tags": ["TR0201"],
+        "summary": "TR0201 계좌 이체",
+        "description": "AS-IS `com.bank.transfer.service.impl.TransferServiceImpl#transfer` · 기록 케이스 38개 · TO-BE `POST /api/v1/transfers`",
+        "operationId": "tr0201Tobe",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fromAccount": {"type":"string"},
+                  "toAccount": {"type":"string"},
+                  "amount": {"type":"string"},
+                  "memo": {"type":"string"}
+                }
+              },
+              "examples": {
+                "c01": {
+                  "summary": "c01 기준(모든 키 = 첫 값)",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":"10000","memo":"X"}
+                },
+                "c02": {
+                  "summary": "c02 fromAcctNo = 11000000000001",
+                  "value": {"fromAccount":"11000000000001","toAccount":"11000000000001","amount":"10000","memo":"X"}
+                },
+                "c03": {
+                  "summary": "c03 fromAcctNo = 11000000000002",
+                  "value": {"fromAccount":"11000000000002","toAccount":"11000000000001","amount":"10000","memo":"X"}
+                },
+                "c04": {
+                  "summary": "c04 fromAcctNo = 11000000000004",
+                  "value": {"fromAccount":"11000000000004","toAccount":"11000000000001","amount":"10000","memo":"X"}
+                },
+                "c05": {
+                  "summary": "c05 fromAcctNo 앞뒤 공백",
+                  "value": {"fromAccount":" 11000000000003 ","toAccount":"11000000000001","amount":"10000","memo":"X"}
+                },
+                "c06": {
+                  "summary": "c06 fromAcctNo 빈 문자열",
+                  "value": {"fromAccount":"","toAccount":"11000000000001","amount":"10000","memo":"X"}
+                },
+                "c07": {
+                  "summary": "c07 fromAcctNo 공백만",
+                  "value": {"fromAccount":"   ","toAccount":"11000000000001","amount":"10000","memo":"X"}
+                },
+                "c08": {
+                  "summary": "c08 fromAcctNo 보내지 않음",
+                  "value": {"toAccount":"11000000000001","amount":"10000","memo":"X"}
+                },
+                "c09": {
+                  "summary": "c09 fromAcctNo 없는 값",
+                  "value": {"fromAccount":"ZZ_NOT_FOUND","toAccount":"11000000000001","amount":"10000","memo":"X"}
+                },
+                "c10": {
+                  "summary": "c10 toAcctNo = 11000000000002",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000002","amount":"10000","memo":"X"}
+                },
+                "c11": {
+                  "summary": "c11 toAcctNo = 11000000000004",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000004","amount":"10000","memo":"X"}
+                },
+                "c12": {
+                  "summary": "c12 toAcctNo = 11000000000005",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000005","amount":"10000","memo":"X"}
+                },
+                "c13": {
+                  "summary": "c13 toAcctNo 앞뒤 공백",
+                  "value": {"fromAccount":"11000000000003","toAccount":" 11000000000001 ","amount":"10000","memo":"X"}
+                },
+                "c14": {
+                  "summary": "c14 toAcctNo 빈 문자열",
+                  "value": {"fromAccount":"11000000000003","toAccount":"","amount":"10000","memo":"X"}
+                },
+                "c15": {
+                  "summary": "c15 toAcctNo 공백만",
+                  "value": {"fromAccount":"11000000000003","toAccount":"   ","amount":"10000","memo":"X"}
+                },
+                "c16": {
+                  "summary": "c16 toAcctNo 보내지 않음",
+                  "value": {"fromAccount":"11000000000003","amount":"10000","memo":"X"}
+                },
+                "c17": {
+                  "summary": "c17 toAcctNo 없는 값",
+                  "value": {"fromAccount":"11000000000003","toAccount":"ZZ_NOT_FOUND","amount":"10000","memo":"X"}
+                },
+                "c18": {
+                  "summary": "c18 amount = 1",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":"1","memo":"X"}
+                },
+                "c19": {
+                  "summary": "c19 amount = 0",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":"0","memo":"X"}
+                },
+                "c20": {
+                  "summary": "c20 amount = -1",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":"-1","memo":"X"}
+                },
+                "c21": {
+                  "summary": "c21 amount 앞뒤 공백",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":" 10000 ","memo":"X"}
+                },
+                "c22": {
+                  "summary": "c22 amount 빈 문자열",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":"","memo":"X"}
+                },
+                "c23": {
+                  "summary": "c23 amount 공백만",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":"   ","memo":"X"}
+                },
+                "c24": {
+                  "summary": "c24 amount 보내지 않음",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","memo":"X"}
+                },
+                "c25": {
+                  "summary": "c25 amount 없는 값",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":"ZZ_NOT_FOUND","memo":"X"}
+                },
+                "c26": {
+                  "summary": "c26 memo 앞뒤 공백",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":"10000","memo":" X "}
+                },
+                "c27": {
+                  "summary": "c27 memo 빈 문자열",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":"10000","memo":""}
+                },
+                "c28": {
+                  "summary": "c28 memo 공백만",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":"10000","memo":"   "}
+                },
+                "c29": {
+                  "summary": "c29 memo 보내지 않음",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":"10000"}
+                },
+                "c30": {
+                  "summary": "c30 memo 없는 값",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":"10000","memo":"ZZ_NOT_FOUND"}
+                },
+                "c31": {
+                  "summary": "c31 같은 계좌로 이체",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000003","amount":"10000","memo":"X"}
+                },
+                "c32": {
+                  "summary": "c32 잔액 경계 — 수수료 포함 딱 맞음(320000 = 319500 + 500)",
+                  "value": {"fromAccount":"11000000000001","toAccount":"11000000000003","amount":"319500","memo":"X"}
+                },
+                "c33": {
+                  "summary": "c33 잔액 경계 — 1원 모자람",
+                  "value": {"fromAccount":"11000000000001","toAccount":"11000000000003","amount":"319501","memo":"X"}
+                },
+                "c34": {
+                  "summary": "c34 수수료 구간 경계 9999원(면제)",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":"9999","memo":"X"}
+                },
+                "c35": {
+                  "summary": "c35 수수료 구간 경계 1000000원",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000001","amount":"1000000","memo":"X"}
+                },
+                "c36": {
+                  "summary": "c36 입금 계좌 해지(09)",
+                  "value": {"fromAccount":"11000000000003","toAccount":"11000000000006","amount":"10000","memo":"X"}
+                },
+                "c37": {
+                  "summary": "c37 메모 100자(컬럼 길이 딱 맞음)",
+                  "value": {
+                    "fromAccount": "11000000000003",
+                    "toAccount": "11000000000001",
+                    "amount": "10000",
+                    "memo": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+                  }
+                },
+                "c38": {
+                  "summary": "c38 메모 101자 — 잔액을 바꾼 뒤 내역 저장이 실패한다: 원본은 전부 되돌린다",
+                  "value": {
+                    "fromAccount": "11000000000003",
+                    "toAccount": "11000000000001",
+                    "amount": "10000",
+                    "memo": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "AS-IS 가 낸 응답(AS-IS 이름: errCode·data·db 테이블 차이)",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "c01": {
+                    "summary": "c01 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":1489500,"fee":500,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {
+                              "ACCT_NM": "급여통장",
+                              "ACCT_NO": "11000000000001",
+                              "BALANCE": 330000,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200101",
+                              "STATUS": "01"
+                            },
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 1489500,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":320000,"CUST_NO":"C000000001","OPEN_DT":"20200101","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {"AMOUNT":10000,"FROM_ACCT_NO":"11000000000003","MEMO":"X","TO_ACCT_NO":"11000000000001","TRN_DTM":"<실행 시각>","TRN_SEQ":1}
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000003","출금 10000원 (수수료 500원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c02": {"summary":"c02 AS-IS 응답","value":{"errCode":"E1002","errMsg":"같은 계좌로 이체할 수 없습니다."}},
+                  "c03": {"summary":"c03 AS-IS 응답","value":{"errCode":"E1005","errMsg":"출금 계좌가 정상 상태가 아닙니다."}},
+                  "c04": {"summary":"c04 AS-IS 응답","value":{"errCode":"E1005","errMsg":"출금 계좌가 정상 상태가 아닙니다."}},
+                  "c05": {
+                    "summary": "c05 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":1489500,"fee":500,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {
+                              "ACCT_NM": "급여통장",
+                              "ACCT_NO": "11000000000001",
+                              "BALANCE": 330000,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200101",
+                              "STATUS": "01"
+                            },
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 1489500,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":320000,"CUST_NO":"C000000001","OPEN_DT":"20200101","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {"AMOUNT":10000,"FROM_ACCT_NO":"11000000000003","MEMO":"X","TO_ACCT_NO":"11000000000001","TRN_DTM":"<실행 시각>","TRN_SEQ":1}
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000003","출금 10000원 (수수료 500원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c06": {"summary":"c06 AS-IS 응답","value":{"errCode":"E1004","errMsg":"출금 계좌가 없습니다."}},
+                  "c07": {"summary":"c07 AS-IS 응답","value":{"errCode":"E1004","errMsg":"출금 계좌가 없습니다."}},
+                  "c08": {"summary":"c08 AS-IS 응답","value":{"errCode":"E1004","errMsg":"출금 계좌가 없습니다."}},
+                  "c09": {"summary":"c09 AS-IS 응답","value":{"errCode":"E1004","errMsg":"출금 계좌가 없습니다."}},
+                  "c10": {"summary":"c10 AS-IS 응답","value":{"errCode":"E1005","errMsg":"입금 계좌가 정상 상태가 아닙니다."}},
+                  "c11": {"summary":"c11 AS-IS 응답","value":{"errCode":"E1005","errMsg":"입금 계좌가 정상 상태가 아닙니다."}},
+                  "c12": {
+                    "summary": "c12 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":1489500,"fee":500,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 1489500,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            },
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000005",
+                              "BALANCE": 99000010000,
+                              "CUST_NO": "C000000002",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20210316",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000005","BALANCE":99000000000,"CUST_NO":"C000000002","OPEN_DT":"20210316","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {"AMOUNT":10000,"FROM_ACCT_NO":"11000000000003","MEMO":"X","TO_ACCT_NO":"11000000000005","TRN_DTM":"<실행 시각>","TRN_SEQ":1}
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000003","출금 10000원 (수수료 500원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c13": {
+                    "summary": "c13 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":1489500,"fee":500,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {
+                              "ACCT_NM": "급여통장",
+                              "ACCT_NO": "11000000000001",
+                              "BALANCE": 330000,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200101",
+                              "STATUS": "01"
+                            },
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 1489500,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":320000,"CUST_NO":"C000000001","OPEN_DT":"20200101","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {"AMOUNT":10000,"FROM_ACCT_NO":"11000000000003","MEMO":"X","TO_ACCT_NO":"11000000000001","TRN_DTM":"<실행 시각>","TRN_SEQ":1}
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000003","출금 10000원 (수수료 500원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c14": {"summary":"c14 AS-IS 응답","value":{"errCode":"E1004","errMsg":"입금 계좌가 없습니다."}},
+                  "c15": {"summary":"c15 AS-IS 응답","value":{"errCode":"E1004","errMsg":"입금 계좌가 없습니다."}},
+                  "c16": {"summary":"c16 AS-IS 응답","value":{"errCode":"E1004","errMsg":"입금 계좌가 없습니다."}},
+                  "c17": {"summary":"c17 AS-IS 응답","value":{"errCode":"E1004","errMsg":"입금 계좌가 없습니다."}},
+                  "c18": {
+                    "summary": "c18 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":1499999,"fee":0,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {
+                              "ACCT_NM": "급여통장",
+                              "ACCT_NO": "11000000000001",
+                              "BALANCE": 320001,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200101",
+                              "STATUS": "01"
+                            },
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 1499999,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":320000,"CUST_NO":"C000000001","OPEN_DT":"20200101","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {"AMOUNT":1,"FROM_ACCT_NO":"11000000000003","MEMO":"X","TO_ACCT_NO":"11000000000001","TRN_DTM":"<실행 시각>","TRN_SEQ":1}
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000003","출금 1원 (수수료 0원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c19": {"summary":"c19 AS-IS 응답","value":{"errCode":"E1001","errMsg":"이체 금액이 올바르지 않습니다."}},
+                  "c20": {"summary":"c20 AS-IS 응답","value":{"errCode":"E1001","errMsg":"이체 금액이 올바르지 않습니다."}},
+                  "c21": {
+                    "summary": "c21 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":1489500,"fee":500,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {
+                              "ACCT_NM": "급여통장",
+                              "ACCT_NO": "11000000000001",
+                              "BALANCE": 330000,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200101",
+                              "STATUS": "01"
+                            },
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 1489500,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":320000,"CUST_NO":"C000000001","OPEN_DT":"20200101","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {"AMOUNT":10000,"FROM_ACCT_NO":"11000000000003","MEMO":"X","TO_ACCT_NO":"11000000000001","TRN_DTM":"<실행 시각>","TRN_SEQ":1}
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000003","출금 10000원 (수수료 500원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c22": {"summary":"c22 AS-IS 응답","value":{"errCode":"E1001","errMsg":"이체 금액이 올바르지 않습니다."}},
+                  "c23": {"summary":"c23 AS-IS 응답","value":{"errCode":"E1001","errMsg":"이체 금액이 올바르지 않습니다."}},
+                  "c24": {"summary":"c24 AS-IS 응답","value":{"errCode":"E1001","errMsg":"이체 금액이 올바르지 않습니다."}},
+                  "c25": {"summary":"c25 AS-IS 응답","value":{"errCode":"SYSTEM_ERROR"}},
+                  "c26": {
+                    "summary": "c26 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":1489500,"fee":500,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {
+                              "ACCT_NM": "급여통장",
+                              "ACCT_NO": "11000000000001",
+                              "BALANCE": 330000,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200101",
+                              "STATUS": "01"
+                            },
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 1489500,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":320000,"CUST_NO":"C000000001","OPEN_DT":"20200101","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {"AMOUNT":10000,"FROM_ACCT_NO":"11000000000003","MEMO":" X ","TO_ACCT_NO":"11000000000001","TRN_DTM":"<실행 시각>","TRN_SEQ":1}
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000003","출금 10000원 (수수료 500원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c27": {
+                    "summary": "c27 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":1489500,"fee":500,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {
+                              "ACCT_NM": "급여통장",
+                              "ACCT_NO": "11000000000001",
+                              "BALANCE": 330000,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200101",
+                              "STATUS": "01"
+                            },
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 1489500,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":320000,"CUST_NO":"C000000001","OPEN_DT":"20200101","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {"AMOUNT":10000,"FROM_ACCT_NO":"11000000000003","TO_ACCT_NO":"11000000000001","TRN_DTM":"<실행 시각>","TRN_SEQ":1}
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000003","출금 10000원 (수수료 500원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c28": {
+                    "summary": "c28 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":1489500,"fee":500,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {
+                              "ACCT_NM": "급여통장",
+                              "ACCT_NO": "11000000000001",
+                              "BALANCE": 330000,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200101",
+                              "STATUS": "01"
+                            },
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 1489500,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":320000,"CUST_NO":"C000000001","OPEN_DT":"20200101","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {"AMOUNT":10000,"FROM_ACCT_NO":"11000000000003","MEMO":"   ","TO_ACCT_NO":"11000000000001","TRN_DTM":"<실행 시각>","TRN_SEQ":1}
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000003","출금 10000원 (수수료 500원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c29": {
+                    "summary": "c29 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":1489500,"fee":500,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {
+                              "ACCT_NM": "급여통장",
+                              "ACCT_NO": "11000000000001",
+                              "BALANCE": 330000,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200101",
+                              "STATUS": "01"
+                            },
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 1489500,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":320000,"CUST_NO":"C000000001","OPEN_DT":"20200101","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {"AMOUNT":10000,"FROM_ACCT_NO":"11000000000003","TO_ACCT_NO":"11000000000001","TRN_DTM":"<실행 시각>","TRN_SEQ":1}
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000003","출금 10000원 (수수료 500원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c30": {
+                    "summary": "c30 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":1489500,"fee":500,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {
+                              "ACCT_NM": "급여통장",
+                              "ACCT_NO": "11000000000001",
+                              "BALANCE": 330000,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200101",
+                              "STATUS": "01"
+                            },
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 1489500,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":320000,"CUST_NO":"C000000001","OPEN_DT":"20200101","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {"AMOUNT":10000,"FROM_ACCT_NO":"11000000000003","MEMO":"ZZ_NOT_FOUND","TO_ACCT_NO":"11000000000001","TRN_DTM":"<실행 시각>","TRN_SEQ":1}
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000003","출금 10000원 (수수료 500원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c31": {"summary":"c31 AS-IS 응답","value":{"errCode":"E1002","errMsg":"같은 계좌로 이체할 수 없습니다."}},
+                  "c32": {
+                    "summary": "c32 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":0,"fee":500,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":0,"CUST_NO":"C000000001","LAST_TRN_DTM":"<실행 시각>","OPEN_DT":"20200101","STATUS":"01"},
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 1819500,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":320000,"CUST_NO":"C000000001","OPEN_DT":"20200101","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {"AMOUNT":319500,"FROM_ACCT_NO":"11000000000001","MEMO":"X","TO_ACCT_NO":"11000000000003","TRN_DTM":"<실행 시각>","TRN_SEQ":1}
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000001","출금 319500원 (수수료 500원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c33": {"summary":"c33 AS-IS 응답","value":{"errCode":"E1003","errMsg":"잔액이 부족합니다."}},
+                  "c34": {
+                    "summary": "c34 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":1490001,"fee":0,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {
+                              "ACCT_NM": "급여통장",
+                              "ACCT_NO": "11000000000001",
+                              "BALANCE": 329999,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200101",
+                              "STATUS": "01"
+                            },
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 1490001,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":320000,"CUST_NO":"C000000001","OPEN_DT":"20200101","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {"AMOUNT":9999,"FROM_ACCT_NO":"11000000000003","MEMO":"X","TO_ACCT_NO":"11000000000001","TRN_DTM":"<실행 시각>","TRN_SEQ":1}
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000003","출금 9999원 (수수료 0원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c35": {
+                    "summary": "c35 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":499000,"fee":1000,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {
+                              "ACCT_NM": "급여통장",
+                              "ACCT_NO": "11000000000001",
+                              "BALANCE": 1320000,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200101",
+                              "STATUS": "01"
+                            },
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 499000,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":320000,"CUST_NO":"C000000001","OPEN_DT":"20200101","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {"AMOUNT":1000000,"FROM_ACCT_NO":"11000000000003","MEMO":"X","TO_ACCT_NO":"11000000000001","TRN_DTM":"<실행 시각>","TRN_SEQ":1}
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000003","출금 1000000원 (수수료 1000원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c36": {"summary":"c36 AS-IS 응답","value":{"errCode":"E1005","errMsg":"입금 계좌가 정상 상태가 아닙니다."}},
+                  "c37": {
+                    "summary": "c37 AS-IS 응답",
+                    "value": {
+                      "data": {"balance":1489500,"fee":500,"trnSeq":1},
+                      "db": {
+                        "TB_ACCOUNT": {
+                          "added": [
+                            {
+                              "ACCT_NM": "급여통장",
+                              "ACCT_NO": "11000000000001",
+                              "BALANCE": 330000,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200101",
+                              "STATUS": "01"
+                            },
+                            {
+                              "ACCT_NM": "보통예금",
+                              "ACCT_NO": "11000000000003",
+                              "BALANCE": 1489500,
+                              "CUST_NO": "C000000001",
+                              "LAST_TRN_DTM": "<실행 시각>",
+                              "OPEN_DT": "20200102",
+                              "STATUS": "01"
+                            }
+                          ],
+                          "removed": [
+                            {"ACCT_NM":"급여통장","ACCT_NO":"11000000000001","BALANCE":320000,"CUST_NO":"C000000001","OPEN_DT":"20200101","STATUS":"01"},
+                            {"ACCT_NM":"보통예금","ACCT_NO":"11000000000003","BALANCE":1500000,"CUST_NO":"C000000001","OPEN_DT":"20200102","STATUS":"01"}
+                          ]
+                        },
+                        "TB_TRANSFER_HIST": {
+                          "added": [
+                            {
+                              "AMOUNT": 10000,
+                              "FROM_ACCT_NO": "11000000000003",
+                              "MEMO": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+                              "TO_ACCT_NO": "11000000000001",
+                              "TRN_DTM": "<실행 시각>",
+                              "TRN_SEQ": 1
+                            }
+                          ]
+                        }
+                      },
+                      "errCode": "0000",
+                      "ext": [{"args":["11000000000003","출금 10000원 (수수료 500원)"],"call":"NoticeSender.send"}]
+                    }
+                  },
+                  "c38": {"summary":"c38 AS-IS 응답","value":{"errCode":"SYSTEM_ERROR"}}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

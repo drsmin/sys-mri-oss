@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="inquiry">
+
+  <select id="selectInquiryList" parameterType="Map" resultType="CamelMap">
+SELECT INQ_NO
+      ,CUST_NO
+      ,TITLE
+      ,STATUS
+      ,REG_DT
+FROM   TB_INQUIRY
+WHERE  1 = 1
+<if test="status != null and status != ''">
+AND    STATUS = #{status}</if>
+<if test="custNo != null and custNo != ''">
+AND    CUST_NO = #{custNo}</if>
+ORDER BY REG_DT DESC, INQ_NO
+  </select>
+
+  <select id="selectInquiry" parameterType="String" resultType="CamelMap">
+SELECT INQ_NO, CUST_NO, TITLE, CONTENT, STATUS, ANSWER, REG_DT
+FROM   TB_INQUIRY
+WHERE  INQ_NO = #{inqNo}
+  </select>
+
+  <update id="updateAnswer" parameterType="Map">
+UPDATE TB_INQUIRY
+SET    ANSWER      = #{answer}
+      ,STATUS      = 'ANSWERED'
+      ,UPT_USER_ID = #{uptUserId}
+      ,UPT_TS      = CURRENT_TIMESTAMP
+WHERE  INQ_NO = #{inqNo}
+AND    STATUS = 'OPEN'
+  </update>
+</mapper>

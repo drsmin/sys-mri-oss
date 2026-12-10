@@ -1,0 +1,442 @@
+package sysmri.probe;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import java.io.File;
+import java.lang.annotation.Annotation;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.Statement;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.sql.DataSource;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.mybatis.spring.SqlSessionFactoryBean;
+import org.mybatis.spring.SqlSessionTemplate;
+import org.springframework.context.MessageSource;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
+import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
+import org.springframework.context.support.ReloadableResourceBundleMessageSource;
+import org.springframework.core.env.PropertiesPropertySource;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.converter.ByteArrayHttpMessageConverter;
+import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.http.converter.ResourceHttpMessageConverter;
+import org.springframework.http.converter.StringHttpMessageConverter;
+import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.converter.support.AllEncompassingFormHttpMessageConverter;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+
+/**
+ * SYS-MRI 차등 검증용 원본 REST 실행기(D-095) — Spring Boot 2 + MyBatis 3 백엔드의 핸들러 하나를 HTTP 요청 그대로 부른다.
+ *
+ * <p>Boot 자동 구성·앱의 {@code @Configuration} 은 띄우지 않는다(보안·외부 연결·스케줄러가 딸려 온다). 대신 ① 핸들러 클래스에서 시작해 주입 지점(필드
+ * {@code @Autowired}·{@code @Resource}·{@code @Inject}, 생성자)이 가리키는 모듈 타입만 빈으로 올리고 ② 모듈의 {@code @ControllerAdvice}·
+ * {@code @Aspect} 를 같이 올리며 ③ 인프라 빈(검증 DB 데이터소스·MyBatis {@code sqlSessionFactory}·{@code sqlSessionTemplate}·트랜잭션
+ * 관리자·메시지 묶음)을 하네스가 넣는다. {@code @Mapper} 인터페이스는 원본 매퍼 XML 을 읽은 MyBatis 가 구현한다.
+ *
+ * <p>요청은 MockMvc(standalone)로 보낸다 — 경로 매핑·인자 변환·Jackson 직렬화·예외 처리기가 실제와 같다. 결과 = {@code status} + 응답 본문
+ * {@code body}(JSON 이면 값, 아니면 문자열). 처리기가 못 잡은 예외는 {@code status 500, body SYSTEM_ERROR}. 에이전트가 원본과 함께
+ * 컴파일한다(--release 8 이라 Java 8 문법만 쓴다).
+ */
+public final class LegacyApiProbe implements Function<Map<String, Object>, Map<String, Object>> {
+
+  private static final Logger SPRING_LOG = Logger.getLogger("org.springframework");
+  private static final String[] STEREOTYPES = {
+    "org.springframework.stereotype.Component",
+    "org.springframework.stereotype.Service",
+    "org.springframework.stereotype.Repository",
+    "org.springframework.stereotype.Controller",
+    "org.springframework.web.bind.annotation.RestController",
+    "org.springframework.web.bind.annotation.ControllerAdvice",
+    "org.springframework.web.bind.annotation.RestControllerAdvice"
+  };
+  private static final String[] INJECT = {
+    "org.springframework.beans.factory.annotation.Autowired",
+    "javax.annotation.Resource",
+    "javax.inject.Inject"
+  };
+
+  private final MockMvc mvc;
+  private final ObjectMapper json;
+  private final ObjectMapper reader;
+
+  public LegacyApiProbe(Map<String, String> config, List<String> setupSql) throws Exception {
+    SPRING_LOG.setLevel(Level.WARNING);
+    Logger.getLogger("org.apache.ibatis").setLevel(Level.WARNING);
+    ClassLoader cl = getClass().getClassLoader();
+    org.h2.jdbcx.JdbcDataSource ds = new org.h2.jdbcx.JdbcDataSource();
+    ds.setURL(config.get("jdbc.url"));
+    ds.setUser("sa");
+    ds.setPassword("");
+    Connection con = ds.getConnection();
+    try {
+      Statement st = con.createStatement();
+      for (String sql : setupSql) {
+        st.execute(sql);
+      }
+      st.close();
+    } finally {
+      con.close();
+    }
+    final DataSource dataSource = ds;
+    SqlSessionFactoryBean fb = new SqlSessionFactoryBean();
+    fb.setDataSource(dataSource);
+    String mybatisConfig = config.get("mybatis.config");
+    if (mybatisConfig != null && !mybatisConfig.isEmpty()) {
+      fb.setConfigLocation(new FileSystemResource(mybatisConfig));
+    }
+    List<Resource> mappers = new ArrayList<Resource>();
+    for (String p : lines(config.get("mybatis.mappers"))) {
+      mappers.add(new FileSystemResource(p));
+    }
+    fb.setMapperLocations(mappers.toArray(new Resource[0]));
+    final SqlSessionFactory factory = fb.getObject();
+
+    AnnotationConfigApplicationContext ctx = new AnnotationConfigApplicationContext();
+    ctx.setClassLoader(cl);
+    Properties props = new Properties();
+    for (String kv : lines(config.get("legacy.props"))) {
+      int at = kv.indexOf('=');
+      if (at > 0) {
+        props.setProperty(kv.substring(0, at), kv.substring(at + 1));
+      }
+    }
+    ctx.getEnvironment().getPropertySources().addFirst(new PropertiesPropertySource("sysmri", props));
+    for (String f : lines(config.get("app.properties"))) {
+      ctx.getEnvironment().getPropertySources().addLast(appProperties(f, cl));
+    }
+    PropertySourcesPlaceholderConfigurer placeholders = new PropertySourcesPlaceholderConfigurer();
+    placeholders.setIgnoreUnresolvablePlaceholders(true);
+    ctx.addBeanFactoryPostProcessor(placeholders);
+    ctx.registerBean("dataSource", DataSource.class, () -> dataSource);
+    ctx.registerBean("sqlSessionFactory", SqlSessionFactory.class, () -> factory);
+    ctx.registerBean(
+        "sqlSessionTemplate", SqlSessionTemplate.class, () -> new SqlSessionTemplate(factory));
+    ctx.registerBean(
+        "transactionManager",
+        PlatformTransactionManager.class,
+        () -> new DataSourceTransactionManager(dataSource));
+    List<String> bundles = lines(config.get("messages.basenames"));
+    if (!bundles.isEmpty()) {
+      ctx.registerBean("messageSource", MessageSource.class, () -> messages(bundles));
+    }
+    ctx.register(Transactions.class);
+    if (present("org.aspectj.weaver.Advice", cl)) {
+      ctx.register(Aspects.class);
+    }
+    Set<String> modulePkgs = new LinkedHashSet<String>(lines(config.get("module.packages")));
+    List<Class<?>> moduleTypes = new ArrayList<Class<?>>();
+    for (String n : lines(config.get("module.classes"))) {
+      try {
+        moduleTypes.add(Class.forName(n, false, cl));
+      } catch (Throwable e) {
+        // 컴파일됐어도 의존 라이브러리가 없어 못 읽는 타입은 후보에서 뺀다
+      }
+    }
+    Class<?> handler = Class.forName(config.get("handler.class"), false, cl);
+    List<Class<?>> advices = new ArrayList<Class<?>>();
+    Set<Class<?>> beans = new LinkedHashSet<Class<?>>();
+    Deque<Class<?>> todo = new ArrayDeque<Class<?>>();
+    todo.add(handler);
+    for (Class<?> t : moduleTypes) {
+      if (has(t, "org.springframework.web.bind.annotation.ControllerAdvice")
+          || has(t, "org.springframework.web.bind.annotation.RestControllerAdvice")) {
+        advices.add(t);
+        todo.add(t);
+      } else if (has(t, "org.aspectj.lang.annotation.Aspect")) {
+        todo.add(t);
+      }
+    }
+    Set<Class<?>> mapperTypes = new LinkedHashSet<Class<?>>();
+    while (!todo.isEmpty()) {
+      Class<?> t = todo.poll();
+      if (!beans.add(t)) {
+        continue;
+      }
+      for (Class<?> dep : dependencies(t)) {
+        if (!inModule(dep, modulePkgs)) {
+          continue;
+        }
+        if (dep.isInterface()) {
+          List<Class<?>> impl = new ArrayList<Class<?>>();
+          for (Class<?> c : moduleTypes) {
+            if (!c.isInterface()
+                && !Modifier.isAbstract(c.getModifiers())
+                && dep.isAssignableFrom(c)
+                && stereotype(c)) {
+              impl.add(c);
+            }
+          }
+          if (impl.isEmpty()) {
+            mapperTypes.add(dep);
+          } else {
+            todo.addAll(impl);
+          }
+        } else if (stereotype(dep)) {
+          todo.add(dep);
+        }
+      }
+    }
+    for (Class<?> b : beans) {
+      ctx.registerBean(beanName(b), b);
+    }
+    for (Class<?> m : mapperTypes) {
+      registerMapper(ctx, m, factory);
+    }
+    ctx.refresh();
+    json =
+        Jackson2ObjectMapperBuilder.json()
+            .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+            .build();
+    reader = new ObjectMapper().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
+    List<Object> adviceBeans = new ArrayList<Object>();
+    for (Class<?> a : advices) {
+      adviceBeans.add(ctx.getBean(a));
+    }
+    List<HttpMessageConverter<?>> converters = new ArrayList<HttpMessageConverter<?>>();
+    converters.add(new ByteArrayHttpMessageConverter());
+    converters.add(new StringHttpMessageConverter(StandardCharsets.UTF_8));
+    converters.add(new ResourceHttpMessageConverter());
+    converters.add(new AllEncompassingFormHttpMessageConverter());
+    converters.add(new MappingJackson2HttpMessageConverter(json));
+    mvc =
+        MockMvcBuilders.standaloneSetup(ctx.getBean(handler))
+            .setControllerAdvice(adviceBeans.toArray())
+            .setMessageConverters(converters.toArray(new HttpMessageConverter<?>[0]))
+            .build();
+  }
+
+  @SuppressWarnings({"unchecked", "rawtypes"})
+  private static <T> void registerMapper(
+      AnnotationConfigApplicationContext ctx, final Class<T> type, final SqlSessionFactory f) {
+    if (!f.getConfiguration().hasMapper(type)) {
+      f.getConfiguration().addMapper(type);
+    }
+    // MapperFactoryBean 처럼 매퍼마다 자기 SqlSessionTemplate 을 쓴다(빈 sqlSessionTemplate 에 건 Aspect 는 매퍼 호출에 안 걸린다)
+    ctx.registerBean(beanName(type), (Class) type, () -> new SqlSessionTemplate(f).getMapper(type));
+  }
+
+  private static ReloadableResourceBundleMessageSource messages(List<String> basenames) {
+    ReloadableResourceBundleMessageSource m = new ReloadableResourceBundleMessageSource();
+    m.setBasenames(basenames.toArray(new String[0]));
+    m.setDefaultEncoding("UTF-8");
+    m.setFallbackToSystemLocale(false);
+    m.setUseCodeAsDefaultMessage(true);
+    return m;
+  }
+
+  private static org.springframework.core.env.PropertySource<?> appProperties(String f, ClassLoader cl)
+      throws Exception {
+    Properties p = new Properties();
+    if (f.endsWith(".yml") || f.endsWith(".yaml")) {
+      if (present("org.yaml.snakeyaml.Yaml", cl)) {
+        org.springframework.beans.factory.config.YamlPropertiesFactoryBean y =
+            new org.springframework.beans.factory.config.YamlPropertiesFactoryBean();
+        y.setResources(new FileSystemResource(f));
+        p = y.getObject();
+      }
+    } else {
+      java.io.Reader r =
+          new java.io.InputStreamReader(new java.io.FileInputStream(f), StandardCharsets.UTF_8);
+      try {
+        p.load(r);
+      } finally {
+        r.close();
+      }
+    }
+    return new PropertiesPropertySource(new File(f).getName(), p == null ? new Properties() : p);
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public Map<String, Object> apply(Map<String, Object> input) {
+    Map<String, Object> out = new LinkedHashMap<String, Object>();
+    try {
+      MockHttpServletRequestBuilder rb =
+          MockMvcRequestBuilders.request(
+              HttpMethod.valueOf(String.valueOf(input.get("method"))),
+              java.net.URI.create(String.valueOf(input.get("path"))));
+      // 입력 값은 문자열이다(특성 케이스 형식): query = JSON 객체 원문, body = JSON 원문 그대로 본문
+      Object query = input.get("query") == null ? null : reader.readValue(String.valueOf(input.get("query")), Map.class);
+      if (query instanceof Map) {
+        for (Map.Entry<String, Object> e : ((Map<String, Object>) query).entrySet()) {
+          if (e.getValue() instanceof List) {
+            for (Object v : (List<Object>) e.getValue()) {
+              rb.param(e.getKey(), String.valueOf(v));
+            }
+          } else if (e.getValue() != null) {
+            rb.param(e.getKey(), String.valueOf(e.getValue()));
+          }
+        }
+      }
+      if (input.containsKey("body")) {
+        rb.contentType(MediaType.APPLICATION_JSON)
+            .content(String.valueOf(input.get("body")).getBytes(StandardCharsets.UTF_8));
+      }
+      rb.characterEncoding("UTF-8");
+      MockHttpServletResponse r;
+      try {
+        r = mvc.perform(rb).andReturn().getResponse();
+      } catch (Exception e) {
+        // 예외 처리기가 못 잡은 예외: 운영 컨테이너는 500 오류 화면을 낸다 — 종류·메시지는 묻지 않는다
+        out.put("status", 500);
+        out.put("body", "SYSTEM_ERROR");
+        return out;
+      }
+      out.put("status", r.getStatus());
+      String text = r.getContentAsString(StandardCharsets.UTF_8);
+      Object body = text;
+      if (!text.isEmpty()) {
+        try {
+          body = reader.readValue(text, Object.class);
+        } catch (Exception notJson) {
+          body = text;
+        }
+      }
+      out.put("body", body);
+      return out;
+    } catch (Exception e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  private static List<Class<?>> dependencies(Class<?> t) {
+    List<Class<?>> out = new ArrayList<Class<?>>();
+    for (Class<?> c = t; c != null && c != Object.class; c = c.getSuperclass()) {
+      for (Field f : c.getDeclaredFields()) {
+        if (injected(f.getAnnotations())) {
+          out.add(f.getType());
+        }
+      }
+      for (Method m : c.getDeclaredMethods()) {
+        if (injected(m.getAnnotations()) && m.getParameterTypes().length == 1) {
+          out.add(m.getParameterTypes()[0]);
+        }
+      }
+    }
+    Constructor<?>[] cs = t.getDeclaredConstructors();
+    for (Constructor<?> c : cs) {
+      if (cs.length == 1 || injected(c.getAnnotations())) {
+        for (Class<?> p : c.getParameterTypes()) {
+          out.add(p);
+        }
+      }
+    }
+    return out;
+  }
+
+  private static boolean injected(Annotation[] as) {
+    for (Annotation a : as) {
+      for (String n : INJECT) {
+        if (a.annotationType().getName().equals(n)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private static boolean stereotype(Class<?> c) {
+    for (String s : STEREOTYPES) {
+      if (has(c, s)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean has(Class<?> c, String annotation) {
+    for (Annotation a : c.getAnnotations()) {
+      if (a.annotationType().getName().equals(annotation)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean inModule(Class<?> t, Set<String> pkgs) {
+    for (String p : pkgs) {
+      if (t.getName().startsWith(p + ".")) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Spring 이 스캔할 때 붙이는 이름(단순 이름 첫 글자 소문자) — {@code @Resource(name=…)} 가 이 이름으로 찾는다. */
+  private static String beanName(Class<?> c) {
+    for (Annotation a : c.getAnnotations()) {
+      try {
+        Object v = a.annotationType().getMethod("value").invoke(a);
+        if (v instanceof String && !((String) v).isEmpty() && stereotype(c)) {
+          return (String) v;
+        }
+      } catch (Exception ignored) {
+        // value 가 없는 어노테이션
+      }
+    }
+    String s = c.getSimpleName();
+    if (s.length() > 1 && Character.isUpperCase(s.charAt(1))) {
+      return s;
+    }
+    return Character.toLowerCase(s.charAt(0)) + s.substring(1);
+  }
+
+  private static boolean present(String name, ClassLoader cl) {
+    try {
+      Class.forName(name, false, cl);
+      return true;
+    } catch (Throwable e) {
+      return false;
+    }
+  }
+
+  private static List<String> lines(String s) {
+    List<String> out = new ArrayList<String>();
+    if (s == null) {
+      return out;
+    }
+    for (String l : s.split("\n")) {
+      if (!l.trim().isEmpty()) {
+        out.add(l.trim());
+      }
+    }
+    return out;
+  }
+
+  /** {@code @Transactional} 을 켠다(Boot 처럼 클래스 프록시). */
+  @EnableTransactionManagement(proxyTargetClass = true)
+  static class Transactions {}
+
+  /** 모듈의 {@code @Aspect} 를 켠다(Boot 처럼 클래스 프록시 — SqlSessionTemplate 같은 클래스 빈에도 걸린다). */
+  @EnableAspectJAutoProxy(proxyTargetClass = true)
+  static class Aspects {}
+}

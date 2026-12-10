@@ -1,0 +1,18 @@
+# AC-38 지난 분석 대비(D-074): 벤치 앱과 benchmark/mri-prev/edits.tsv 를 건 지난 판의 변화. 순서까지 같아야 한다
+area	kind	item	before	after
+모듈	변경	bank-channel	난이도 37점(보통) · 거래 6건	난이도 38점(보통) · 거래 7건
+모듈	변경	bank-core	난이도 43점(보통) · 거래 5건	난이도 42점(보통) · 거래 6건
+화면·진입점	추가	계좌 개설		bank-channel/src/main/webapp/xscreens/ACC/ACC0102.xml
+거래코드	추가	BNKACC0102 · AccountServiceImpl.openAccount		TB_ACCOUNT, TB_CUSTOMER
+테이블	삭제	TB_ACCT_MEMO	거래 없음	
+테이블	변경	TB_ACCOUNT	쓰는 거래 1 · 읽기만 2	쓰는 거래 2 · 읽기만 2
+테이블	변경	TB_CUSTOMER	쓰는 거래 0 · 읽기만 1	쓰는 거래 0 · 읽기만 2
+데이터 접근(CRUD)	추가	BNKACC0102 × TB_ACCOUNT		C
+데이터 접근(CRUD)	추가	BNKACC0102 × TB_CUSTOMER		R
+기술 스택	추가	화면 기술 · 가상 XML 화면 B형		버전 모름
+기술 스택	변경	라이브러리 · Jackson Databind	2.4.6 · 지원 종료, 취약	2.6.7 · 지원 종료, 취약
+주요 소견	변경	개인정보(privacy)	중간 · 개인정보 컬럼 6개(계좌번호 4·전화번호 1·성명 1)를 화면·API·거래 5곳이 읽고, 마스킹·암호화가 빠진 곳 18건(높음 0): 저장 암호화 흔적 없음 8, 마스킹 없이 조회 4, 화면에 마스킹 없이 출력 3 외 1종.	중간 · 개인정보 컬럼 5개(계좌번호 3·전화번호 1·성명 1)를 화면·API·거래 5곳이 읽고, 마스킹·암호화가 빠진 곳 17건(높음 0): 저장 암호화 흔적 없음 7, 마스킹 없이 조회 4, 화면에 마스킹 없이 출력 3 외 1종.
+주요 소견	변경	거래 구조(pattern.irregular)	높음 · 거래 6건 중 3건이 표준 패턴과 어긋난다(비정형 50%): 지점 안내, 잔액 조회, mainWidget.jsp.	높음 · 거래 7건 중 3건이 표준 패턴과 어긋난다(비정형 43%): 지점 안내, 잔액 조회, mainWidget.jsp.
+주요 소견	변경	기술 스택(stack.flagged)	높음 · 지원 종료·취약·구식 기술 8건: Java 1.6, Spring Framework 4.3.30.RELEASE, iBATIS SqlMap 2.3.4.726, ojdbc6 11.2.0.4, commons-dbcp 1.4, Servlet API 2.5, Jackson Databind 2.4.6, jQuery 1.8.3.	높음 · 지원 종료·취약·구식 기술 8건: Java 1.6, Spring Framework 4.3.30.RELEASE, iBATIS SqlMap 2.3.4.726, ojdbc6 11.2.0.4, commons-dbcp 1.4, Servlet API 2.5, Jackson Databind 2.6.7, jQuery 1.8.3.
+주요 소견	변경	데이터(data.writers)	참고 · 데이터를 바꾸는 테이블과 쓰는 거래 수: TB_ACCOUNT(1), TB_TRANSFER_HIST(1).	참고 · 데이터를 바꾸는 테이블과 쓰는 거래 수: TB_ACCOUNT(2), TB_TRANSFER_HIST(1).
+주요 소견	변경	코드 품질(quality)	높음 · 거래 처리 메서드 8개 중 시험이 닿은 것 0개(시험 없음 8), 품질 소견 10건(높음 1): 테스트 없는 거래 8, 시험 코드가 없거나 적다 2.	높음 · 거래 처리 메서드 9개 중 시험이 닿은 것 0개(시험 없음 9), 품질 소견 11건(높음 2): 테스트 없는 거래 9, 시험 코드가 없거나 적다 2.

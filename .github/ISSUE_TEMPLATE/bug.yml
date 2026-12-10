@@ -1,0 +1,20 @@
+name: 버그
+description: 분석 결과가 틀리거나 빌드·하네스가 실패할 때
+labels: ["bug"]
+body:
+  - type: textarea
+    id: input
+    attributes:
+      label: 입력
+      description: 재현할 수 있는 가장 작은 코드 조각 또는 명령. 사내 코드는 붙이지 않는다.
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 / 실제
+    validations: { required: true }
+  - type: textarea
+    id: log
+    attributes:
+      label: 출력 꼬리
+      render: text

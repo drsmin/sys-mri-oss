@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  계좌 개설 화면 (가상 XML 화면 B형). 현장 XML 화면 제품의 일반적 모양(데이터셋 + 서브미션 + 스크립트)을 본뜬
+  벤치마크용 형식이다. 화면은 HTTP 로 채널 서비스(/xsvc/...)를 부르고, 채널이 MCI TCP 전문으로 백엔드를 부른다.
+-->
+<form id="ACC0102" title="계좌 개설" version="1.0">
+    <head>
+        <script src="/xscreens/lib/xcommon.js"/>
+    </head>
+
+    <model>
+        <dataset id="dsOpen">
+            <col id="custNo" type="string" len="10"/>
+            <col id="acctNm" type="string" len="50"/>
+            <col id="initAmt" type="number" len="15"/>
+        </dataset>
+        <dataset id="dsResult">
+            <col id="rspCode" type="string" len="2"/>
+            <col id="acctNo" type="string" len="14"/>
+        </dataset>
+        <submission id="subOpen" action="/xsvc/account/open.do" method="post"
+                    ref="dsOpen" target="dsResult" done="subOpen_done"/>
+    </model>
+
+    <body>
+        <label text="고객번호"/>   <input id="inCustNo" bind="dsOpen.custNo" maxlength="10"/>
+        <label text="계좌명"/>     <input id="inAcctNm" bind="dsOpen.acctNm" maxlength="50"/>
+        <label text="최초입금액"/> <input id="inInitAmt" bind="dsOpen.initAmt" format="#,##0"/>
+        <button id="btnOpen" text="개설" event="onclick:btnOpen_click"/>
+        <output id="outAcctNo" bind="dsResult.acctNo"/>
+    </body>
+
+    <script><![CDATA[
+function btnOpen_click() {
+    if (dsOpen.get("custNo") == "") {
+        $x.alert("고객번호를 입력하세요.");
+        return;
+    }
+    $x.submit("subOpen");
+}
+
+function subOpen_done() {
+    if (dsResult.get("rspCode") != "00") {
+        $x.alert("계좌 개설에 실패했습니다.");
+        return;
+    }
+    $x.alert("계좌가 개설되었습니다: " + dsResult.get("acctNo"));
+}
+    ]]></script>
+</form>

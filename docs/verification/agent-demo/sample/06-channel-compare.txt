@@ -1,0 +1,14 @@
+같음   account-balance (HTTP/1.1 200 )
+같음   account-list (HTTP/1.1 200 )
+같음   transfer-histForm (HTTP/1.1 200 )
+같음   transfer-histList.json (HTTP/1.1 404 )
+같음   xsvc-account-open (HTTP/1.1 200 )
+같음   screens-TR-TR0201.xml (HTTP/1.1 200 )
+같음   xscreens-ACC-ACC0102.xml (HTTP/1.1 200 )
+같음   js-jquery-1.8.3.min.js (HTTP/1.1 404 )
+같음   js-bank-common.js (HTTP/1.1 200 )
+같음   xscreens-lib-xcommon.js (HTTP/1.1 200 )
+같음   not-found (HTTP/1.1 404 )
+덮은 화면 /WEB-INF/jsp/account/accountList.jsp ← account-list
+덮은 화면 /WEB-INF/jsp/account/balance.jsp ← account-balance
+덮은 화면 /WEB-INF/jsp/transfer/transferHistList.jsp ← transfer-histForm

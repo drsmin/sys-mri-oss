@@ -1,0 +1,229 @@
+package ${package};
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.SmartLifecycle;
+import org.springframework.stereotype.Component;
+
+/**
+ * 옛 MCI TCP 호환 수신기 — SYS-MRI 현대화 에이전트가 넣었다(D-050). MCI TCP 허브(또는 채널)는 바꾸지 않고 접속 주소만 이 앱으로 돌린다: 원본 TCP
+ * 수신부와 같은 고정길이 전문(길이부 8 + 공통 헤더 50 + 개별부)을 받아 새 서비스를 부르고, 원본 수신부 규칙 그대로 응답한다.
+ *
+ * <ul>
+ *   <li>요청 개별부는 {@code sysmri/compat/mci/<인터페이스 ID>.json} 의 {@code fields}(원본 레이아웃) 순서대로 EUC-KR 바이트를 잘라 앞뒤 공백을
+ *       뗀 Map — 원본 수신부가 서비스에 넘기던 값.
+ *   <li>응답: 요청 헤더를 되돌리고 응답코드(43~44)만 정상 {@code 00} / 예외 {@code 99}(본문 없음). 본문은 결과가 Map 이고 응답 레이아웃이
+ *       있으면 그 레이아웃으로 조립(문자 왼쪽 정렬 + 공백, 정수인 숫자 필드는 오른쪽 정렬 + '0', 넘치면 자름), 아니면 {@code String.valueOf}.
+ *   <li>켜기: {@code sysmri.compat.mci-tcp-port}(비면 듣지 않는다). 이 앱에 없는 인터페이스는 {@code
+ *       sysmri.compat.legacy-mci-tcp=<호스트>:<포트>} 가 있으면 원본 수신부로 전문째 넘기고, 없으면 원본처럼 {@code 99}.
+ * </ul>
+ */
+@Component
+public class LegacyMciTcpListener implements SmartLifecycle, Runnable {
+
+  public static final Charset CHARSET = Charset.forName("EUC-KR");
+  private static final int HEADER_LENGTH = 50;
+  private static final String SHAPES = "classpath*:sysmri/compat/mci/*.json";
+
+  private final LegacyWire wire;
+  private final Map<String, JsonNode> routes;
+  private final String port;
+  private final String legacy;
+  private volatile ServerSocket server;
+
+  public LegacyMciTcpListener(
+      ApplicationContext ctx,
+      @Value("${sysmri.compat.mci-tcp-port:}") String port,
+      @Value("${sysmri.compat.legacy-mci-tcp:}") String legacy)
+      throws IOException {
+    this.wire = new LegacyWire(ctx);
+    this.routes = LegacyWire.routes(SHAPES, "tcp", getClass().getClassLoader());
+    this.port = port.strip();
+    this.legacy = legacy.strip();
+  }
+
+  /** 이 앱이 받는 MCI TCP 인터페이스 ID. */
+  public Set<String> codes() {
+    return Collections.unmodifiableSet(routes.keySet());
+  }
+
+  /** 듣는 포트(안 들으면 -1). */
+  public int localPort() {
+    ServerSocket s = server;
+    return s == null ? -1 : s.getLocalPort();
+  }
+
+  @Override
+  public void start() {
+    if (port.isEmpty()) {
+      return;
+    }
+    try {
+      ServerSocket s = new ServerSocket();
+      s.setReuseAddress(true);
+      s.bind(new InetSocketAddress(Integer.parseInt(port)));
+      server = s;
+    } catch (IOException e) {
+      throw new IllegalStateException("MCI TCP 수신 포트를 열 수 없다: " + port, e);
+    }
+    Thread t = new Thread(this, "legacy-mci-tcp");
+    t.setDaemon(true);
+    t.start();
+  }
+
+  @Override
+  public void stop() {
+    ServerSocket s = server;
+    server = null;
+    if (s != null) {
+      try {
+        s.close();
+      } catch (IOException ignored) {
+        // 닫는 중
+      }
+    }
+  }
+
+  @Override
+  public boolean isRunning() {
+    return server != null;
+  }
+
+  @Override
+  public void run() {
+    ServerSocket s;
+    while ((s = server) != null) {
+      try {
+        Socket socket = s.accept();
+        Thread.ofVirtual().start(() -> serve(socket));
+      } catch (IOException e) {
+        if (server == null) {
+          return;
+        }
+      }
+    }
+  }
+
+  private void serve(Socket socket) {
+    try (socket) {
+      DataInputStream in = new DataInputStream(socket.getInputStream());
+      byte[] len = new byte[8];
+      in.readFully(len);
+      byte[] data = new byte[Integer.parseInt(new String(len, StandardCharsets.US_ASCII).trim())];
+      in.readFully(data);
+      socket.getOutputStream().write(reply(len, data));
+      socket.getOutputStream().flush();
+    } catch (IOException | RuntimeException e) {
+      // 원본 수신부처럼 이 연결만 끊는다
+    }
+  }
+
+  /** 요청 전문(길이부·나머지) 하나에 대한 응답 전문 전체(길이부 포함). */
+  public byte[] reply(byte[] len, byte[] data) throws IOException {
+    String id = new String(data, 0, 10, StandardCharsets.US_ASCII).trim();
+    JsonNode route = routes.get(id);
+    if (route == null && !legacy.isEmpty()) {
+      return forward(len, data);
+    }
+    String rspCode = "00";
+    String body = "";
+    try {
+      if (route == null) {
+        throw new IllegalArgumentException("등록되지 않은 MCI TCP 인터페이스: " + id);
+      }
+      Object out = wire.call(route, parse(route.path("fields"), data));
+      JsonNode rsp = route.path("rspFields");
+      body = out instanceof Map<?, ?> m && rsp.size() > 0 ? format(rsp, m) : out == null ? "" : String.valueOf(out);
+    } catch (Exception e) {
+      rspCode = "99";
+      body = "";
+    }
+    byte[] header = new byte[HEADER_LENGTH];
+    System.arraycopy(data, 0, header, 0, HEADER_LENGTH);
+    header[43] = (byte) rspCode.charAt(0);
+    header[44] = (byte) rspCode.charAt(1);
+    byte[] b = body.getBytes(CHARSET);
+    ByteArrayOutputStream o = new ByteArrayOutputStream();
+    o.write(String.valueOf(100000000L + HEADER_LENGTH + b.length).substring(1).getBytes(StandardCharsets.US_ASCII));
+    o.write(header);
+    o.write(b);
+    return o.toByteArray();
+  }
+
+  /** 개별부를 레이아웃 순서대로 잘라 앞뒤 공백을 뗀다(원본 수신부). 모자라면 예외 → 99. */
+  static Map<String, Object> parse(JsonNode fields, byte[] data) {
+    Map<String, Object> m = new HashMap<>();
+    int pos = HEADER_LENGTH;
+    for (JsonNode f : fields) {
+      int n = f.path("length").asInt();
+      m.put(f.path("name").asText(), new String(data, pos, n, CHARSET).trim());
+      pos += n;
+    }
+    return m;
+  }
+
+  /** 응답 개별부 조립(원본 수신부의 레이아웃 조립과 같은 규칙). */
+  static String format(JsonNode fields, Map<?, ?> values) {
+    StringBuilder body = new StringBuilder();
+    for (JsonNode f : fields) {
+      int n = f.path("length").asInt();
+      Object v = values.get(f.path("name").asText());
+      String s = v == null ? "" : String.valueOf(v).trim();
+      body.append(f.path("numeric").asBoolean() && s.matches("-?\\d+") ? zeros(s, n) : text(s, n));
+    }
+    return body.toString();
+  }
+
+  private static String zeros(String s, int len) {
+    boolean negative = s.startsWith("-");
+    String digits = (negative ? s.substring(1) : s).replaceFirst("^0+(?=\\d)", "");
+    String v = (negative ? "-" : "") + digits;
+    if (v.length() >= len) {
+      return v.substring(v.length() - len);
+    }
+    return "0".repeat(len - v.length()) + v;
+  }
+
+  private static String text(String s, int len) {
+    byte[] b = s.getBytes(CHARSET);
+    if (b.length >= len) {
+      return new String(b, 0, len, CHARSET);
+    }
+    return s + " ".repeat(len - b.length);
+  }
+
+  /** 아직 옮기지 않은 인터페이스: 원본 수신부로 전문째 넘기고 받은 전문을 그대로. */
+  private byte[] forward(byte[] len, byte[] data) throws IOException {
+    int c = legacy.lastIndexOf(':');
+    try (Socket s = new Socket(legacy.substring(0, c), Integer.parseInt(legacy.substring(c + 1)))) {
+      s.setSoTimeout(10000);
+      OutputStream os = s.getOutputStream();
+      os.write(len);
+      os.write(data);
+      os.flush();
+      DataInputStream in = new DataInputStream(s.getInputStream());
+      byte[] rl = new byte[8];
+      in.readFully(rl);
+      byte[] rd = new byte[Integer.parseInt(new String(rl, StandardCharsets.US_ASCII).trim())];
+      in.readFully(rd);
+      ByteArrayOutputStream o = new ByteArrayOutputStream();
+      o.write(rl);
+      o.write(rd);
+      return o.toByteArray();
+    }
+  }
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 계좌 개설 응답 개별부. 공통 헤더(50바이트) 뒤에 온다. 수신부가 반환 Map 을 이 레이아웃으로 조립하고, 채널이 같은 모양으로 읽는다. -->
+<layout id="ACC0102R" direction="response" length="28">
+    <field name="acctNo"  length="14" type="AN"/>
+    <field name="openDtm" length="14" type="AN"/>
+</layout>

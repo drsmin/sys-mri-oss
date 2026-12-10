@@ -1,0 +1,958 @@
+# SYS-MRI 결과서 기준 기본값(D-076). 은행마다 바꿀 값만 적은 파일을 --criteria 로 겹친다(같은 키는 뒤가 이긴다).
+# 형식: 한 줄에 `키 = 값`. 줄 머리 # 는 주석, 값 뒤 ` #`(빈칸+#) 부터도 주석. 모르는 키·잘못된 값은 파일:줄 과 함께 거절한다.
+# 문장 값의 {이름} 은 그 규칙이 채우는 자리다. 규칙마다 쓸 수 있는 이름은 그 줄 위 주석에 적었다. 모르는 이름은 오류다.
+# 같은 분석·같은 기준 → 같은 결과서(결정론). 기준을 바꾸면 결과서 부록·요지 파일 규칙 판에 판 이름·해시가 실린다.
+format = sysmri-mri-criteria/1
+version = default@2026.11.28
+
+# ── 현대화 난이도 등급 ──
+grade.low = 30                  # 이 점수 미만 = 첫째 등급
+grade.high = 50                 # 이 점수 이상 = 셋째 등급
+grade.names = 낮음, 보통, 높음   # 낮은 쪽부터 세 개
+
+# ── 지표·소견 경계 ──
+irregular.high = 30             # 비정형 거래 비율(%)이 이 값 이상이면 지표 빨강·pattern.irregular 소견 level.high
+
+# ── 예외 만료 임박(D-080) ──
+vuln.expiring.days = 30         # 은행 예외가 기준일(--date)부터 이 날수 안에 만료되면 임박 — 결과서 소견·CLI --fail-on-expiring·웹 배지
+
+# ── 지표 카드 설명(D-079) ──
+# 결과서 2장 카드 아래 작은 글. 카드 이름(분석 파일·비정형 거래 …)은 요지·지난 분석 대비·추이의 열쇠라 바꾸지 못하고 설명만 바꾼다.
+metric.files.note = 소스·설정·SQL·화면
+metric.entrypoints.note = 거래 단위
+metric.transactions.note = 백엔드 거래
+metric.tables.note = SQL 이 닿는 것
+# {count} 지원 종료·구식 기술 수 {total} 기술 스택 항목 수
+metric.stack.note = 기술 스택 {total}개 중
+# {percent} 비정형 비율 {high} irregular.high
+metric.irregular.note = 표준 패턴과 다른 거래 비율
+metric.nodata.note = 테이블이 없는 시스템 — 계층 패턴(화면→서비스→DAO→SQL)으로 가르지 않음
+# {score} 시스템 난이도 {grade} 등급 이름
+metric.difficulty.note = 0~100 · {grade}
+# {count} 빠른 성과 후보 수
+metric.quick.note = 먼저 옮기기 쉬운 거래
+# 난이도 장 첫머리 카드. grade = 시스템 점수 카드 {score} {grade}, component = 구성 요소 카드 {score} {weight} 가중치
+metric.grade.note = 등급 {grade}
+metric.component.note = 가중치 {weight}
+
+# ── 현대화 단계 제안 ──
+# 1단계 = 빠른 성과 후보(난이도 가중치의 order.quick_win), 3단계 = 총점 phase.hard 이상, 2단계 = 나머지.
+phase.names = 1단계 시범 전환, 2단계 확산, 3단계 고난도
+phase.hard = grade.high         # 정수 또는 grade.high(등급 경계를 따른다)
+# {hard} = phase.hard 점수, {top} = 셋째 등급 이름
+phase.text = 현대화 난이도 순서를 세 단계로 나눴다. 1단계는 빠른 성과 후보로 전환·검증 절차를 확정하고, 2단계는 같은 패턴의 거래로 넓히며, 3단계는 난이도 {top}({hard}점 이상) 거래를 앞 단계의 공통 코드·검증 사례 위에서 옮긴다.
+
+# ── 주요 소견 ──
+# 중요도(level)는 높음·중간·참고 중 하나이고 이 순서로 싣는다. off = true 면 그 소견을 싣지 않는다.
+level.note = 중요도: 높음 = 보안·지원 종료 등 즉시 계획 필요, 중간 = 현대화 전 정리 필요, 참고 = 계획에 반영.
+
+# 지원 종료·취약·구식 기술. level.eol = 지원 종료(EOL)가 하나라도 있을 때. {count} {names}
+finding.stack.flagged.level.eol = 높음
+finding.stack.flagged.level = 중간
+finding.stack.flagged.area = 기술 스택
+finding.stack.flagged.text = 지원 종료·취약·구식 기술 {count}건: {names}.
+finding.stack.flagged.action = 보안 패치가 끊긴 기술부터 교체 계획을 세운다(예: Java 21·Spring Boot 3·MyBatis). 현대화 난이도의 기술 부채 항목이 이 목록에서 나온다.
+finding.stack.flagged.off = false
+
+# 오프라인 번들과 맞은 알려진 취약점. level.severe = 치명·높음이 있을 때.
+# {total} 공지 수 {counts} 심각도별 {libs} 라이브러리·버전 {asOf} 데이터 기준일 {notes} 지난 번들 대비·예외·만료 안내(앞에 빈칸 포함, 없으면 빈 값)
+finding.vuln.level.severe = 높음
+finding.vuln.level = 중간
+finding.vuln.area = 보안 취약점
+finding.vuln.text = 알려진 취약점(CVE) {total}건({counts}): {libs}. 데이터 기준일 {asOf}.{notes}
+finding.vuln.action = 기술 스택 장의 '고친 버전' 이상으로 올린다. 현대화 전이라도 치명·높음은 패치 버전으로 먼저 바꾼다.
+finding.vuln.off = false
+
+# 알려진 취약점이 모두 은행 예외 목록에 든 경우. {excepted} 예외 공지 수·만료 임박 안내
+finding.vuln.excepted.level = 참고
+finding.vuln.excepted.area = 보안 취약점
+finding.vuln.excepted.text = 알려진 취약점은 모두 은행 예외 목록으로 받아들인 것이다({excepted}).
+finding.vuln.excepted.action = 만료일 전에 다시 검토하고, 현대화 때 고친 버전으로 올려 예외를 닫는다.
+finding.vuln.excepted.off = false
+
+# 가리고 있는 은행 예외가 vuln.expiring.days 안에 만료될 때(D-080). {count} 예외 줄 수 {days} 날수 {first} 가장 가까운 만료일
+# {names} 공지·대상·만료일(앞 5줄) {covers} 그 예외가 가리는 근거 수
+finding.vuln.expiring.level = 중간
+finding.vuln.expiring.area = 보안 취약점
+finding.vuln.expiring.text = 은행 예외 {count}줄이 {days}일 안에 만료된다(가장 가까운 {first}): {names}.
+finding.vuln.expiring.action = 만료일 전에 다시 검토해 연장하거나, 고친 버전으로 올려 예외를 닫는다. 만료되면 가리던 근거 {covers}곳이 취약으로 다시 보인다.
+finding.vuln.expiring.off = false
+
+# 표준 패턴과 어긋난 거래. level.high = 비정형 비율이 irregular.high 이상. {total} {count} {percent} {names}
+finding.pattern.irregular.level.high = 높음
+finding.pattern.irregular.level = 중간
+finding.pattern.irregular.area = 거래 구조
+finding.pattern.irregular.text = 거래 {total}건 중 {count}건이 표준 패턴과 어긋난다(비정형 {percent}%): {names}.
+finding.pattern.irregular.action = 어긋난 거래는 현대화 전에 의도된 변형인지 결함인지 판정하고(승인 변형·예외 등록), 같은 패턴 안에서 일괄 전환한다.
+finding.pattern.irregular.off = false
+
+# 어느 패턴에도 맞지 않는 거래. {count} {names}
+finding.pattern.unclassified.level = 중간
+finding.pattern.unclassified.area = 거래 구조
+finding.pattern.unclassified.text = 어느 패턴에도 맞지 않는 거래 {count}건: {names}.
+finding.pattern.unclassified.action = 화면에서 DB 를 직접 부르는 등 계층을 건너뛰는 구조인지 확인하고, 서비스·DAO 계층으로 분리한다.
+finding.pattern.unclassified.off = false
+
+# 데이터를 바꾸는 테이블. {list} 테이블(쓰는 거래 수) 목록
+finding.data.writers.level = 참고
+finding.data.writers.area = 데이터
+finding.data.writers.text = 데이터를 바꾸는 테이블과 쓰는 거래 수: {list}.
+finding.data.writers.action = 쓰기 거래는 현대화 때 거래 전후 테이블 차이까지 비교 검증한다(트랜잭션 경계 유지).
+finding.data.writers.off = false
+
+# 난이도 셋째 등급 거래. {top} 셋째 등급 이름 {high} grade.high {count} {names}
+finding.difficulty.hard.level = 중간
+finding.difficulty.hard.area = 현대화
+finding.difficulty.hard.text = 난이도 {top}({high}점 이상) 거래 {count}건: {names}.
+finding.difficulty.hard.action = 후반 단계에 두고, 먼저 옮긴 거래에서 얻은 공통 코드·검증 사례를 재사용한다.
+finding.difficulty.hard.off = false
+
+# 빠른 성과 후보. {count} {names}
+finding.difficulty.quick.level = 참고
+finding.difficulty.quick.area = 현대화
+finding.difficulty.quick.text = 빠른 성과 후보 {count}건: {names}.
+finding.difficulty.quick.action = 1단계 시범 전환 대상으로 삼아 전환·검증 절차를 확정한다.
+finding.difficulty.quick.off = false
+
+# 정적 분석으로 확정하지 못한 연결. {count}
+finding.confidence.low.level = 참고
+finding.confidence.low.area = 분석 신뢰도
+finding.confidence.low.text = 정적 분석으로 확정하지 못한 연결(신뢰도 낮음) {count}건이 있다. 결과서의 후보(?) 표시는 이 연결에서 나왔다.
+finding.confidence.low.action = 현업·운영 담당자가 후보 연결을 확인하고, 확인 결과를 패턴 규칙·예외로 등록한다.
+finding.confidence.low.off = false
+
+# 지난 분석 대비(D-074, --prev) 소견(D-079). level.severe = 새 소견 중 높음이 있을 때.
+# {previous} 지난 분석 이름 {counts} 분야별 추가·삭제·변경 수(소견만 바뀌었으면 "소견만 바뀌었다") {added} 새 소견 수 {resolved} 해소된 소견 수
+# {findings} 새 소견·해소 안내(앞에 빈칸 포함, 없으면 빈 값) {rules} 규칙 판이 다른 요지와 견줄 때 안내(앞에 빈칸 포함, 없으면 빈 값)
+finding.diff.level.severe = 중간
+finding.diff.level = 참고
+finding.diff.area = 지난 분석 대비
+finding.diff.text = 지난 분석({previous}) 대비 {counts}.{findings}
+finding.diff.action = 추가·변경된 거래와 테이블은 현대화 범위·검증 사례에 반영하고, 새 소견은 이번 단계 계획에 넣는다.{rules}
+finding.diff.off = false
+
+# 지난 분석과 달라진 항목이 없을 때. {previous}
+finding.diff.same.level = 참고
+finding.diff.same.area = 지난 분석 대비
+finding.diff.same.text = 지난 분석({previous})과 달라진 항목이 없다.
+finding.diff.same.action = 변화가 없어도 지원 종료 목록·취약점 번들 기준일이 지나면 판정이 바뀌므로 정기적으로 다시 분석한다.
+finding.diff.same.off = false
+
+# 여러 회차 분석 추이(D-077, --trend) 소견(D-079). level.worse = 처음 대비 현대화 난이도나 높음 소견이 늘었을 때.
+# {rounds} 회차 수 {period} 첫 작성일 ~ 마지막 작성일 {metrics} 처음 대비 바뀐 지표(없으면 "지표 변화 없음")
+# {up} 난이도가 오른 거래 수 {rising} 오른 거래 안내(앞에 빈칸 포함, 없으면 빈 값) {breaks} 규칙 판이 바뀐 회차 안내(앞에 빈칸 포함, 없으면 빈 값)
+finding.trend.level.worse = 중간
+finding.trend.level = 참고
+finding.trend.area = 분석 추이
+finding.trend.text = {rounds}회차 추이({period}) 처음 대비 {metrics}.{rising}{breaks}
+finding.trend.action = 오른 지표·거래는 원인(기능 추가·구조 변경·규칙 판 변화)을 확인해 현대화 순서에 반영하고, 분기마다 결과서 요지를 모아 추이를 이어 본다.
+finding.trend.off = false
+
+# ── 장 본문 문장(D-083) ──
+# "지난 분석 대비"·"분석 추이" 장의 소개 문단과 표 설명. 빈 값이면 문단은 빼고 표 설명은 비운다. 장·표 이름은 열쇠라 바꾸지 못한다.
+# 지난 분석 대비 소개 — graph: 지난 스냅샷·원문을 이번 규칙으로 다시 계산 · digest: 규칙 판이 같은 요지 · rules: 규칙 판이 다른 요지. {previous} {current}
+text.diff.intro.graph = 지난 분석({previous})과 이번 분석({current})을 같은 패턴 규칙·난이도 가중치·지원 종료 목록으로 계산해 비교했다. 따라서 아래 변화는 원문(소스·설정·SQL·화면) 변화에서만 나온다. 항목은 이름(모듈 폴더·화면·거래코드·테이블·기술)으로 짝짓고, 줄 번호만 바뀐 것은 변화로 보지 않는다.
+text.diff.intro.digest = 지난 분석({previous})과 이번 분석({current})을 비교했다. 지난 쪽은 지난 결과서와 함께 저장한 요지 파일이고, 그 규칙 판이 이번과 같아 지난 그래프로 다시 계산한 것과 같은 결과다. 따라서 아래 변화는 원문(소스·설정·SQL·화면) 변화에서만 나온다. 항목은 이름(모듈 폴더·화면·거래코드·테이블·기술)으로 짝짓고, 줄 번호만 바뀐 것은 변화로 보지 않는다.
+text.diff.intro.rules = 지난 분석({previous})과 이번 분석({current})을 비교했다. 지난 쪽은 지난 결과서와 함께 저장한 요지 파일인데 규칙 판이 이번과 달라(아래 '규칙 판 차이') 일부 변화는 규칙 탓일 수 있다. 항목은 이름(모듈 폴더·화면·거래코드·테이블·기술)으로 짝짓고, 줄 번호만 바뀐 것은 변화로 보지 않는다.
+# 규칙 판 차이 문단. {areas} 규칙 판이 바꿀 수 있는 분야
+text.diff.rules = 지난 요지는 아래 규칙 판으로 이미 계산된 값이라 이번 규칙으로 다시 계산할 수 없다. 그래서 {areas} 분야의 변화에는 원문 변화 말고 규칙 판 변화 탓도 섞일 수 있다. 원문 변화만 보려면 지난 스냅샷 .db 나 지난 원문으로 다시 비교한다(--prev <지난.db | 지난 원문 폴더>).
+text.diff.rules.note = 다른 항목만 싣는다. 영향 분야는 그 판이 바꿀 수 있는 분야다.
+text.diff.same = 지난 분석과 달라진 항목이 없다.
+text.diff.areas.note = 거래 패턴·현대화 난이도는 양쪽에 다 있는 거래의 변경만 센다(새 거래·없어진 거래는 화면·진입점에).
+# 분석 추이 소개 — intro: 요지만 · intro.current: 요지 + 이번 분석. {past} 지난 요지 수 {rounds} 회차 수 {period} 첫 작성일 ~ 마지막 작성일
+text.trend.intro = 지난 결과서 요지 {past}개으로 {rounds}회차 추이를 본다({period}). 회차 값은 그 회차 결과서가 계산한 값 그대로다.
+text.trend.intro.current = 지난 결과서 요지 {past}개와 이번 분석으로 {rounds}회차 추이를 본다({period}). 회차 값은 그 회차 결과서가 계산한 값 그대로다.
+# 소개 뒤에 붙는 문장 — same: 모든 회차 규칙 판이 같음 · breaks: 다른 회차가 있음 {breaks} 그 회차 수
+text.trend.intro.same = 모든 회차의 규칙 판이 같아 변화는 원문 변화에서만 나온다.
+text.trend.intro.breaks = 앞 회차와 규칙 판이 다른 회차가 {breaks}곳 있다 — 그림의 주황 점선과 '규칙 판 변화' 표를 본다.
+text.trend.rounds.note = 작성일 순. 규칙 판 칸은 앞 회차와 견준 것이다.
+text.trend.figure.note = 칸마다 지표 하나 — 세로축은 그 지표의 최소~최대라 칸끼리 높이를 견주지 않는다. 파란 선 = 회차 값, 진한 점 = 마지막 회차, 주황 점선 = 그 사이에 규칙 판이 바뀜(값에 규칙 탓도 섞일 수 있다). 오른쪽 위는 처음 대비 변화.
+# 그림 설명 뒤 — 그림에 못 그린 지표가 있을 때. {left} 그 지표 수
+text.trend.figure.left = 칸이 모자라거나 값이 없는 지표 {left}개는 표에만 싣는다.
+text.trend.metrics.note = 모듈 수 = 난이도를 계산한 모듈, 취약 기술 = 판정에 '취약'이 든 기술 스택 항목, 높음 소견 = 중요도 높음 주요 소견.
+text.trend.rules = 요지는 그 회차의 규칙 판으로 이미 계산된 값이라 다시 계산할 수 없다. 아래 회차에서는 앞 회차와 규칙 판이 달라, 표의 영향 분야 값 변화에 원문 변화 말고 규칙 판 변화 탓도 섞일 수 있다. 원문 변화만 보려면 두 회차의 스냅샷 .db 나 원문으로 "지난 분석 대비"(--prev)를 다시 만든다.
+text.trend.rules.note = 다른 항목만 싣는다.
+text.trend.steps.note = 앞 회차와 항목 열쇠로 짝지은 추가·삭제·변경 수("지난 분석 대비"와 같은 짝짓기). 항목별 내용은 두 회차로 --prev 비교를 만든다.
+text.trend.modules.note = 점수(0~100). 마지막 회차 칸 색은 이번 등급 경계로 칠한다. 그 회차에 없던 모듈은 -.
+text.trend.transactions.note = 거래(화면·진입점)별 현대화 난이도 점수(0~100), 마지막 회차 점수 높은 순. 등급은 각 회차 결과서의 등급 이름 그대로라 규칙 판(등급 경계)이 바뀐 회차는 같은 점수라도 등급이 다를 수 있다. 그 회차에 없던 거래는 -.
+
+# ── 본 장 문장(D-086) ──
+# 개요·종합 소견·기술 스택·구조·흐름·패턴·CRUD·난이도·부록 장의 소개 문단과 표 설명. 빈 값이면 문단은 빼고 표 설명은 비운다.
+# 장·표 이름은 xlsx 시트·요지 열쇠라 바꾸지 못한다. 값이 기본과 같으면 해시에 들지 않는다.
+text.overview.purpose = 이 결과서는 대상 시스템의 소스·설정·SQL·화면을 정적 분석해 만든 코드 그래프로부터 기술 스택, 구조, 거래 흐름, 거래 패턴, 데이터 접근(CRUD), 현대화 난이도를 정리한다. 운영 중인 시스템을 실행하지 않고 원문만 읽으므로 운영 영향이 없고, 같은 원문이면 언제 다시 만들어도 같은 결과가 나온다.
+text.overview.method = 언어 플러그인이 Java·JSP·화면 XML·SQL 매퍼·빌드 파일을 읽어 화면 → 컨트롤러 → 거래코드·MCI → 서비스 → DAO → SQL → 테이블 연결을 만든다. 연결마다 근거 위치(파일:줄)와 신뢰도(높음·중간·낮음)를 남기고, 낮음은 결과서에서 후보(?)로 표시한다. 패턴 분류·난이도는 공개된 규칙·가중치 파일로 계산하며 부록에 공식을 싣는다.
+# 주요 소견이 하나도 없을 때
+text.summary.none = 규칙에 걸린 소견이 없다.
+# {items} 찾은 기술 수 {flagged} 지원 종료·취약·구식 수 {asOf} 지원 종료 목록 기준일 괄호 "(기준일 …)"(목록에 기준일이 없으면 빈칸)
+text.stack.intro = 빌드 파일·설정·소스에서 찾은 기술 {items}개 중 지원 종료·취약·구식으로 판정된 것은 {flagged}개다. 판정은 공개 지원 종료 목록{asOf} 기준이며 은행 표준 목록을 겹쳐 쓸 수 있다.
+text.stack.table.note = 상태: 지원 종료·취약 = 높음, 구식 = 중간, 정상 = 낮음으로 칠한다. 근거는 첫 위치와 개수.
+text.structure.intro = 모듈은 빌드 파일(pom.xml 등)이 있는 폴더 단위다. 화면·진입점은 사용자가 거래를 시작하는 화면·URL, 거래코드는 채널이 백엔드를 부르는 단위다.
+text.structure.modules.note = 거래 = 이 모듈을 지나는 거래 수, 공유 = 여러 거래가 함께 쓰는 모듈, 난이도 = 지나는 거래 점수의 모듈 집계.
+text.structure.confidence = 높음 = 소스·설정에 근거가 있다(직접 호출·주입 설정·표 매핑), 중간 = 소스 안 구현이 하나뿐이라 그것으로 이었다, 낮음 = 근거 없이 가능한 구현을 모두 이은 후보(사람이 확인). 경로의 신뢰도는 가장 약한 연결을 따른다.
+# {transactions} 거래 수
+text.flows.intro = 화면(진입점)마다 그 뒤에서 일어나는 거래를 따라가 단계(화면 → 컨트롤러 → 거래코드·MCI → 서비스 → DAO → SQL → 테이블)와 닿는 테이블을 정리했다. 거래 {transactions}건.
+text.flows.table.note = 테이블 칸: 테이블 이름과 CRUD(C 생성·R 조회·U 변경·D 삭제), ? = 후보.
+# {irregular} 비정형 비율(%) {review} 검토 대상 거래 수
+text.patterns.intro = 같은 단계 순서를 가진 거래를 한 패턴으로 묶는다. 패턴이 같으면 현대화 방법·검증 방법도 같아 한꺼번에 옮길 수 있다. 비정형 비율은 {irregular}%, 검토 대상은 {review}건이다.
+text.patterns.table.note = 단계 뒤 ? = 있어도 없어도 되는 단계. 평균 = 그 패턴으로 분류된 거래의 평균 일치율.
+text.patterns.review.note = 의도된 변형이면 승인 변형으로, 의도된 비정형이면 예외로 등록한다(sysmri review approve·except).
+# {tables} 테이블 수 {screens} 화면 수 {transactions} 거래코드 수
+text.data.intro = 화면·거래코드가 어떤 테이블을 어떻게 쓰는지(C 생성·R 조회·U 변경·D 삭제) 보인다. 테이블 {tables}개 · 화면 {screens}개 · 거래코드 {transactions}개. ? 는 후보 연결.
+text.data.tables.note = 쓰는 거래가 여럿인 테이블은 현대화 때 함께 옮기거나 공통 DAO 로 묶는다.
+# {score} 시스템 점수 {grade} 등급 이름
+text.difficulty.intro = 거래마다 복잡도·비정형·의존성·기술 부채를 0~100 으로 매기고 가중 합으로 총점을 낸다. 시스템 점수 {score}점(등급 {grade}). 현대화 순서는 총점이 낮은 거래부터다.
+text.difficulty.evidence.note = 항목 개수→점수(점수 큰 것 4개). 전체 항목은 sysmri difficulty <진입점>.
+# 부록 "패턴 분류 기준". {floor} 분류 하한(%) {threshold} 검토 임계값(%)
+text.appendix.patterns = 거래의 관측 단계 순서를 패턴 정의와 맞춰 일치율을 낸다. 분류 하한 {floor}% 이상이면 그 패턴으로 분류하고, 임계값 {threshold}% 미만·필수 단계 누락·미분류는 검토 대상이다. 완전 = 패턴과 같음, 변형 = 승인된 변형, 부분 = 단계가 빠지거나 더해짐.
+
+# ── 취약점 절·부록 등급 문장(D-087) ──
+# 기술 스택 장 "알려진 취약점(CVE)"·"예외 처리된 취약점"·"지난 번들 대비 바뀐 취약점" 절과 부록 등급 문장. 한 문단을 이루는 조각은
+# 빈칸 하나로 이어 붙이고(빈 조각은 건너뜀), 조각이 다 비면 문단을 뺀다. 값이 기본과 같으면 해시에 들지 않는다.
+# 번들 없이 만들었을 때
+text.vuln.none = 오프라인 취약점 번들 없이 만들었다. 위 표의 '취약'은 지원 종료 목록에 적힌 대표 취약점뿐이다. 전체 CVE 대조는 인터넷 되는 곳에서 OSV 공개 데이터로 번들을 만들어(sysmri vuln-bundle) 반입한 뒤 --vuln 으로 다시 만든다.
+# {source} 번들 출처(기준일·예외 목록·대응표) {advisories} 걸린 공지 수 {locations} 근거 수
+text.vuln.intro = 오프라인 취약점 번들({source})을 라이브러리 좌표(groupId:artifactId·npm 이름)와 버전으로 맞췄다. 걸린 공지 {advisories}건, 근거 {locations}곳. 기준일 뒤에 나온 취약점은 들어 있지 않으니 번들을 주기적으로 새로 반입한다.
+# 소개 뒤 조각 — excepted: 예외 처리된 것이 있음 · hashes: SHA-1 대응표로 좌표를 확인한 jar {count} · guessed: groupId 없이 추정한 jar {count}
+text.vuln.intro.excepted = 은행이 검토 후 받아들인 것(예외 목록)은 아래 '예외 처리된 취약점'에 따로 적었다.
+text.vuln.hashes = jar {count}곳은 SHA-1 대응표로 좌표를 확인했다.
+text.vuln.guessed = 이름만 보이는 jar {count}곳은 groupId 없이 artifactId 로 추정해 맞췄다(표에 '추정'). SHA-1 목록(sysmri jar-hashes)으로 대응표를 만들어 --jar-hashes 로 다시 만들면 정확해진다.
+text.vuln.table.note = 심각도: 치명·높음 = 즉시 패치 계획, 중간·낮음 = 현대화 때 함께. 고친 버전은 그 공지만 고친 가장 가까운 버전이다.
+# 예외 처리된 취약점. {entries} 예외 목록 줄 수 {today} 만료 판정 기준일 {count} 예외 처리된 근거 수
+text.vuln.excepted.intro = 은행 예외 목록({entries}줄, 만료 판정 기준일 {today})으로 받아들인 취약점 {count}곳은 위 표와 소견에서 뺐다.
+# 뒤 조각 — expired: 만료된 예외 {count} · unused: 쓰이지 않은 예외 {count} 줄과 {list}(CVE 대상, …)
+text.vuln.excepted.expired = 만료된 예외 {count}곳은 위 표에 '예외 만료'로 다시 넣었다.
+text.vuln.excepted.unused = 어느 취약점에도 붙지 않은 예외 {count}줄({list})은 이미 고쳤거나 오타이니 목록에서 정리한다.
+# {days} 만료 임박 날수
+text.vuln.excepted.table.note = 만료일이 지나면 예외가 풀려 알려진 취약점 표로 돌아간다. {days}일 안에 만료되는 것은 남은 날을 적었다.
+# 지난 번들 대비. {previous} 지난 번들 기준일 {current} 이번 번들 기준일 {new} {changed} {resolved} 공지 수 {unchanged} 그대로인 근거 수
+text.vuln.changes.intro = 지난 반입 번들(기준일 {previous})과 이번 번들(기준일 {current})로 같은 소스를 각각 맞춰 견줬다. 새로 걸린 공지 {new}건, 심각도·고친 버전이 바뀐 공지 {changed}건, 해소된 공지 {resolved}건, 그대로인 근거 {unchanged}곳. 해소는 공지가 철회됐거나 영향 범위가 좁아진 것이고 소스를 고친 것이 아니다.
+# 뒤 조각 — 지난 번들 기준일이 이번 것보다 늦을 때
+text.vuln.changes.reversed = 주의: 지난 번들의 기준일이 이번 것보다 늦다(두 파일이 바뀐 듯).
+text.vuln.changes.same = 두 번들 사이에 이 시스템에 걸린 취약점은 바뀌지 않았다.
+text.vuln.changes.table.note = 새로 걸림은 이번 반입으로 처음 알게 된 것이라 패치 계획에 더한다. 바뀜은 심각도가 오르거나 고친 버전이 새로 나온 것이다.
+# 부록 등급 문장. {low} 낮은 경계 {upto} 높은 경계 - 1 {high} 높은 경계 {grade1} {grade2} {grade3} 등급 이름(낮은 쪽부터)
+text.appendix.grades = 등급: {low}점 미만 {grade1}, {low}~{upto}점 {grade2}, {high}점 이상 {grade3}.
+# 뒤 조각. {score} 빠른 성과 총점 상한 {dependency} 의존성 상한
+text.appendix.quick = 빠른 성과 후보 = 총점 {score}점 이하이고 의존성 {dependency}점 이하인 거래.
+
+# ── SQL 튜닝 포인트(D-102, --sql-tuning·sql-tuning 명령·MCP sql_tuning·웹 /api/sql-tuning) ──
+# 규칙이 소견을 낼지·확인 수준(확정(실측)·확정(문장)·추정)은 코드가 정하고, 여기서는 규칙별 중요도(높음·중간·참고)와 끄기만 바꾼다.
+# sql.<규칙>.level · sql.<규칙>.level.<갈래> · sql.<규칙>.off. 값이 기본과 같으면 해시에 들지 않는다.
+sql.subst.level = 높음
+# 갈래 paging: ${} 가 LIMIT·OFFSET·ROWNUM 자리에만 있을 때(숫자형이면 주입 위험은 낮다)
+sql.subst.level.paging = 중간
+sql.subst.off = false
+sql.write.nowhere.level = 높음
+sql.write.nowhere.off = false
+sql.where.optional.level = 중간
+# 갈래 write: UPDATE·DELETE 의 조건이 모두 선택
+sql.where.optional.level.write = 높음
+sql.where.optional.off = false
+sql.select.nowhere.level = 중간
+sql.select.nowhere.off = false
+sql.paging.optional.level = 중간
+sql.paging.optional.off = false
+sql.like.leading.level = 중간
+sql.like.leading.off = false
+sql.column.function.level = 중간
+sql.column.function.off = false
+sql.implicit.conversion.level = 참고
+sql.implicit.conversion.off = false
+sql.or.level = 참고
+sql.or.off = false
+sql.not.in.subquery.level = 중간
+sql.not.in.subquery.off = false
+sql.negation.level = 참고
+sql.negation.off = false
+sql.scalar.subquery.level = 참고
+sql.scalar.subquery.off = false
+sql.select.function.level = 참고
+sql.select.function.off = false
+sql.cartesian.level = 중간
+# 갈래 nowhere: 쉼표 조인에 WHERE 자체가 없음 · cross: CROSS JOIN 을 적었음
+sql.cartesian.level.nowhere = 높음
+sql.cartesian.level.cross = 참고
+sql.cartesian.off = false
+sql.select.star.level = 참고
+sql.select.star.off = false
+sql.union.level = 참고
+sql.union.off = false
+sql.distinct.level = 참고
+sql.distinct.off = false
+sql.loop.select.level = 중간
+sql.loop.select.off = false
+sql.loop.write.level = 중간
+sql.loop.write.off = false
+# 조건 컬럼 인덱스 없음(D-103, --ddl 을 줄 때만). 갈래 write: UPDATE·DELETE·MERGE · optional: 인덱스 선두 컬럼 조건이 동적 태그 안에만
+sql.index.missing.level = 중간
+sql.index.missing.level.write = 높음
+sql.index.missing.level.optional = 참고
+sql.index.missing.off = false
+sql.measured.slow.level = 높음
+sql.measured.slow.off = false
+sql.measured.fullscan.level = 중간
+sql.measured.fullscan.off = false
+# 실측 경계: 평균 시간(ms) 이상이면 느린 SQL · 읽은 행이 scan.rows 이상이고 돌려준 행의 scan.ratio 배 이상이면 전체 스캔 추정
+sql.slow.ms = 1000
+sql.scan.rows = 10000
+sql.scan.ratio = 100
+
+# 종합 소견 한 줄(--sql-tuning 일 때만). level.high = 높음 소견이 있을 때.
+# {count} 소견 수 {sqls} 소견 있는 SQL 수 {total} 살펴본 SQL 수 {high} 높음 수 {certainty} 확인 수준별 수 {rules} 많은 규칙 {measured} 실측 안내(앞에 빈칸, 없으면 빈 값)
+finding.sql.tuning.level.high = 높음
+finding.sql.tuning.level = 중간
+finding.sql.tuning.area = SQL 성능
+finding.sql.tuning.text = SQL {total}개 중 {sqls}개에서 튜닝 포인트 {count}건(높음 {high}, {certainty}): {rules}.{measured}
+finding.sql.tuning.action = 'SQL 튜닝 포인트' 장의 높음·확정부터 고친다. 추정 소견은 실행 계획(EXPLAIN)·슬로우 로그로 확인한 뒤 --sql-stats 로 다시 만들면 확정으로 바뀐다.
+finding.sql.tuning.off = false
+
+# SQL 튜닝 포인트 장 문장. {total} 살펴본 SQL 수 {count} 소견 수 {sqls} 소견 있는 SQL 수
+text.sql.intro = 분석이 모은 SQL {total}개(매퍼 XML·JSP·JDBC, 동적 태그를 모두 풀어 낸 본문)에 정적 규칙을 걸었다. 소견 {count}건, 소견이 있는 SQL {sqls}개. 실행 계획과 데이터 양은 보지 않았으므로 '느리다'가 아니라 '느려질 수 있는 모양'이다.
+text.sql.certainty = 확인 수준: 확정(실측) = 운영에서 잰 값(슬로우 로그·AWR·실행 계획 파일)이 이 SQL 에 맞음 · 확정(문장) = SQL 원문에 그 모양이 분명히 있음(실제 영향은 데이터·인덱스에 달림) · 추정 = 이름·구조로 미루어 본 것(함수 기반 인덱스·컬럼 타입·반복 횟수를 모름).
+text.sql.none = 정적 규칙에 걸린 SQL 이 없다.
+# {sources} 실측 출처 {rows} 행 수 {matched} 맞춘 수 {unmatched} 못 맞춘 수
+text.sql.stats = 실측 {sources}의 {rows}행 중 {matched}행을 SQL 에 맞췄다(문장 id·SQL 문장이 같으면 확정, 동적 SQL 을 낱말로 맞춘 것은 추정). 못 맞춘 {unmatched}행은 아래 표에 남겼다.
+text.sql.nostats = 실측 파일 없이 만들었다. 슬로우 쿼리 로그나 AWR·실행 계획 요약을 sysmri-sql-stats/1 표로 옮겨 --sql-stats 로 붙이면 맞은 SQL 의 소견이 확정(실측)으로 바뀐다.
+# DDL(D-103, --ddl 을 줄 때만). {ddl} 파일·테이블·인덱스 수 {count} 조건 컬럼 인덱스 없음 소견 수
+text.sql.ddl = DDL({ddl})의 인덱스로 조건 컬럼을 확인했다. 조건 컬럼 중 어느 것으로도 시작하는 인덱스가 없는 SQL {count}개는 "조건 컬럼 인덱스 없음" 소견으로, 인덱스를 못 탈 수 있는 다른 소견에는 그 컬럼의 인덱스 유무를 근거 끝(DDL:)에 붙였다.
+
+# ── 코드 보안 점검(SAST, D-119, sast 명령·MCP code_security·웹 /api/sast) ──
+# 규칙이 소견을 낼지·확인 수준(확정(문장)·추정)은 코드가 정하고, 여기서는 규칙별 중요도와 끄기만 바꾼다.
+# sast.<규칙>.level · sast.<규칙>.level.<갈래> · sast.<규칙>.off. 값이 기본과 같으면 해시에 들지 않는다.
+# 갈래 input: 사용자 입력(요청 값·입력 변수)이 위험한 호출로 이어짐 · dynamic: 입력은 못 찾았지만 문자열 조합·변수로 실행
+# SQL 인젝션 갈래 mapper: 매퍼 ${} 치환(SQL 튜닝 장 "문자열 치환"과 같은 근거를 보안 쪽에서 본다) · paging: ${} 가 LIMIT·OFFSET·ROWNUM 자리에만
+sast.sql.injection.level = 높음
+sast.sql.injection.level.input = 높음
+sast.sql.injection.level.mapper = 높음
+sast.sql.injection.level.dynamic = 중간
+sast.sql.injection.level.paging = 중간
+sast.sql.injection.off = false
+sast.cmd.injection.level = 높음
+sast.cmd.injection.level.input = 높음
+sast.cmd.injection.level.dynamic = 중간
+sast.cmd.injection.off = false
+sast.code.injection.level = 높음
+sast.code.injection.level.input = 높음
+sast.code.injection.level.dynamic = 중간
+sast.code.injection.off = false
+sast.path.traversal.level = 높음
+sast.path.traversal.level.input = 높음
+sast.path.traversal.off = false
+# 갈래 dom: innerHTML·dangerouslySetInnerHTML·v-html·jQuery html() 에 변수 · template: escapeXml="false"·th:utext·mark_safe
+sast.xss.level = 중간
+sast.xss.level.input = 높음
+sast.xss.level.dom = 중간
+sast.xss.level.template = 중간
+sast.xss.off = false
+sast.redirect.open.level = 중간
+sast.redirect.open.level.input = 중간
+sast.redirect.open.off = false
+sast.ssrf.level = 중간
+sast.ssrf.level.input = 중간
+sast.ssrf.off = false
+# 갈래 key: 알려진 키 형식(AWS·개인키·OpenAI 등) · config: 설정 파일(properties·yml·XML) 평문 · name: 이름이 비밀값인 변수에 문자열(추정)
+sast.secret.hardcoded.level = 높음
+sast.secret.hardcoded.level.key = 높음
+sast.secret.hardcoded.level.config = 높음
+sast.secret.hardcoded.level.name = 높음
+sast.secret.hardcoded.off = false
+# 갈래 hash: MD5·SHA-1 · cipher: DES·3DES·RC4·Blowfish·ECB · aes: Cipher.getInstance("AES")(기본 ECB)
+sast.crypto.weak.level = 중간
+sast.crypto.weak.level.hash = 중간
+sast.crypto.weak.level.cipher = 높음
+sast.crypto.weak.level.aes = 중간
+sast.crypto.weak.off = false
+sast.random.weak.level = 중간
+sast.random.weak.off = false
+sast.deserialize.level = 높음
+sast.deserialize.off = false
+sast.tls.insecure.level = 높음
+sast.tls.insecure.off = false
+sast.xxe.level = 중간
+sast.xxe.off = false
+sast.log.sensitive.level = 중간
+sast.log.sensitive.off = false
+sast.csrf.disabled.level = 중간
+sast.csrf.disabled.off = false
+sast.cors.any.level = 중간
+sast.cors.any.off = false
+sast.debug.on.level = 중간
+sast.debug.on.off = false
+
+# 종합 소견 한 줄(소견이 있을 때). level.high = 높음 소견이 있을 때.
+# {count} 소견 수 {files} 소견 있는 파일 수 {high} 높음 수 {certainty} 확인 수준별 수 {rules} 많은 규칙
+finding.sast.level.high = 높음
+finding.sast.level = 중간
+finding.sast.area = 코드 보안
+finding.sast.text = 코드 보안 점검에서 {files}개 파일에 {count}건(높음 {high}, {certainty}): {rules}.
+finding.sast.action = '코드 보안 점검' 장의 높음·확정(문장)부터 고친다. 추정은 담은 메서드에서 입력이 실제로 이어지는지·검증 함수가 있는지 확인한다. 비밀값은 값을 바꾸는 것(폐기·재발급)까지가 조치다.
+finding.sast.off = false
+
+# 코드 보안 점검 장 문장. {files} 점검 파일 수 {languages} 언어별 파일 수 {count} 소견 수
+text.sast.intro = 원문 {files}개 파일({languages})에 시큐어코딩 점검 규칙 17종(SQL·명령·코드 주입, XSS, 경로 조작, 열린 리다이렉트, SSRF, 비밀값, 약한 암호·난수, 역직렬화, 인증서 검증 끔, XXE, 로그 민감값, CSRF·CORS·디버그 설정)을 걸어 소견 {count}건을 찾았다. CWE 번호는 행안부 시큐어코딩 가이드·금융보안원 점검표와 맞춰 볼 때 쓴다.
+text.sast.certainty = 확인 수준: 확정(문장) = 원문 한 문장에 그 모양이 분명히 있음(요청 값이 위험한 호출에 바로 들어감·약한 알고리즘 이름·평문 비밀값) · 추정 = 변수로 이어 본 것(파일 안 위에서 아래로만 따라가 메서드 경계·검증 함수를 모름)이나 이름으로 미루어 본 것. 추정은 담은 메서드를 열어 확인한다.
+text.sast.limits = 한계: 데이터 흐름은 파일 하나 안에서만 따라간다. 메서드·클래스를 넘는 흐름, 입력 검증·이스케이프 공통 함수, 서블릿 XSS 필터·WAF 는 보지 않는다. 인증·권한·세션 관리 같은 설계 취약점과 라이브러리 CVE(기술 스택 장)는 이 장의 범위 밖이다. 소견이 없다고 안전하다는 뜻은 아니다.
+text.sast.none = 점검 규칙에 걸린 곳이 없다.
+text.sast.old = 이 분석은 코드 보안 점검(D-119) 전에 만든 스냅샷이라 매퍼 문자열 치환($ 치환)만 보았다. 원문을 다시 분석하면 전 규칙이 걸린다.
+
+# ── 개인정보 흐름·마스킹 점검(D-120, privacy 명령·MCP privacy_flow·웹 /api/privacy) ──
+# privacy.<규칙>.level · .level.<갈래> · .level.<종류>(rrn·alien·passport·driver·card·account·phone·email·address·name·birth)
+# · .level.<분류>(unique 고유식별정보·finance 금융정보·general 일반) · .off. 앞에 있는 것부터 쓴다(갈래 → 종류 → 분류 → 규칙).
+privacy.store.plain.level = 중간
+privacy.store.plain.level.rrn = 높음
+privacy.store.plain.level.card = 높음
+privacy.store.plain.level.where = 중간
+privacy.store.plain.off = false
+privacy.select.unmasked.level = 참고
+privacy.select.unmasked.level.unique = 중간
+privacy.select.unmasked.level.rrn = 높음
+privacy.select.unmasked.level.finance = 중간
+privacy.select.unmasked.off = false
+privacy.select.star.level = 참고
+privacy.select.star.level.unique = 중간
+privacy.select.star.off = false
+privacy.screen.level = 참고
+privacy.screen.level.unique = 중간
+privacy.screen.level.rrn = 높음
+privacy.screen.level.finance = 중간
+privacy.screen.level.hidden = 중간
+privacy.screen.off = false
+privacy.url.level = 중간
+privacy.url.level.unique = 높음
+privacy.url.level.finance = 높음
+privacy.url.off = false
+privacy.external.level = 참고
+privacy.external.level.unique = 중간
+privacy.external.level.finance = 중간
+privacy.external.level.storage = 중간
+privacy.external.off = false
+privacy.ddl.plain.level = 중간
+privacy.ddl.plain.level.rrn = 높음
+privacy.ddl.plain.off = false
+# 사전 넓히기: privacy.name.<종류> = 이름 정규식(컬럼·필드 이름을 _ 로 가른 소문자 낱말 줄에 낱말 경계로 건다. 예 custno_?rr).
+# 원문(화면·URL·외부 전송) 사실은 기본 사전으로 줍는다 — 여기 이름은 SQL·DDL 컬럼 판정에 걸린다.
+privacy.name.rrn =
+privacy.name.alien =
+privacy.name.passport =
+privacy.name.driver =
+privacy.name.card =
+privacy.name.account =
+privacy.name.phone =
+privacy.name.email =
+privacy.name.address =
+privacy.name.name =
+privacy.name.birth =
+# 컬럼 하나 덮어쓰기(기본값 없이 써도 된다): privacy.column.<테이블>.<컬럼> = <종류> 또는 none
+# 사내 마스킹·암호화 함수 이름 정규식(SQL 본문과 호출 그래프의 메서드 이름에 건다. 예 privacy.crypto = (?i)KbSec\.|xenc_)
+privacy.mask =
+privacy.crypto =
+# 암호문으로 보는 최소 컬럼 길이(이보다 짧은 VARCHAR·CHAR·NUMBER 의 고유식별·금융 컬럼은 ddl.plain)
+privacy.cipher.len = 24
+
+# 종합 소견 한 줄(소견이 있을 때). level.high = 높음 소견이 있을 때.
+# {columns} 개인정보 컬럼 수 {kinds} 종류별 컬럼 수 {count} 소견 수 {high} 높음 수 {entries} 읽는 화면·API·거래 수 {rules} 많은 규칙
+finding.privacy.level.high = 높음
+finding.privacy.level = 중간
+finding.privacy.area = 개인정보
+finding.privacy.text = 개인정보 컬럼 {columns}개({kinds})를 화면·API·거래 {entries}곳이 읽고, 마스킹·암호화가 빠진 곳 {count}건(높음 {high}): {rules}.
+finding.privacy.action = '개인정보 흐름' 장의 고유식별정보·카드번호 높음부터 DB 암호화 적용 목록·표시제한 기준과 대조한다. 추정은 호출 경로의 마스킹 공통 함수·DB 암호화(TDE·플러그인)로 닫힐 수 있다.
+finding.privacy.off = false
+
+# 개인정보 흐름 장 문장. {columns} 컬럼 수 {kinds} 종류별 {count} 소견 수 {entries} 읽는 곳 수 {files} 원문 사실을 주운 파일 수
+text.privacy.intro = 이름 사전(주민·외국인등록·여권·운전면허·카드·계좌·전화·이메일·주소·성명·생년월일 11종)과 DDL 컬럼 주석으로 개인정보 컬럼 {columns}개({kinds})를 찾고, 그 컬럼을 읽고 쓰는 SQL 에서 호출을 거슬러 화면·API·거래 {entries}곳까지 이었다. 길 위의 마스킹·암호화(SQL 함수·타입 핸들러·코드의 호출)를 보아 빠진 곳과, 원문 {files}개 파일의 화면 출력·URL 전달·외부 전송을 소견 {count}건으로 냈다.
+text.privacy.certainty = 확인 수준: 확정(문장) = 원문 한 줄에 그 모양이 있음(마스킹 없는 출력식·GET 매개변수 이름·전송 호출 안 개인정보 변수) · 추정 = SQL 과 호출 경로에 마스킹·암호화 흔적이 보이지 않는다는 것(DB 투명 암호화·화면 공통 마스킹·필터는 모름). 추정은 기관의 DB 암호화 적용 목록·표시제한 기준과 대조해 닫는다.
+text.privacy.limits = 한계: 개인정보 판정은 이름·주석 사전이라 약어가 다른 컬럼은 놓치고(privacy.name.*·privacy.column.* 로 넓힌다) 값 자체(실제 데이터)는 보지 않는다. 흐름은 SQL 컬럼 → 호출 그래프 → 진입점이며, 컬럼이 어느 VO 필드를 거쳐 응답 어디에 실리는지·프런트에서 마스킹하는지는 따라가지 않는다. 로그로 나가는 개인정보는 코드 보안 점검의 '로그 민감값' 소견이 다룬다. 법령 문구는 점검 단서이지 법률 판단이 아니다.
+text.privacy.none = 마스킹·암호화가 빠진 곳으로 보이는 흐름이 없다.
+text.privacy.old = 이 분석은 개인정보 흐름 점검(D-120) 전에 만든 스냅샷이라 SQL·DDL 로 본 컬럼 흐름만 있다. 원문을 다시 분석하면 화면 출력·URL·외부 전송 사실도 걸린다.
+text.privacy.logs = 로그로 나가는 개인정보 {count}곳은 코드 보안 점검 장의 '로그 민감값' 소견에 있다(여기서 다시 세지 않는다).
+
+# ── 배치·스케줄 분석(D-121, batch 명령·MCP batch_schedule·웹 /api/batch) ──
+# batch.<규칙>.level · .level.<갈래> · .off. 갈래: write.overlap(measured) · order.implicit(gap·time·reversed)
+# · online.lock(full·write·read) · cluster.lock(scheduled·quartz·task-xml·node-cron·nest·apscheduler·schedule-py)
+# · overrun(measured·async·quartz) · restart(prevent·insert) · commit.interval(one·large·tasklet)
+# · cron.check(invalid·unresolved·frequent) · long.run(long·online·failed)
+batch.write.overlap.level = 중간
+batch.write.overlap.level.measured = 높음
+batch.write.overlap.off = false
+batch.order.implicit.level = 참고
+batch.order.implicit.level.gap = 중간
+batch.order.implicit.off = false
+batch.online.lock.level = 중간
+batch.online.lock.level.full = 높음
+batch.online.lock.level.read = 참고
+batch.online.lock.off = false
+batch.cluster.lock.level = 참고
+batch.cluster.lock.off = false
+batch.overrun.level = 중간
+batch.overrun.level.measured = 높음
+batch.overrun.level.quartz = 참고
+batch.overrun.off = false
+batch.restart.level = 참고
+batch.restart.level.insert = 중간
+batch.restart.off = false
+batch.commit.interval.level = 참고
+batch.commit.interval.level.one = 중간
+batch.commit.interval.off = false
+batch.cron.check.level = 참고
+batch.cron.check.level.invalid = 중간
+batch.cron.check.off = false
+batch.long.run.level = 중간
+batch.long.run.off = false
+# 온라인 업무 시간(쉼표로 여럿, 자정 넘김 22:00-02:00 도 된다). 이 시간에 도는 배치가 온라인 테이블을 쓰면 online.lock.
+batch.online.hours = 08:00-18:00
+# 실행 이력이 없을 때 한 번 실행을 몇 분으로 볼지(겹침·선후 계산). 이력이 있으면 그 작업은 실측 p95.
+batch.window.minutes = 30
+# 이보다 큰 청크(커밋 간격)는 commit.interval(large)
+batch.commit.max = 5000
+# 실측 p95 가 이 분을 넘으면 long.run(long), 실패 비율이 이 값을 넘으면 long.run(failed, 실행 5번 이상)
+batch.long.minutes = 60
+batch.fail.rate = 0.05
+# 이 분 이하 간격으로 테이블을 쓰면 cron.check(frequent)
+batch.frequent.minutes = 1
+
+# 종합 소견 한 줄(소견이 있을 때). level.high = 높음 소견이 있을 때.
+# {jobs} 작업 수 {scheduled} 시각을 아는 작업 수 {count} 소견 수 {high} 높음 수 {links} 테이블로 이어진 선후 관계 수 {rules} 많은 규칙
+finding.batch.level.high = 높음
+finding.batch.level = 중간
+finding.batch.area = 배치
+finding.batch.text = 배치 작업 {jobs}개(시각을 아는 것 {scheduled}개)가 테이블로 {links}번 이어지고, 겹침·선후·잠금·재실행 소견 {count}건(높음 {high}): {rules}.
+finding.batch.action = '배치·스케줄' 장의 실행 시각표와 선후 관계를 운영 스케줄러(Control-M 등) 등록 내용과 대조하고, 높음(겹침·온라인 잠금·실측 초과)부터 시간대 조정·선후 조건·잠금으로 닫는다.
+finding.batch.off = false
+
+# 배치·스케줄 장 문장. {jobs} 작업 수 {scheduled} 시각을 아는 작업 {tables} 배치가 닿는 테이블 {links} 선후 관계 {count} 소견 {online} 온라인 시간
+text.batch.intro = 스케줄 정의(@Scheduled·Quartz·Spring Batch·crontab·셸·Control-M·Kubernetes CronJob·Celery beat·APScheduler·node-cron·Nest @Cron)와 배치 진입점에서 작업 {jobs}개(시각을 아는 것 {scheduled}개)를 찾고, 호출을 따라 닿는 테이블 {tables}개를 이었다. 같은 테이블을 쓰고 읽는 작업 사이 선후 관계 {links}개, 같은 시간대 같은 테이블 쓰기, 온라인 시간({online})의 잠금 경합, 재시작·커밋 간격을 소견 {count}건으로 냈다.
+text.batch.certainty = 확인 수준: 확정(실측) = 실행 이력 CSV(--batch-history)의 실제 시작·끝으로 겹침·초과를 확인함 · 확정(문장) = 원문에 그 모양이 있음(청크 1·재시작 막음·잘못된 cron 식) · 추정 = 시각표와 호출 그래프로 미루어 본 것(한 번 실행을 batch.window.minutes 분으로 본다). 추정은 운영 스케줄러 등록 내용·실행 이력과 대조해 닫는다.
+text.batch.limits = 한계: 실행 시각은 원문에 적힌 스케줄만 본다 — 운영 스케줄러(Control-M·Jenkins 등)에만 있는 등록·선후 조건은 그 정의 파일이나 실행 이력을 넣어야 보인다. 작업 → 테이블은 호출 그래프의 SQL 까지라 동적 SQL·저장 프로시저 안 테이블은 놓친다. 휴일·말일 달력, 처리 건수, 잠금 단위(행·테이블)는 모른다.
+text.batch.none = 겹침·선후·잠금·재실행 쪽으로 걸린 곳이 없다.
+text.batch.history = 실행 이력 {runs}건을 작업에 맞췄다. 이력에 있는데 원문에서 작업을 찾지 못한 이름: {unmatched}.
+
+# ── 인프라·설정 분석(D-122, infra 명령·MCP infra_config·웹 /api/infra) ──
+# infra.<규칙>.level · .level.<갈래> · .off. 갈래: image.root(docker·explicit·compose·k8s) · image.tag(latest·none·compose)
+# · secret.env(docker·k8s·compose) · health.probe(readiness·liveness·docker) · resources.limit(memory·requests)
+# · container.privilege(privileged·escalation·host) · jvm.memory(over·default·nosupport) · pool.size(large·invalid·threads)
+# · pool.wait(infinite·default·long) · pool.lifetime(infinite·firewall·evict) · timeout.config(infinite·session·session.long·query)
+# · timeout.http(java·python) · config.prod(ddl·sql)
+infra.image.root.level = 중간
+infra.image.root.level.compose = 참고
+infra.image.root.level.k8s = 참고
+infra.image.root.off = false
+infra.image.tag.level = 중간
+infra.image.tag.level.compose = 참고
+infra.image.tag.off = false
+infra.secret.env.level = 높음
+infra.secret.env.level.compose = 중간
+infra.secret.env.off = false
+infra.health.probe.level = 참고
+infra.health.probe.level.readiness = 중간
+infra.health.probe.off = false
+infra.resources.limit.level = 참고
+infra.resources.limit.level.memory = 중간
+infra.resources.limit.off = false
+infra.container.privilege.level = 중간
+infra.container.privilege.level.privileged = 높음
+infra.container.privilege.off = false
+infra.jvm.memory.level = 중간
+infra.jvm.memory.level.over = 높음
+infra.jvm.memory.level.default = 참고
+infra.jvm.memory.off = false
+infra.replicas.single.level = 참고
+infra.replicas.single.off = false
+infra.pool.size.level = 중간
+infra.pool.size.level.threads = 참고
+infra.pool.size.off = false
+infra.pool.wait.level = 중간
+infra.pool.wait.level.infinite = 높음
+infra.pool.wait.level.long = 참고
+infra.pool.wait.off = false
+infra.pool.validation.level = 중간
+infra.pool.validation.off = false
+infra.pool.lifetime.level = 참고
+infra.pool.lifetime.level.infinite = 중간
+infra.pool.lifetime.off = false
+infra.timeout.config.level = 중간
+infra.timeout.config.level.session.long = 참고
+infra.timeout.config.level.query = 참고
+infra.timeout.config.off = false
+infra.timeout.http.level = 중간
+infra.timeout.http.off = false
+infra.config.prod.level = 참고
+infra.config.prod.level.ddl = 중간
+infra.config.prod.off = false
+# -Xmx 가 컨테이너 메모리 한도의 이 비율 이상이면 jvm.memory(over)
+infra.jvm.heap.ratio = 0.8
+# 풀 최대가 이보다 크면 pool.size(large) · WAS 스레드가 풀 최대 × 이 배수보다 많으면 pool.size(threads)
+infra.pool.max = 50
+infra.pool.threads.ratio = 10
+# 커넥션 대기가 이 초보다 길면 pool.wait(long)
+infra.pool.wait.seconds = 30
+# 방화벽·DB 유휴 세션 끊김 시간(분). 연결 수명이 이 이상이면 pool.lifetime(firewall)
+infra.firewall.idle.minutes = 60
+# 세션 시간이 이 분보다 길면 timeout.config(session.long)
+infra.session.minutes = 60
+# 이 프로필(application-<프로필>·spring.config.activate.on-profile) 설정은 보지 않는다(쉼표)
+infra.skip.profiles = local,dev,test
+
+# 종합 소견 한 줄(소견이 있을 때). level.high = 높음 소견이 있을 때.
+# {containers} 컨테이너 수 {pools} 커넥션 풀 수 {count} 소견 수 {high} 높음 수 {rules} 많은 규칙
+finding.infra.level.high = 높음
+finding.infra.level = 중간
+finding.infra.area = 인프라
+finding.infra.text = 컨테이너 {containers}개·커넥션 풀 {pools}개의 설정에서 위험값 {count}건(높음 {high}): {rules}.
+finding.infra.action = '인프라·설정' 장의 소견을 운영 환경 변수·WAS 설정과 대조하고, 높음(비밀값·특권·힙 초과·무한 대기)부터 고친다.
+finding.infra.off = false
+
+# 인프라·설정 장 문장. {containers} 컨테이너 수 {pools} 풀 수 {settings} 서버·시간 제한·설정 수 {count} 소견 수
+text.infra.intro = Dockerfile·docker-compose·Kubernetes 매니페스트에서 컨테이너 {containers}개, Spring Boot·Spring XML·Tomcat·JEUS·WebLogic 설정에서 커넥션 풀 {pools}개, 서버·시간 제한·설정·HTTP 클라이언트 {settings}곳을 읽고 위험값을 소견 {count}건으로 냈다.
+text.infra.certainty = 확인 수준: 확정(문장) = 설정·매니페스트 원문에 그 값이 있거나 그 자원 안에 설정이 없음 · 추정 = 라이브러리 기본값(commons-dbcp 무한 대기 등)이나 다른 파일 값(Dockerfile 힙 ↔ K8s 한도)을 이어 미루어 본 것. 운영 환경 변수·-D 옵션·WAS 콘솔로 덮었으면 그 값으로 닫는다.
+text.infra.limits = 한계: 원문에 있는 설정만 본다 — 운영 서버의 환경 변수·JVM 옵션·WAS 콘솔 값은 모르고, Helm 템플릿·Kustomize 덧씌움은 합치기 전이라 보지 않는다. local·dev·test 프로필과 시험 폴더 설정은 뺀다(infra.skip.profiles). 실제 동시 연결 수·메모리 사용량은 모르므로 크기 소견은 실측과 대조한다.
+text.infra.none = 컨테이너·풀·시간 제한 쪽으로 걸린 위험값이 없다.
+
+# ── 코드 품질·테스트 커버리지(D-123, quality 명령·MCP code_quality·웹 /api/quality) ──
+# quality.<규칙>.level · .level.<갈래> · .off. 갈래: class.large(lines·huge·methods) · method.long(huge) · method.complex(very)
+# · dup.code(same = 한 파일 안) · test.none(write·read·indirect) · test.ratio(low) · coverage.low(file·tx)
+quality.class.large.level = 중간
+quality.class.large.level.huge = 높음
+quality.class.large.level.methods = 참고
+quality.class.large.off = false
+quality.file.large.level = 참고
+quality.file.large.off = false
+quality.method.long.level = 참고
+quality.method.long.level.huge = 중간
+quality.method.long.off = false
+quality.method.complex.level = 중간
+quality.method.complex.level.very = 높음
+quality.method.complex.off = false
+quality.method.params.level = 참고
+quality.method.params.off = false
+quality.dup.code.level = 중간
+quality.dup.code.level.same = 참고
+quality.dup.code.off = false
+quality.test.none.level = 중간
+quality.test.none.level.write = 높음
+quality.test.none.level.indirect = 참고
+quality.test.none.off = false
+quality.test.ratio.level = 중간
+quality.test.ratio.level.low = 참고
+quality.test.ratio.off = false
+quality.hotspot.level = 높음
+quality.hotspot.off = false
+quality.coverage.low.level = 참고
+quality.coverage.low.level.tx = 중간
+quality.coverage.low.off = false
+# 거대 클래스: 줄 수(넘으면, 두 배면 huge)·메서드 수
+quality.class.lines = 1000
+quality.class.methods = 40
+# 클래스 없는 파이썬·JS 모듈 코드 줄
+quality.file.lines = 1000
+# 긴 메서드 줄 수(두 배면 huge)
+quality.method.lines = 80
+# 순환 복잡도 문턱·아주 복잡(very)
+quality.complexity = 15
+quality.complexity.very = 30
+# 매개변수 수
+quality.params = 7
+# 중복으로 볼 의미 있는 줄(주석·공백·괄호만 있는 줄 뺌, 8 아래는 8)
+quality.dup.lines = 12
+# 모듈 시험 코드 줄 / 업무 코드 줄 최소 비율
+quality.test.ratio.min = 0.1
+# 파일 줄 커버리지 최소(--coverage 를 줄 때만)
+quality.coverage.min = 0.5
+
+# 종합 소견 한 줄(소견이 있을 때). level.high = 높음 소견이 있을 때.
+# {transactions} 거래 처리 메서드 수 {tested} 시험이 닿은 거래 {untested} 시험 없는 거래 {count} 소견 수 {high} 높음 수 {rules} 많은 규칙
+finding.quality.level.high = 높음
+finding.quality.level = 중간
+finding.quality.area = 코드 품질
+finding.quality.text = 거래 처리 메서드 {transactions}개 중 시험이 닿은 것 {tested}개(시험 없음 {untested}), 품질 소견 {count}건(높음 {high}): {rules}.
+finding.quality.action = '코드 품질·테스트' 장에서 테이블을 쓰는데 시험 없는 거래와 복잡한데 시험 없는 메서드부터 회귀 테스트(sysmri asis-tests)로 고정하고, 거대 클래스·중복 코드는 그다음에 나눈다.
+finding.quality.off = false
+
+# 코드 품질·테스트 장 문장. {files} 소스 파일 {tests} 시험 파일 {loc} 업무 코드 줄 {functions} 함수 수 {transactions} 거래 처리 메서드 {count} 소견 수
+text.quality.intro = 소스 파일 {files}개(시험 {tests}개)의 업무 코드 {loc}줄·함수 {functions}개에서 클래스·메서드 크기, 순환 복잡도, 매개변수, 중복 코드를 세고, 거래 처리 메서드 {transactions}개마다 시험 코드가 닿는지 이었다. 소견 {count}건.
+text.quality.certainty = 확인 수준: 확정(실측) = 커버리지 보고서(--coverage: JaCoCo·Cobertura·lcov)로 실행 여부를 잼 · 확정(문장) = 원문에서 센 값(줄 수·분기 수·중복 줄) · 추정 = 시험 호출 그래프·URL·이름으로 이은 것(리플렉션·설정으로 부르는 시험은 놓칠 수 있다).
+text.quality.limits = 한계: 주석·공백만 다른 복사(1형)만 중복으로 잡고 변수 이름을 바꾼 복사는 못 잡는다. 순환 복잡도는 분기 낱말·연산자를 센 근삿값이다. 시험이 닿는지는 정적 연결이라 실제로 그 경로를 실행했는지는 커버리지 보고서를 넣어야 확정된다. 생성 코드·외부 라이브러리 폴더(vendor 등)는 뺀다.
+text.quality.none = 크기·복잡도·중복·시험 쪽으로 걸린 곳이 없다.
+
+# ── 에이전트 구조와 튜닝 포인트(D-108, LangChain·LangGraph) ──
+# agent.<규칙>.level · agent.<규칙>.level.<갈래> · agent.<규칙>.off. 값이 기본과 같으면 해시에 들지 않는다.
+agent.secret.hardcoded.level = 높음
+agent.secret.hardcoded.off = false
+agent.tool.hitl.level = 높음
+agent.tool.hitl.off = false
+agent.loop.limit.level = 중간
+agent.loop.limit.off = false
+# 갈래 checkpointer: 체크포인터로 스레드 메시지를 계속 보존
+agent.messages.unbounded.level = 중간
+agent.messages.unbounded.level.checkpointer = 높음
+agent.messages.unbounded.off = false
+agent.model.timeout.level = 중간
+agent.model.timeout.off = false
+agent.loop.invoke.level = 중간
+agent.loop.invoke.off = false
+agent.tool.many.level = 중간
+agent.tool.many.off = false
+# 갈래 none: 설명이 아예 없음
+agent.tool.desc.level = 중간
+agent.tool.desc.level.none = 중간
+agent.tool.desc.off = false
+# 갈래 missing: temperature 를 안 정함
+agent.model.temperature.level = 중간
+agent.model.temperature.level.missing = 참고
+agent.model.temperature.off = false
+agent.model.heavy.level = 참고
+agent.model.heavy.off = false
+agent.output.parse.level = 참고
+agent.output.parse.off = false
+agent.tool.argdoc.level = 참고
+agent.tool.argdoc.off = false
+agent.tool.dup.level = 참고
+agent.tool.dup.off = false
+agent.prompt.long.level = 참고
+agent.prompt.long.off = false
+agent.prompt.dup.level = 참고
+agent.prompt.dup.off = false
+agent.prompt.cache.level = 참고
+agent.prompt.cache.off = false
+# 실측(트레이스, D-109)으로만 내는 소견 — 늘 확정(실측). 갈래: trace.loop.recursion = 재귀 한도 오류 · trace.error.aborted = 실패가 실행 전체를 끝냄
+agent.trace.loop.level = 중간
+agent.trace.loop.level.recursion = 높음
+agent.trace.loop.off = false
+agent.trace.error.level = 중간
+agent.trace.error.level.aborted = 높음
+agent.trace.error.off = false
+agent.trace.slow.level = 중간
+agent.trace.slow.off = false
+agent.trace.tokens.level = 참고
+agent.trace.tokens.off = false
+# 보안·가드레일(D-115). 갈래 act: 같은 에이전트에 이체·발송·삭제·실행 같은 동작 도구가 있음
+agent.guard.injection.level = 중간
+agent.guard.injection.level.act = 높음
+agent.guard.injection.off = false
+# 갈래 hitl: 실행 전 사람 승인(interrupt)이 보임
+agent.tool.exec.level = 높음
+agent.tool.exec.level.hitl = 중간
+agent.tool.exec.off = false
+agent.output.guard.level = 참고
+agent.output.guard.level.act = 중간
+agent.output.guard.off = false
+# 갈래 stdio: 로컬 명령을 띄움 · open: 인증 없는(또는 평문 http) 원격 · local: 이 컴퓨터 안 서버
+agent.mcp.server.level = 참고
+agent.mcp.server.level.stdio = 중간
+agent.mcp.server.level.open = 높음
+agent.mcp.server.level.local = 참고
+agent.mcp.server.off = false
+# 경계: 한 에이전트 도구 수 · 도구 설명 최소 글자 · 긴 프롬프트 글자 · 캐시 검사(이 길이 이상 프롬프트의 앞 head 글자 안 자리 표시자) · 도구 호출 모델 temperature
+# RAG 파이프라인(D-118). 갈래: chunk default·small·overlap0·overlap / k context·default / rerank small / embed english·mismatch / reindex same(도구·노드 밖 함수)
+agent.rag.chunk.level = 중간
+agent.rag.chunk.level.default = 중간
+agent.rag.chunk.level.small = 참고
+agent.rag.chunk.level.overlap0 = 참고
+agent.rag.chunk.level.overlap = 참고
+agent.rag.chunk.off = false
+agent.rag.k.level = 중간
+agent.rag.k.level.context = 중간
+agent.rag.k.level.default = 참고
+agent.rag.k.off = false
+agent.rag.rerank.level = 중간
+agent.rag.rerank.level.small = 참고
+agent.rag.rerank.off = false
+agent.rag.filter.level = 참고
+agent.rag.filter.off = false
+agent.rag.embed.level = 참고
+agent.rag.embed.level.english = 중간
+agent.rag.embed.level.mismatch = 중간
+agent.rag.embed.off = false
+agent.rag.store.level = 중간
+agent.rag.store.off = false
+agent.rag.reindex.level = 높음
+agent.rag.reindex.level.same = 중간
+agent.rag.reindex.off = false
+agent.rag.slow.level = 중간
+agent.rag.slow.off = false
+
+agent.limit.tools = 15
+agent.limit.desc = 20
+agent.limit.prompt = 8000
+agent.limit.cache.length = 1024
+agent.limit.cache.head = 200
+agent.limit.temperature = 0.7
+# 실측 경계(D-109): 실행 한 번 단계 수 · 스레드 입력 토큰 증가 배수 · 느린 호출 ms · 실패 비율 · 호출당 입력 토큰 · 가벼운 일 평균 출력 토큰
+agent.limit.trace.steps = 10
+agent.limit.trace.growth = 3
+agent.limit.trace.slow.ms = 30000
+agent.limit.trace.error.rate = 0.05
+agent.limit.trace.tokens = 16000
+agent.limit.trace.light.out = 200
+# RAG(D-118): 청크 글자 상·하한(토큰은 ×4 어림) · 겹침/크기 비율 · k · k × 청크 글자 · 검색 p95(ms)
+agent.limit.rag.chunk.max = 2000
+agent.limit.rag.chunk.min = 100
+agent.limit.rag.overlap = 0.5
+agent.limit.rag.k = 10
+agent.limit.rag.context = 8000
+agent.limit.rag.slow.ms = 1000
+# 낱말(쉼표, 대소문자 무시). heavy: 모델명 앞머리 · light: 가벼운 노드 이름에 든 낱말 · risky: 사람 승인이 필요한 도구 이름 낱말(밑줄로 가른 낱말의 앞머리)
+# small: 모델명에 들면 heavy 앞머리가 맞아도 작은 모델로 본다(gpt-4o-mini·claude-3-5-haiku)
+agent.words.small = mini, nano, haiku, flash, lite
+agent.words.heavy = gpt-4o, gpt-4.1, gpt-4-, gpt-4.5, gpt-5, o1, o3, claude-opus, claude-sonnet, claude-3-opus, claude-3-5-sonnet, claude-3-7-sonnet, gemini-2.5-pro, gemini-1.5-pro
+agent.words.light = route, router, classif, grade, judge, summar, title, extract, check, filter, rewrite
+agent.words.risky = delete, remove, drop, update, write, send, pay, transfer, book, purchase, buy, order, refund, cancel, execute, exec, deploy, approve, email, publish
+# 바깥 내용을 읽는 도구 이름(몸체 근거가 없을 때만, 추정) · 셸·코드 실행 도구 이름(D-115)
+agent.words.untrusted = web, tavily, duck, serp, serpapi, google, bing, brave, exa, wikipedia, arxiv, browse, browser, fetch, scrape, crawl, url, http, requests, email, mail, inbox, rss, news, retriever, retrieval
+agent.words.exec = shell, bash, terminal, repl, subprocess, interpreter, executor, powershell, cmd
+# 임베딩 모델 이름에 들어 있으면(소문자 포함) 영어 전용·앞 세대로 본다. multilingual·m3·ko 가 들면 영어 전용에서 뺀다(D-118)
+agent.words.embed.english = all-minilm, all-mpnet, msmarco, bge-small-en, bge-base-en, bge-large-en, e5-small-v2, e5-base-v2, e5-large-v2, gte-small, gte-base, gte-large, nomic-embed-text
+agent.words.embed.old = text-embedding-ada-002, textembedding-gecko, embedding-001
+
+# 종합 소견 한 줄(에이전트가 있을 때만). level.high = 높음 소견이 있을 때.
+# {agents} 에이전트 수 {count} 소견 수 {high} 높음 수 {certainty} 확인 수준별 수 {rules} 많은 규칙
+finding.agent.tuning.level.high = 높음
+finding.agent.tuning.level = 중간
+finding.agent.tuning.area = LLM 에이전트
+finding.agent.tuning.text = LLM 에이전트 {agents}개에서 튜닝 포인트 {count}건(높음 {high}, {certainty}): {rules}.
+finding.agent.tuning.action = '에이전트 구조와 튜닝 포인트' 장의 높음부터 고친다(키·사람 승인·루프 상한). 추정 소견은 실행 트레이스(LangSmith 등)로 확인한다.
+finding.agent.tuning.off = false
+# 보안·가드레일 한 줄(D-115, 그 소견이 있을 때만). {agents} 에이전트 수 {count} 보안 소견 수 {high} 높음 수 {rules} 규칙별 수
+finding.agent.guard.level.high = 높음
+finding.agent.guard.level = 중간
+finding.agent.guard.area = AI 보안
+finding.agent.guard.text = LLM 에이전트 {agents}개의 보안·가드레일 점검에서 {count}건(높음 {high}): {rules}.
+finding.agent.guard.action = '보안·가드레일 점검표'의 높음부터 막는다: 되돌리기 어려운 동작 앞 사람 승인, 바깥 내용을 읽는 에이전트와 동작 도구 분리·입력 가드레일, 셸·코드 실행 도구 격리, MCP 서버 허용 목록·인증, 키는 비밀 저장소로.
+finding.agent.guard.off = false
+
+# ── 화면(프런트) 소견(D-112). 언어 플러그인이 실은 ui.client·ui.secrets·ui.lines·http.loop 속성이 있을 때만 ──
+# 브라우저 번들로 가는 코드의 키처럼 보이는 값(문자열·이름이 비밀 같은 공개 환경 변수). {count} 곳 수 {names} 파일:줄 이름 값
+finding.front.secret.level = 높음
+finding.front.secret.area = 화면 보안
+finding.front.secret.text = 브라우저로 내려가는 코드에 키처럼 보이는 값 {count}곳: {names}.
+finding.front.secret.action = 화면 코드는 누구나 내려받아 볼 수 있다. 키는 서버(API·서버 함수)로 옮겨 서버에서만 쓰고, 이미 배포된 키는 폐기·재발급한다.
+finding.front.secret.off = false
+# 반복문 안 API 호출. {count} 호출 수 {names} 함수(메서드 경로, 반복 종류)
+finding.front.fetch.loop.level = 중간
+finding.front.fetch.loop.area = 화면 성능
+finding.front.fetch.loop.text = 반복문 안에서 API 를 하나씩 부르는 곳 {count}곳: {names}.
+finding.front.fetch.loop.action = 목록 수만큼 왕복이 생긴다(네트워크 N+1). 여러 건을 한 번에 받는 API 로 바꾸거나, 꼭 따로 불러야 하면 병렬(Promise.all)로 묶고 서버 쪽에서 합친다.
+finding.front.fetch.loop.off = false
+# 큰 클라이언트 컴포넌트. {count} 개수 {lines} 기준 줄 수 {names} 이름(줄 수)
+finding.front.client.large.level = 참고
+finding.front.client.large.area = 화면 구조
+finding.front.client.large.text = 브라우저에서 도는 큰 컴포넌트 {count}개({lines}줄 이상): {names}.
+finding.front.client.large.action = 큰 컴포넌트는 번들·렌더링 비용이 크고 고치기 어렵다. 표시 전용 부분은 작은 컴포넌트로 나누고, 데이터 읽기는 서버 쪽으로 옮긴다.
+finding.front.client.large.off = false
+
+# 에이전트 장 문장. {agents} 에이전트 수 {graphs} LangGraph 그래프 수 {prebuilt} 프리빌트 수 {tools} 도구 수 {models} 모델 설정 수 {prompts} 프롬프트 수 {count} 소견 수
+text.agent.intro = 원문에서 LLM 에이전트 {agents}개(LangGraph 그래프 {graphs}·프리빌트 {prebuilt}), 도구 {tools}개, 모델 설정 {models}곳, 프롬프트 {prompts}개를 읽고 튜닝 규칙을 걸었다. 소견 {count}건. 실행해 보지 않았으므로 '느리다·비싸다'가 아니라 '그렇게 될 수 있는 구조'다.
+text.agent.certainty = 확인 수준: 확정(문장) = 원문에 그 설정·모양이 분명히 있음(또는 분명히 없음) · 추정 = 이름·구조로 미루어 본 것(실행 경로·설정 주입을 모름). 실행 설정(config)·환경 변수로 넣는 값은 코드에 안 보여 '없음'으로 나올 수 있다.
+text.agent.none = 튜닝 규칙에 걸린 곳이 없다.
+# 보안·가드레일 점검표 앞 문장(D-115). {count} 보안 소견 수 {high} 높음 수
+text.agent.guard = 금융권 점검에서 먼저 묻는 다섯 가지를 에이전트마다 한 줄로 모았다: ① 바깥 내용(웹·문서·메일·검색 결과)이 걸러지지 않고 모델로 가는 길 ② 이체·발송·삭제처럼 되돌리기 어려운 동작의 사람 승인 ③ 셸·코드 실행 도구 ④ 응답 검증 ⑤ MCP 서버 연결과 권한. 보안 소견 {count}건(높음 {high}). '이상 없음'은 원문에서 그 위험한 모양을 못 찾았다는 뜻이다. 실행 설정·환경 변수나 프레임워크 밖 장치(API 게이트웨이·WAF·별도 가드레일 서비스)로 막은 것은 원문에 안 보이므로 담당자 확인이 필요하다.
+# RAG 파이프라인 절 앞 문장(D-118). {parts} 부품 수 {retrievers} 검색 수 {rerankers} 리랭커 수 {count} RAG 소견 수
+text.agent.rag = 문서를 자르고(청크) 임베딩해 벡터 저장소에 넣고, 질문마다 꺼내(검색) 다시 매겨(리랭커) 모델에 넣는 부품 {parts}개(검색 {retrievers}·리랭커 {rerankers})를 원문에서 읽었다. RAG 소견 {count}건. 답의 품질은 무엇을 꺼내 넣느냐로 대부분 정해지고, 넣은 문서는 그대로 입력 토큰이 된다. 값은 업무 문서로 검색 정확도(정답 문서가 상위에 오는 비율)를 재 보고 정한다.
+text.agent.trace = 실행 트레이스(노드별 토큰·지연·실패율)는 아직 겹치지 않았다. 추정 소견은 LangSmith 등 트레이스로 확인한다(--agent-trace).
+text.agent.certainty.measured = 이번에는 실행 트레이스를 겹쳤다: 확정(실측) = 실제 실행에서 잰 값(단계·토큰·지연·실패)이 기준을 넘은 것이다. 위 '실행해 보지 않았으므로'는 트레이스에 없는 소견에만 해당한다. 값은 이 장 끝 '실측(실행 트레이스)' 절.
+# 트레이스를 겹쳤을 때. {sources} 파일 {spans} 스팬 수 {runs} 맞춘 실행 수 {unmatched} 못 맞춘 실행 수 {measured} 확정(실측) 소견 수
+text.agent.measured = 실행 트레이스 {sources}에서 스팬 {spans}개를 읽어 실행 {runs}번을 에이전트 그래프에 겹쳤다(못 맞춘 실행 {unmatched}번). 기준을 넘은 소견 {measured}건을 확정(실측)으로 올리거나 새로 냈다. 기준에 못 미친 소견은 확인 수준을 그대로 두고 근거에 실측 값만 적었다. 트레이스에 담긴 실행만 본 것이라 다른 입력·시간대에선 값이 다를 수 있다.
+# 비용·지연 추정(D-114, 트레이스가 붙을 때만). {summary} 실행당 비용·절감 한 줄 {date} 단가 기본표 기준일
+text.agent.cost = 트레이스의 토큰에 모델 단가(기본표 {date}, 기준 파일 agent.price.* 가 먼저)를 곱해 어림했다: {summary}. 트레이스에 담긴 실행만 본 값이고 약정 할인·배치 요금·지역 차이는 넣지 않았다. 절감은 '이만큼 줄 수 있는 자리'이며, 싼 모델로 바꾸는 것은 평가 세트로 답 품질을 확인한 뒤에 한다.
+
+# 비용·지연 추정 설정(D-114). cost.krw 원/달러(0 이면 원 표기 안 함) · cost.runs 한 달 실행 수(0 이면 월 추정 안 함)
+# cost.cache.min 캐시가 걸리는 최소 입력 토큰 · cost.cache.ttl 캐시 유지 초 · cost.assume 무료·단가 없는 모델을 이 모델 값으로 매김(비우면 0)
+# 단가: agent.price.<모델> = 입력, 출력, 캐시 읽기, 캐시 쓰기[, 대안 모델] (1백만 토큰당 USD). 기본표는 core 자원 agent-prices.txt
+agent.cost.krw = 1450
+agent.cost.runs = 0
+agent.cost.cache.min = 1024
+agent.cost.cache.ttl = 300
+agent.cost.assume =
+
+# 평가 회귀(D-116, sysmri agent-eval). eval.similar 기준 답과 새 답의 글자 겹침(0~1)이 이 이상이면 같다고 본다
+# eval.cost.worse 비용(단가 없으면 토큰) 비율이 이보다 크면 나빠짐, 역수보다 작으면 좋아짐 · eval.latency.worse 지연 비율(차이가 eval.latency.min.ms 이상일 때만)
+# eval.tools 도구 비교: order(순서까지)·set(쓴 도구만)·off
+agent.eval.similar = 0.6
+agent.eval.cost.worse = 1.2
+agent.eval.latency.worse = 1.5
+agent.eval.latency.min.ms = 1000
+agent.eval.tools = order
+
+# ── 담당자·지식 분포(D-127, contrib 명령·MCP code_ownership·웹 /api/contrib, --git·--git-history 를 줄 때만) ──
+# contrib.<규칙>.level · .level.<갈래> · .off. 갈래: knowledge.system(one = 버스 팩터 1) · knowledge.single(write = 테이블 쓰는 거래)
+# knowledge.gone(all = 활동 중인 사람 줄 0) · history.short(shallow = 얕은 복제). 사람을 매기는 규칙은 없다.
+contrib.knowledge.system.level = 중간
+contrib.knowledge.system.level.one = 높음
+contrib.knowledge.system.off = false
+contrib.knowledge.single.level = 중간
+contrib.knowledge.single.off = false
+contrib.knowledge.gone.level = 중간
+contrib.knowledge.gone.level.all = 높음
+contrib.knowledge.gone.off = false
+contrib.churn.hotspot.level = 중간
+contrib.churn.hotspot.off = false
+contrib.churn.scattered.level = 참고
+contrib.churn.scattered.off = false
+contrib.history.short.level = 참고
+contrib.history.short.off = false
+# 활동 중 = 기준 커밋(HEAD) 시각에서 이 날수 안에 커밋함(벽시계가 아니라 이력 시각 — 같은 이력이면 같은 답)
+contrib.active.days = 180
+# 자주 바뀐 파일: 최근 churn.days 안 커밋 수가 상위 churn.top 비율이면서 churn.min 번 이상, 최대 순환 복잡도 complexity 이상(품질 사실 D-123)
+contrib.churn.days = 365
+contrib.churn.min = 10
+contrib.churn.top = 0.1
+contrib.complexity = 15
+# 주인 없이 여럿: 최근 사람 scatter.authors 명 이상인데 가장 많이 쓴 사람도 scatter.share 미만
+contrib.scatter.authors = 5
+contrib.scatter.share = 0.3
+# 한 사람만 앎: 한 사람이 묶음·모듈 지금 줄의 single.share 이상(주인 아는 줄 unit.lines 이상인 단위만)
+contrib.single.share = 0.8
+contrib.unit.lines = 300
+# 떠난 코드: 활동 중인 사람이 쓴 줄이 gone.share 미만
+contrib.gone.share = 0.5
+# 시스템 버스 팩터가 bus.min 이하면 소견
+contrib.bus.min = 2
+# 이력이 짧음: 지금 줄 중 대량 변경·공용 계정 줄 비율이 short.share 이상
+contrib.short.share = 0.5
+# 대량 커밋(기여로 세지 않음): 파일 bulk.files 개 이상 · 줄 bulk.lines 이상 · 제목에 bulk.words 낱말이 있고 파일 bulk.keyword.files 개 이상
+contrib.bulk.files = 200
+contrib.bulk.lines = 20000
+contrib.bulk.keyword.files = 20
+contrib.bulk.words = (?:\b(?:re)?format|prettier|spotless|eslint --fix|checkstyle|whitespace|indent|license|copyright|initial import|import from svn|git-svn|svn2git|\bmove\b|rename|포맷|정렬|들여쓰기|공백|줄바꿈|코드 ?정리|라이선스|이관|최초 ?(?:등록|반영|커밋)|일괄)
+# 사람 아닌 계정(그 줄은 주인 모름)
+contrib.bots = (?:\[bot\]|dependabot|renovate|github-actions|gitlab-ci|jenkins|buildbot|^ci$|^build$|^deploy$|^root$|^admin(?:istrator)?$)
+# 뺄 파일: 생성 코드·외부 라이브러리·잠금 파일·압축 JS·빌드 산출물
+contrib.skip.paths = (?:^|/)(?:node_modules|vendor|third_party|dist|build|target|out|generated|gen|\.idea|\.vscode)/|(?:package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|Pipfile\.lock|go\.sum|gradle\.lockfile)$|\.min\.(?:js|css)$|\.map$
+# 사람 이름 대신 "개발자 A·B…"(결과서를 넓게 돌릴 때)
+contrib.anonymize = false
+
+# 종합 소견 한 줄(D-127). {people} 사람 {active} 활동 중 {bus} 시스템 버스 팩터 {count} 소견 {high} 높음 {rules} 상위 규칙
+finding.contrib.level.high = 높음
+finding.contrib.level = 중간
+finding.contrib.area = 담당자·지식 분포
+finding.contrib.text = 형상 이력의 사람 {people}명(최근 활동 {active}) 중 지금 코드 줄 절반을 {bus}명이 썼다(버스 팩터 {bus}). 담당 소견 {count}건(높음 {high}): {rules}.
+finding.contrib.action = '담당자·지식 분포' 장에서 한 사람만 아는 묶음·떠난 사람의 코드부터 두 번째 담당자를 세우고(짝 작업·검토), 그 묶음의 거래 흐름·테이블 쓰기를 결과서로 남긴다. 사람 평가에 쓰지 않는다.
+finding.contrib.off = false
+
+# 장 문장(D-127)
+text.contrib.intro = 형상 이력(git) 커밋 {commits}개({from} ~ {to})와 지금 코드 {files}개 파일 {lines}줄의 마지막 작성자(git blame)를 업무 묶음·모듈·거래에 겹쳐, 누가 어느 업무를 아는지와 그 쏠림을 봤다. 사람 {people}명(최근 활동 {active}), 소견 {count}건.
+text.contrib.certainty = 확인 수준: 확정(실측) = 형상 이력에서 센 값(커밋·사람 수·대량 커밋) · 추정 = 지금 줄을 마지막으로 쓴 사람을 '아는 사람' 으로 본 것.
+text.contrib.limits = 한계: 줄 수·커밋 수는 실력이나 성과가 아니다 — 검토·설계·운영·장애 대응·짝 작업은 이력에 남지 않고, 어려운 한 줄과 복사한 천 줄이 같은 무게가 아니다. 이 장은 사람 평가용 순위가 아니라 지식이 어디에 몰렸는지(누구에게 물어야 하나, 누가 빠지면 멈추나)를 보려는 것이다. 대량·포맷·이관 커밋은 빼고 그 줄은 주인 모름으로 셌다. 같은 사람의 다른 이름·메일은 .mailmap·같은 메일·같은 이름으로 묶었고, 남은 것은 별칭 표(--authors)로 묶는다.
+text.contrib.none = 지식 쏠림·떠난 코드·자주 바뀌는 복잡한 파일로 걸린 곳이 없다.
+
+# ── 시스템 규모(D-128, size 명령·MCP system_size·웹 /api/size·결과서 "시스템 규모" 장) ──
+# 기능점수 간이법(평균 복잡도) 가중치 — SW사업 대가산정 가이드 기본값. 정규법 값으로 바꾸려면 여기만 고친다.
+size.fp.weight.ilf = 7.5
+size.fp.weight.eif = 5.4
+size.fp.weight.ei = 4.0
+size.fp.weight.eo = 5.2
+size.fp.weight.eq = 3.9
+# 기능점수당 단가(원)와 근거. 해마다 고시가 바뀌면 이 두 줄을 고친다.
+size.fp.price = 605784
+size.fp.price.basis = SW사업 대가산정 가이드(2024 개정, 2025·2026 적용) 기능점수당 605,784원
+# 보정계수 곱(규모 × 연계 복잡성 × 성능 × 운영환경 호환성 × 보안성). 1 이면 "보정 전"으로 적는다.
+size.fp.adjust = 1.0
+# 테이블에 닿지 않는 처리: skip(기능점수에서 뺌) · eq(외부 조회로 셈)
+size.fp.nodata = skip
+# 읽기만 하는 처리 중 이름·경로에 이 낱말이 있으면 외부 출력(EO)
+size.fp.eo.words = (?i)excel|xls|csv|download|export|print|report|pdf|stat|summary|통계|출력|엑셀|다운로드|보고서|집계
+
+# 규모 장 문장. {files} 업무 파일 {code} 코드 줄 {comment} 주석 줄 {fp} 기능점수 {units} 처리 단위 {tables} 테이블
+text.size.intro = 업무 소스 파일 {files}개, 코드 {code}줄(주석 {comment}줄)을 언어·모듈별로 세고, 그래프의 진입점·배치·테이블로 기능 수를 셌다. 처리 단위 {units}개와 테이블 {tables}개를 기능점수 간이법 틀에 얹으면 약 {fp} FP(추정)이다.
+text.size.fp = 기능점수는 SW사업 대가산정 가이드의 간이법(평균 복잡도) 틀을 코드에 거꾸로 얹은 근사다 — 테이블을 쓰는 처리 = 외부 입력(EI), 집계 SQL·출력 낱말이 있는 읽기 = 외부 출력(EO), 나머지 읽기 = 외부 조회(EQ), 이 시스템이 쓰는 테이블 = 내부 논리 파일(ILF), 읽기만 하는 테이블 = 외부 연계 파일(EIF). 같은 처리 메서드에 닿는 진입점은 하나로 센다.
+text.size.certainty = 확인 수준: 확정(문장) = 원문에서 센 줄 수와 그래프 노드 수 · 추정 = 기능점수와 개발원가 참고값(정식 측정 전 사업 규모를 가늠하는 용도).
+text.size.limits = 한계: 기능점수는 정식 측정(사용자 관점의 논리 파일·기본 프로세스 식별)을 대신하지 않는다. 물리 테이블을 논리 파일로 세어 공통코드·이력 테이블이 많으면 크게 나오고, 한 처리 메서드가 여러 기능을 하면 작게 나온다. 개발원가는 보정계수(size.fp.adjust)를 넣기 전에는 '보정 전'이고 직접경비·이윤·부가세는 뺐다. 주석 문법은 언어별 근사다.

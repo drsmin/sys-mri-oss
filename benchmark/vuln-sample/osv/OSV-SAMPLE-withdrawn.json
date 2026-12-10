@@ -1,0 +1,10 @@
+{
+  "id": "OSV-SAMPLE-0001",
+  "modified": "2026-11-27T00:00:00Z",
+  "withdrawn": "2026-11-27T00:00:00Z",
+  "summary": "가상 철회 공지 — 번들에 들어가면 안 된다",
+  "affected": [
+    {"package": {"ecosystem": "Maven", "name": "commons-dbcp:commons-dbcp"},
+     "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "0"}]}]}
+  ]
+}

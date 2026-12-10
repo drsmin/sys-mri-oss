@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 가상 pom(D-094 벤치) — 공개 좌표를 빌린 최소 모양. 실제 pom 의 일부만 흉내 낸다 -->
+<project>
+  <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-dependencies</artifactId><version>2.2.2.RELEASE</version></parent>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-parent</artifactId>
+  <version>2.2.2.RELEASE</version>
+  <packaging>pom</packaging>
+</project>

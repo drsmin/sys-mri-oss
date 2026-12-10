@@ -1,0 +1,25 @@
+# Python(Flask·FastAPI·Django·SQLAlchemy) 결과서 말투(D-110). 바탕은 core default.voice.
+format = sysmri-report-voice/1
+
+[python]
+when = language:python
+label = Python
+patterns = PY*, P06
+term.part.entry = 웹 라우트(Flask·FastAPI·Django)·배치(__main__·명령·태스크)
+term.part.function = 함수·메서드(핸들러·서비스·데이터 접근)
+term.part.query = 소스 안 SQL 문자열·ORM 조작
+term.part.controller = 핸들러
+term.flowmap.columns = 웹(라우트·핸들러), 연계(게이트웨이), 처리(서비스·데이터 접근), DB
+term.stage.CH_CONTROLLER = 웹 핸들러
+term.stage.DAO = 데이터 접근 함수
+glossary.entry = 진입점 | 요청이 들어오는 웹 라우트(URL·HTTP 메서드)나 배치(스크립트 __main__·명령·태스크)
+glossary.orm = ORM | 클래스로 테이블을 다루는 방식(SQLAlchemy·SQLModel·Django ORM). 모델 조작을 그 모델이 맵핑된 테이블의 CRUD 로 센다
+text.overview.method = 언어 플러그인이 Python 소스(.py)와 의존성 파일(requirements·pyproject·잠금 파일)을 읽어 웹 라우트·배치 진입점(Flask·FastAPI·Django 등) → 웹 핸들러 → 서비스 → 데이터 접근 함수 → SQL·ORM 조작 → 테이블 연결을 만든다. 연결마다 근거 위치(파일:줄)와 신뢰도(높음·중간·낮음)를 남기고, 낮음은 결과서에서 후보(?)로 표시한다. 패턴 분류·난이도는 공개된 규칙·가중치 파일로 계산하며 부록에 공식을 싣는다.
+text.structure.intro = 모듈은 의존성 파일(pyproject.toml·setup.py·requirements)이 있는 폴더 단위다. 진입점은 요청이 들어오는 웹 라우트(URL)와 배치(스크립트 __main__·명령·태스크)다.
+text.flows.intro = 진입점(라우트·배치)마다 그 뒤 호출을 따라가 단계(진입점 → 웹 핸들러 → 서비스 → 데이터 접근 함수 → SQL·ORM → 테이블)와 닿는 테이블을 정리했다. 거래 {transactions}건.
+text.data.intro = 진입점(라우트·배치)이 어떤 테이블을 어떻게 쓰는지(C 생성·R 조회·U 변경·D 삭제) 보인다. ORM 모델 조작은 그 모델이 맵핑된 테이블로 센다. 테이블 {tables}개 · 진입점 {screens}개. ? 는 후보 연결.
+text.data.tables.note = 쓰는 진입점이 여럿인 테이블은 현대화 때 함께 옮기거나 공통 데이터 접근 모듈(리포지토리)로 묶는다.
+text.sql.intro = 분석이 모은 SQL {total}개(소스 안 SQL 문자열과 ORM 조작)에 정적 규칙을 걸었다. ORM 조작은 SQL 본문이 없어 문장 규칙이 걸리지 않는다. 소견 {count}건, 소견이 있는 SQL {sqls}개. 실행 계획과 데이터 양은 보지 않았으므로 '느리다'가 아니라 '느려질 수 있는 모양'이다.
+finding.stack.flagged.action = 보안 패치가 끊긴 기술부터 교체 계획을 세운다(예: Python 3.12 이상·지원 중인 Django·Flask·SQLAlchemy 판). 현대화 난이도의 기술 부채 항목이 이 목록에서 나온다.
+finding.pattern.unclassified.action = 웹 핸들러가 계층을 건너뛰거나 데이터 접근 없이 끝나는 구조인지 확인하고, 필요하면 서비스·데이터 접근(리포지토리) 계층으로 분리한다.
+term.pattern.P06 = 배치 → (서비스) → 데이터 접근 함수

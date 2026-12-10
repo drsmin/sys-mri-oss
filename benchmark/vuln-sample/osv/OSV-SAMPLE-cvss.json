@@ -1,0 +1,13 @@
+{
+  "id": "OSV-SAMPLE-0002",
+  "modified": "2026-11-01T00:00:00Z",
+  "aliases": ["CVE-SAMPLE-0002"],
+  "summary": "가상 공지 — GHSA 심각도 없이 CVSS 벡터만(9.8 → CRITICAL), last_affected 범위",
+  "severity": [{"type": "CVSS_V3", "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"}],
+  "affected": [
+    {"package": {"ecosystem": "Maven", "name": "org.apache.ibatis:ibatis-sqlmap"},
+     "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "2.0"}, {"last_affected": "2.3.0"}]}]},
+    {"package": {"ecosystem": "Go", "name": "ignored"},
+     "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "0"}]}]}
+  ]
+}

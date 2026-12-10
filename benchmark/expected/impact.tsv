@@ -1,0 +1,15 @@
+# AC-3: impact_of(table) 가 반드시 돌려줘야 할 화면. paths.tsv 에서 나온다(테스트가 일치를 검사).
+table	screen
+table:TB_ACCOUNT	jsp:/WEB-INF/jsp/account/accountList.jsp
+table:TB_ACCOUNT	jsp:/WEB-INF/jsp/account/balance.jsp
+table:TB_ACCOUNT	jsp:/WEB-INF/jsp/main/mainWidget.jsp
+table:TB_ACCOUNT	ria:/screens/TR/TR0201.xml
+table:TB_ACCOUNT	xscr:/xscreens/ACC/ACC0102.xml
+table:TB_BRANCH	jsp:/WEB-INF/jsp/branch/branchList.jsp
+table:TB_CUSTOMER	jsp:/WEB-INF/jsp/account/accountList.jsp
+table:TB_CUSTOMER	jsp:/WEB-INF/jsp/main/mainWidget.jsp
+table:TB_CUSTOMER	ria:/screens/TR/TR0201.xml
+table:TB_CUSTOMER	xscr:/xscreens/ACC/ACC0102.xml
+table:TB_TRANSFER_HIST	jsp:/WEB-INF/jsp/transfer/transferHistList.jsp
+table:TB_TRANSFER_HIST	ria:/screens/TR/TR0201.xml
+table:TB_FEE_RULE	ria:/screens/TR/TR0201.xml

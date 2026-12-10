@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  거래코드 표. 채널(JSP 컨트롤러·RIA 화면)은 이 코드로만 백엔드를 부른다.
+  코드 규칙: 업무 2자리 + 화면군 2자리 + 일련 2자리 (AC=계좌, TR=이체).
+-->
+<tx-mappings>
+    <tx code="AC0101" bean="accountService"  method="getAccountList" desc="고객 계좌 목록"/>
+    <!-- 비정형: 서비스 없이 DAO 직행 (레거시에서 조회 거래를 빨리 붙이며 생긴 형태) -->
+    <tx code="AC0103" bean="accountDao"      method="selectBalance"  desc="잔액 조회"/>
+    <tx code="TR0201" bean="transferService" method="transfer"       desc="계좌 이체"/>
+</tx-mappings>

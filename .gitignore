@@ -1,0 +1,12 @@
+.gradle/
+build/
+out/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+.env
+.claude/settings.local.json
+.git/pre-commit-test.log
+node_modules/
+web/frontend/dist/

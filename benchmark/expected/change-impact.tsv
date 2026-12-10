@@ -1,0 +1,47 @@
+# AC-14: 변경 시나리오별 기대 영향. affected=Y 는 리포트에 반드시 있어야 하고, N 은 나오면 오탐(정밀도).
+# kind: SCREEN(화면) · TXCODE(거래코드·MCI 인터페이스 ID = 백엔드 거래) · TABLE(crud 는 그 거래가 하는 일) · CODE(같이 고쳐야 할 코드)
+scenario	change	kind	id	crud	affected	note
+C1	column:TB_ACCOUNT.BALANCE	SCREEN	jsp:/WEB-INF/jsp/account/accountList.jsp	R	Y	account.selectAccountList (include accountColumns)
+C1	column:TB_ACCOUNT.BALANCE	SCREEN	ria:/screens/TR/TR0201.xml	RU	Y	selectAccountForUpdate·updateBalance
+C1	column:TB_ACCOUNT.BALANCE	SCREEN	jsp:/WEB-INF/jsp/main/mainWidget.jsp	R	Y	채널 우회 거래도 빠지면 안 된다
+C1	column:TB_ACCOUNT.BALANCE	SCREEN	jsp:/WEB-INF/jsp/account/balance.jsp	R	Y	DAO 직행 거래
+C1	column:TB_ACCOUNT.BALANCE	SCREEN	xscr:/xscreens/ACC/ACC0102.xml	C	Y	insertAccount
+C1	column:TB_ACCOUNT.BALANCE	SCREEN	jsp:/WEB-INF/jsp/transfer/transferHistList.jsp	-	N	TB_TRANSFER_HIST 만 읽는다
+C1	column:TB_ACCOUNT.BALANCE	SCREEN	jsp:/WEB-INF/jsp/branch/branchList.jsp	-	N	TB_BRANCH 만 읽는다
+C1	column:TB_ACCOUNT.BALANCE	TXCODE	AC0101	R	Y	
+C1	column:TB_ACCOUNT.BALANCE	TXCODE	AC0103	R	Y	
+C1	column:TB_ACCOUNT.BALANCE	TXCODE	TR0201	RU	Y	
+C1	column:TB_ACCOUNT.BALANCE	TXCODE	BNKACC0102	C	Y	
+C1	column:TB_ACCOUNT.BALANCE	TXCODE	BNKTRH0301	-	N	
+C1	column:TB_ACCOUNT.BALANCE	TABLE	table:TB_ACCOUNT	CRU	Y	
+C2	method:java:com.bank.account.service.impl.AccountServiceImpl#getAccountList	SCREEN	jsp:/WEB-INF/jsp/account/accountList.jsp	R	Y	JSP → 채널 → AC0101
+C2	method:java:com.bank.account.service.impl.AccountServiceImpl#getAccountList	SCREEN	ria:/screens/TR/TR0201.xml	R	Y	화면 로드 시 AC0101
+C2	method:java:com.bank.account.service.impl.AccountServiceImpl#getAccountList	SCREEN	jsp:/WEB-INF/jsp/main/mainWidget.jsp	R	Y	브라우저 직접 AC0101
+C2	method:java:com.bank.account.service.impl.AccountServiceImpl#getAccountList	SCREEN	jsp:/WEB-INF/jsp/account/balance.jsp	-	N	AC0103 은 DAO 직행이라 이 서비스를 안 거친다
+C2	method:java:com.bank.account.service.impl.AccountServiceImpl#getAccountList	SCREEN	xscr:/xscreens/ACC/ACC0102.xml	-	N	같은 클래스의 다른 메서드(openAccount)만 쓴다
+C2	method:java:com.bank.account.service.impl.AccountServiceImpl#getAccountList	TXCODE	AC0101	R	Y	
+C2	method:java:com.bank.account.service.impl.AccountServiceImpl#getAccountList	TABLE	table:TB_ACCOUNT	R	Y	
+C2	method:java:com.bank.account.service.impl.AccountServiceImpl#getAccountList	TABLE	table:TB_CUSTOMER	R	Y	
+C3	file:bank-core/src/main/resources/mci/layout/ACC0102.xml	SCREEN	xscr:/xscreens/ACC/ACC0102.xml	CR	Y	레이아웃 → MCI BNKACC0102 → 채널 → 화면. CRUD 는 그 거래 전체(고객 확인 R + 계좌 생성 C, 아래 TABLE 줄과 같다)
+C3	file:bank-core/src/main/resources/mci/layout/ACC0102.xml	SCREEN	jsp:/WEB-INF/jsp/transfer/transferHistList.jsp	-	N	MCI 지만 다른 인터페이스(HTTP)
+C3	file:bank-core/src/main/resources/mci/layout/ACC0102.xml	TXCODE	BNKACC0102	CR	Y	
+C3	file:bank-core/src/main/resources/mci/layout/ACC0102.xml	CODE	java:com.bank.channel.account.xsvc.AccountOpenController#open	-	Y	채널이 같은 전문 길이를 코드에 박아 두었다 — 함께 고쳐야 한다
+C3	file:bank-core/src/main/resources/mci/layout/ACC0102.xml	TABLE	table:TB_ACCOUNT	C	Y	
+C3	file:bank-core/src/main/resources/mci/layout/ACC0102.xml	TABLE	table:TB_CUSTOMER	R	Y	
+C4	column:TB_ACCOUNT.LAST_TRN_DTM	SCREEN	ria:/screens/TR/TR0201.xml	U	Y	컬럼 단위 정밀도: updateBalance 만 쓴다
+C4	column:TB_ACCOUNT.LAST_TRN_DTM	SCREEN	jsp:/WEB-INF/jsp/account/balance.jsp	R	Y	selectBalance 의 NVL(LAST_TRN_DTM, …)
+C4	column:TB_ACCOUNT.LAST_TRN_DTM	SCREEN	jsp:/WEB-INF/jsp/account/accountList.jsp	-	N	같은 테이블이지만 이 컬럼은 안 읽는다
+C4	column:TB_ACCOUNT.LAST_TRN_DTM	SCREEN	xscr:/xscreens/ACC/ACC0102.xml	-	N	INSERT 컬럼 목록에 없다
+C4	column:TB_ACCOUNT.LAST_TRN_DTM	TXCODE	TR0201	U	Y	
+C4	column:TB_ACCOUNT.LAST_TRN_DTM	TXCODE	AC0103	R	Y	
+C3	file:bank-core/src/main/resources/mci/layout/ACC0102.xml	CODE	java:com.bank.account.service.impl.AccountServiceImpl#openAccount	-	Y	백엔드가 레이아웃 필드 이름(custNo·acctNm·initAmt)을 Map 키로 읽는다
+C5	method:java:com.bank.transfer.fee.StandardFeePolicy#calculate	SCREEN	ria:/screens/TR/TR0201.xml	R	Y	XML 주입으로 이체 서비스가 부른다
+C5	method:java:com.bank.transfer.fee.StandardFeePolicy#calculate	TXCODE	TR0201	R	Y	
+C5	method:java:com.bank.transfer.fee.StandardFeePolicy#calculate	TABLE	table:TB_FEE_RULE	R	Y	
+C6	method:java:com.bank.transfer.fee.VipFeePolicy#calculate	SCREEN	ria:/screens/TR/TR0201.xml	-	N	같은 인터페이스지만 주입되지 않은 구현
+C6	method:java:com.bank.transfer.fee.VipFeePolicy#calculate	TXCODE	TR0201	-	N	
+C7	file:bank-core/src/main/resources/mci/layout/ACC0102R.xml	SCREEN	xscr:/xscreens/ACC/ACC0102.xml	CR	Y	응답 레이아웃 → 채널이 자르는 위치(parseResponse)·백엔드 반환 Map 키 → 화면 (D-033)
+C7	file:bank-core/src/main/resources/mci/layout/ACC0102R.xml	SCREEN	jsp:/WEB-INF/jsp/transfer/transferHistList.jsp	-	N	응답 레이아웃이 없는 HTTP 인터페이스
+C7	file:bank-core/src/main/resources/mci/layout/ACC0102R.xml	TXCODE	BNKACC0102	CR	Y	
+C7	file:bank-core/src/main/resources/mci/layout/ACC0102R.xml	CODE	java:com.bank.channel.account.xsvc.AccountOpenController#parseResponse	-	Y	채널이 응답을 레이아웃 위치로 자른다 — 함께 고쳐야 한다
+C7	file:bank-core/src/main/resources/mci/layout/ACC0102R.xml	CODE	java:com.bank.account.service.impl.AccountServiceImpl#openAccount	-	Y	백엔드가 응답 필드 이름(acctNo·openDtm)을 반환 Map 키로 쓴다

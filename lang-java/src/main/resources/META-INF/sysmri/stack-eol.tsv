@@ -1,0 +1,36 @@
+# format = sysmri-eol/1
+# as-of = 2026-11-30
+# 알려진 EOL·취약 버전(FR-94, D-022). 폐쇄망용 오프라인 목록 — 사람이 갱신한다. 탭 구분: 이름 버전 상태 시점 메모
+# 이름은 stack-catalog.tsv 의 이름과 같다. 버전: * 전부 · <X 미만 · 그 밖은 앞부분 일치(점 경계)
+# 상태: EOL 지원 종료 · VULNERABLE 알려진 취약점 · LEGACY 구식(대체 권장). 시점은 대략의 연-월
+Java	1.4	EOL	2008-10	Java SE 1.4 공개 지원 종료
+Java	1.5	EOL	2009-10	Java SE 5 공개 업데이트 종료
+Java	1.6	EOL	2013-02	Java SE 6 공개 업데이트 종료(Oracle 연장 지원도 2018-12 종료)
+Java	6	EOL	2013-02	Java SE 6 공개 업데이트 종료(Oracle 연장 지원도 2018-12 종료)
+Java	1.7	EOL	2015-04	Java SE 7 공개 업데이트 종료(Oracle 연장 지원 2022-07 종료)
+Java	7	EOL	2015-04	Java SE 7 공개 업데이트 종료(Oracle 연장 지원 2022-07 종료)
+Spring Framework	<5.3	EOL	2020-12	Spring Framework 5.2 이하 OSS 지원 종료(4.3.x 는 2020-12)
+Spring Framework	5.3	EOL	2024-08	5.3.x OSS 지원 종료. 6.x(Java 17·jakarta) 전환 대상
+Spring Boot	1.	EOL	2019-08	Spring Boot 1.x OSS 지원 종료
+Spring Boot	2.	EOL	2023-11	Spring Boot 2.x OSS 지원 종료(마지막 2.7 이 2023-11). 3.x(Java 17·jakarta) 전환 대상
+Spring Cloud	Hoxton	EOL	2021-07	Spring Cloud Hoxton(Boot 2.2·2.3 짝) 지원 종료
+Spring Cloud	Greenwich	EOL	2020-01	Spring Cloud Greenwich(Boot 2.1 짝) 지원 종료
+Spring Cloud	Finchley	EOL	2019-12	Spring Cloud Finchley(Boot 2.0 짝) 지원 종료
+iBATIS SqlMap	*	EOL	2010-06	iBATIS 개발 중단(Apache Attic). MyBatis 로 전환
+commons-dbcp	*	LEGACY	2014-02	commons-dbcp 1.x 는 dbcp2 로 대체됨
+ojdbc6	*	LEGACY	-	JDK 6 용 드라이버. 대상 DB·JDK 를 올리면 ojdbc8 이상
+ojdbc14	*	EOL	-	JDK 1.4 용 드라이버
+Jackson Databind	<2.6.7.1	VULNERABLE	2017-04	역직렬화 원격 코드 실행(CVE-2017-7525 등) — 2.6.7.1 미만
+Jackson Databind	<2.12	EOL	-	2.11 이하 계열은 더 이상 패치 없음
+Jackson 1.x (codehaus)	*	EOL	2013	Jackson 1.x 개발 종료
+jQuery	<1.9	VULNERABLE	2012	선택자 XSS(CVE-2012-6708) — 1.9.0 미만
+jQuery	<3.5	VULNERABLE	2020-04	HTML 처리 XSS(CVE-2020-11022·11023) — 3.5.0 미만
+jQuery	1.	EOL	2016	jQuery 1.x 계열 지원 종료
+Servlet API	2.	LEGACY	-	Java EE 5 이하 javax.servlet. Spring 6·Boot 3 은 jakarta.servlet 5.0+
+Log4j 1.x	*	EOL	2015-08	Log4j 1.x 지원 종료, 취약점(CVE-2019-17571 등)
+Log4j 2	<2.17.1	VULNERABLE	2021-12	Log4Shell(CVE-2021-44228) 계열 — 2.17.1 미만
+Commons Collections	<3.2.2	VULNERABLE	2015-11	역직렬화 가젯(CVE-2015-7501)
+Struts	1.	EOL	2013-04	Struts 1 지원 종료
+Struts 2	<2.5.33	VULNERABLE	2023-12	파일 업로드 원격 코드 실행(CVE-2023-50164) 등
+AngularJS	*	EOL	2021-12	AngularJS 지원 종료
+Spring Security OAuth (구)	*	EOL	2022-05	spring-security-oauth(2) 프로젝트 지원 종료. Spring Security 5.x·6.x 의 OAuth2 지원(spring-security-oauth2-client·resource-server)과 Spring Authorization Server 로 옮긴다

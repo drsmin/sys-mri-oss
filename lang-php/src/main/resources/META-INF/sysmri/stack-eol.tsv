@@ -1,0 +1,25 @@
+# format = sysmri-eol/1
+# as-of = 2026-12-10
+# PHP 쪽 EOL·구식 목록(D-142). 형식은 lang-java stack-eol.tsv 와 같다. 이름은 php-stack.tsv 의 이름.
+# 근거: php.net supported-versions·endoflife.date(Laravel·Symfony), 2026-12-10 확인. PHP 8.2 보안 지원은 2026-12-31 까지라 아직 넣지 않았다.
+PHP	5.	EOL	2018-12	PHP 5 지원 종료. mysql_* 함수 등 7 에서 빠진 API 를 걷어 내는 일 자체가 현대화 대상
+PHP	7.	EOL	2022-11	PHP 7 지원 종료
+PHP	8.0	EOL	2023-11	지원 종료
+PHP	8.1	EOL	2025-12	지원 종료
+PHP 문법 수준	5.x	EOL	2018-12	PHP 7 에서 빠진 함수(mysql_*·ereg·split)가 소스에 있다
+Laravel	<10	EOL	2024-02	Laravel 9 이하 지원 종료
+Laravel	10	EOL	2025-02	Laravel 10 보안 지원 종료
+Laravel	11	EOL	2026-03	Laravel 11 보안 지원 종료
+Lumen	*	LEGACY	-	Lumen 은 새 프로젝트에 권하지 않는다(Laravel 공식). Laravel 로
+Symfony	<5.4	EOL	2023-01	Symfony 5.3 이하 지원 종료
+Symfony	6.0	EOL	2022-07	지원 종료
+Symfony	6.1	EOL	2023-01	지원 종료
+Symfony	6.2	EOL	2023-07	지원 종료
+Symfony	6.3	EOL	2024-01	지원 종료
+Symfony	7.0	EOL	2024-07	지원 종료
+Symfony	7.1	EOL	2025-01	지원 종료
+Symfony	7.2	EOL	2025-07	지원 종료
+Symfony	7.3	EOL	2026-01	지원 종료. 7.4 LTS 로
+CodeIgniter 3	*	EOL	2023-12	CodeIgniter 3 지원 종료(보안 수정만 드물게)
+Zend Framework	*	EOL	2019-12	Zend Framework 는 Laminas 로 넘어갔다
+Yii 2	*	LEGACY	-	유지 보수 모드

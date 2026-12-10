@@ -1,0 +1,110 @@
+package ${package};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.InputStream;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.TestFactory;
+
+/**
+ * [${tx}] ${name} — 특성(characterization) 테스트. SYS-MRI 현대화 에이전트가 원본(레거시 {@code ${legacy}})을 실제로 돌려 얻은 결과를
+ * 기대값으로 고정했다(케이스 ${count}개, {@code ${spec}}). 원본이 퇴역한 뒤에도 이 거래의 동작 — 응답(errCode·data), 거래 뒤 테이블 차이
+ * ({@code db}), 외부 연동 포트 호출({@code ext}) — 이 바뀌면 여기서 걸린다.
+ *
+ * <p>케이스마다 새 H2(Oracle 모드) 메모리 DB 에 원본 스키마·시드를 넣고, base 패키지를 스캔한 Spring 컨텍스트에서 서비스 메서드를 부른다 —
+ * 에이전트의 차등 검증과 같은 실행기({@link TargetTxProbe})·같은 비교 정규화({@link Canonical}·{@link DbState})다. 생성자로 받는 포트
+ * 인터페이스 중 구현 빈이 없는 것은 기록용 구현이 받고, 값을 돌려받는 호출에는 원본이 받은 값({@code ext[].ret})을 재생한다. MCI 응답 전문({@code mci})은 채널 하네스가 있어야 비교되므로 보지 않는다.
+ *
+ * <p>원본 동작을 일부러 바꿀 때는 기대값 파일을 고친다 — 그 diff 가 동작 변경의 기록이다.
+ */
+class ${class} {
+
+  private static final String SPEC = "${spec}";
+  private static final String SYSTEM_ERROR = "SYSTEM_ERROR";
+  private static final AtomicInteger DB_SEQ = new AtomicInteger();
+
+  @TestFactory
+  @SuppressWarnings("unchecked")
+  Stream<DynamicTest> 원본과_같은_결과() throws Exception {
+    Map<String, Object> spec;
+    try (InputStream in = getClass().getResourceAsStream(SPEC)) {
+      if (in == null) {
+        throw new IllegalStateException("기대값 파일이 없다: " + SPEC);
+      }
+      spec =
+          new ObjectMapper()
+              .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+              .readValue(in, Map.class);
+    }
+    List<Map<String, Object>> cases = (List<Map<String, Object>>) spec.get("cases");
+    return cases.stream()
+        .map(
+            c ->
+                DynamicTest.dynamicTest(
+                    c.get("id") + " " + c.get("label"),
+                    () ->
+                        assertEquals(
+                            Canonical.of(c.get("expected")),
+                            run(
+                                spec,
+                                (Map<String, Object>) c.get("input"),
+                                ((Map<String, Object>) c.get("expected")).get("ext")),
+                            "입력 " + c.get("input"))));
+  }
+
+  @SuppressWarnings("unchecked")
+  private static Object run(Map<String, Object> spec, Map<String, Object> input, Object ext)
+      throws Exception {
+    // 여러 거래를 모은 프로젝트(D-043)는 거래 테스트들이 한 JVM 에서 돈다 — DB 이름에 클래스 FQCN 을 넣어 서로 안 겹치게
+    String url =
+        "jdbc:h2:mem:sysmri_"
+            + ${class}.class.getName().replace('.', '_')
+            + "_"
+            + DB_SEQ.incrementAndGet()
+            + ";MODE=Oracle;DB_CLOSE_DELAY=-1";
+    Map<String, String> cfg = new LinkedHashMap<>();
+    cfg.put("jdbc.url", url);
+    cfg.put("target.package", (String) spec.get("package"));
+    cfg.put("service.method", (String) spec.get("method"));
+    cfg.put("input.single", (String) spec.get("inputSingle"));
+    // 여러 거래를 모은 프로젝트의 공통 포트 패키지(D-043). 거래 하나면 없다
+    cfg.put("ports.package", (String) spec.getOrDefault("portsPackage", ""));
+    // 여러 거래가 같이 쓰는 공통 타입(DAO·VO) 패키지(D-061). 합친 타입이 없으면 없다
+    cfg.put("common.package", (String) spec.getOrDefault("commonPackage", ""));
+    TargetTxProbe probe = new TargetTxProbe(cfg, (List<String>) spec.get("setup"));
+    List<String> tables = (List<String>) spec.get("tables");
+    DbState db =
+        tables.isEmpty() ? null : new DbState(${class}.class.getClassLoader(), url, tables);
+    Map<String, List<Map<String, Object>>> start = db == null ? null : db.rows();
+    Instant from = Instant.now();
+    Map<String, Object> in = new LinkedHashMap<>(input);
+    if (ext != null) {
+      // 조회형 외부 연동이 원본에서 받은 값을 같은 순서로 재생한다(D-036)
+      in.put(TargetTxProbe.REPLAY_KEY, ext);
+    }
+    Map<String, Object> raw = probe.apply(in);
+    Instant to = Instant.now().plus(DbState.SLACK);
+    Map<String, Object> out =
+        (Map<String, Object>) Canonical.of(raw, from.minus(DbState.SLACK), to);
+    if (out.get("errCode") instanceof String code && code.startsWith("EXCEPTION:")) {
+      // 업무 오류가 아닌 예외는 게이트웨이처럼 종류·메시지를 묻지 않는다
+      out.put("errCode", SYSTEM_ERROR);
+      out.remove("errMsg");
+    }
+    if (db != null) {
+      Map<String, Object> changes = db.changes(start, db.rows(), from);
+      if (!changes.isEmpty()) {
+        out.put("db", changes);
+      }
+    }
+    return out;
+  }
+}

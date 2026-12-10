@@ -1,0 +1,11 @@
+# format = sysmri-vuln/1
+# as-of = 2026-11-20
+# built = 2026-11-28
+# source = OSV Maven(4) npm(2)
+# 칸: 생태계 패키지 id 별칭 심각도 범위(시작..고침|시작..=마지막) 낱개버전 요약 — D-066
+Maven	com.fasterxml.jackson.core:jackson-databind	GHSA-qxxx-2pp7-5hmx	CVE-2017-7525	CRITICAL	0..2.6.7.1|2.7.0..2.7.9.1|2.8.0..2.8.8.1		Deserialization of Untrusted Data in jackson-databind
+Maven	org.apache.ibatis:ibatis-sqlmap	OSV-SAMPLE-0002	CVE-SAMPLE-0002	CRITICAL	2.0..=2.3.0		가상 공지 — GHSA 심각도 없이 CVSS 벡터만(9.8 → CRITICAL), last_affected 범위
+Maven	org.apache.logging.log4j:log4j-core	GHSA-jfh8-c2jp-5v3q	CVE-2021-44228	CRITICAL	2.0-beta9..2.3.1|2.4..2.12.2|2.13.0..2.15.0		Remote code injection in Log4j
+Maven	org.springframework:spring-web	GHSA-4wrc-f8pq-fpqp	CVE-2016-1000027	CRITICAL	0..6.0.0		Improper Input Validation in Spring Framework (HttpInvokerServiceExporter deserialization)
+npm	jquery	GHSA-gxr4-xjj5-5px2	CVE-2020-11022	MEDIUM	1.2.0..3.5.0		Potential XSS vulnerability in jQuery
+npm	jquery	GHSA-rmxg-73gg-4p98	CVE-2015-9251	MEDIUM	0..3.0.0		Cross-Site Scripting (XSS) in jquery

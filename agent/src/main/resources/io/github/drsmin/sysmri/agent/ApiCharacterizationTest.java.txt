@@ -1,0 +1,88 @@
+package ${package};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.InputStream;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.TestFactory;
+
+/**
+ * [${verb} ${path}] 특성(characterization) 테스트. SYS-MRI 현대화 에이전트가 원본(레거시 {@code ${legacy}}, Spring Boot 2 + MyBatis 3)을
+ * 실제로 돌려 얻은 HTTP 응답을 기대값으로 고정했다(케이스 ${count}개, {@code ${spec}}). 원본이 퇴역한 뒤에도 이 API 의 동작 — 상태 코드·JSON 본문
+ * ({@code status}·{@code body}), 요청 뒤 테이블 차이({@code db}) — 가 바뀌면 여기서 걸린다.
+ *
+ * <p>케이스마다 새 H2(MySQL 모드) 메모리 DB 에 원본 스키마·시드를 넣고, base 패키지를 스캔한 Spring 컨텍스트의 컨트롤러를 MockMvc 로 부른다 — 에이전트의
+ * 차등 검증과 같은 실행기({@link TargetApiProbe})·같은 비교 정규화({@link Canonical}·{@link DbState})다.
+ *
+ * <p>원본 동작을 일부러 바꿀 때는 기대값 파일을 고친다 — 그 diff 가 동작 변경의 기록이다.
+ */
+class ${class} {
+
+  private static final String SPEC = "${spec}";
+  private static final AtomicInteger DB_SEQ = new AtomicInteger();
+
+  @TestFactory
+  @SuppressWarnings("unchecked")
+  Stream<DynamicTest> 원본과_같은_응답() throws Exception {
+    Map<String, Object> spec;
+    try (InputStream in = getClass().getResourceAsStream(SPEC)) {
+      if (in == null) {
+        throw new IllegalStateException("기대값 파일이 없다: " + SPEC);
+      }
+      spec =
+          new ObjectMapper()
+              .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+              .readValue(in, Map.class);
+    }
+    List<Map<String, Object>> cases = (List<Map<String, Object>>) spec.get("cases");
+    return cases.stream()
+        .map(
+            c ->
+                DynamicTest.dynamicTest(
+                    c.get("id") + " " + c.get("label"),
+                    () ->
+                        assertEquals(
+                            Canonical.of(c.get("expected")),
+                            run(spec, (Map<String, Object>) c.get("input")),
+                            "요청 " + c.get("input"))));
+  }
+
+  @SuppressWarnings("unchecked")
+  private static Object run(Map<String, Object> spec, Map<String, Object> input) throws Exception {
+    String url =
+        "jdbc:h2:mem:sysmri_"
+            + ${class}.class.getName().replace('.', '_')
+            + "_"
+            + DB_SEQ.incrementAndGet()
+            + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+    Map<String, String> cfg = new LinkedHashMap<>();
+    cfg.put("jdbc.url", url);
+    cfg.put("target.package", (String) spec.get("package"));
+    cfg.put("messages.basenames", String.join("\n", (List<String>) spec.get("messages")));
+    TargetApiProbe probe = new TargetApiProbe(cfg, (List<String>) spec.get("setup"));
+    List<String> tables = (List<String>) spec.get("tables");
+    DbState db =
+        tables.isEmpty() ? null : new DbState(${class}.class.getClassLoader(), url, tables);
+    Map<String, List<Map<String, Object>>> start = db == null ? null : db.rows();
+    Instant from = Instant.now();
+    Map<String, Object> raw = probe.apply(new LinkedHashMap<>(input));
+    Instant to = Instant.now().plus(DbState.SLACK);
+    Map<String, Object> out =
+        (Map<String, Object>) Canonical.of(raw, from.minus(DbState.SLACK), to);
+    if (db != null) {
+      Map<String, Object> changes = db.changes(start, db.rows(), from);
+      if (!changes.isEmpty()) {
+        out.put("db", changes);
+      }
+    }
+    return out;
+  }
+}
