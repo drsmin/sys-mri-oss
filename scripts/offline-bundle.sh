@@ -16,6 +16,7 @@
 #   JRE=0                 JRE 묶음(jre/sysmri-jre-<판>-<플랫폼>)을 만들지 않는다 — 판이 그대로면 앱 묶음만 반입(D-141)
 #   SKIP_GATE=1           게이트(scripts/check.sh) 건너뜀 — 검증결과에 남는다
 #   ALLOW_DIRTY=1         커밋 안 된 변경이 있어도 만든다 — 검증결과에 남는다
+#   BUNDLE_TAG=v0.1.0     묶음 이름·README 의 판 표시(기본 <날짜>-<커밋>). 태그 릴리스(.github/workflows/release.yml)가 쓴다
 #   SERVER=0              2단계 서버용(앱/의존 jar) 묶음을 만들지 않는다(PC 시험 반입만 할 때)
 # 실데이터·비밀값은 넣지 않는다(D-003): 샘플은 가상 은행 앱(benchmark/bank-core·bank-channel)뿐이다.
 set -euo pipefail
@@ -36,7 +37,7 @@ bad() { CHECKS+=("✗ $*"); echo "  ✗ $*" >&2; }
 fetch() { [ -s "$2" ] || { echo "  받기 $1"; curl -fsSL --retry 3 -o "$2.part" "$1" && mv "$2.part" "$2"; }; }
 
 COMMIT=$(git rev-parse --short=10 HEAD)
-TAG=$(date +%Y%m%d)-$(git rev-parse --short=7 HEAD)
+TAG=${BUNDLE_TAG:-$(date +%Y%m%d)-$(git rev-parse --short=7 HEAD)}   # 릴리스 워크플로는 git 태그(v0.1.0 등)를 넘긴다
 DIRTY=$(git status --porcelain | grep -v '^??' || true)
 if [ -n "$DIRTY" ] && [ "${ALLOW_DIRTY:-}" != 1 ]; then
   echo "✗ 커밋 안 된 변경이 있다 — 반입본 = 커밋 하나. 커밋하거나 ALLOW_DIRTY=1" >&2; exit 1

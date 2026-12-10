@@ -12,6 +12,7 @@
 
 | D | 결정 | 상태 |
 | --- | --- | --- |
+| D-143 | 태그 릴리스: `v*` 태그 push → 풀버전 반입본·서버 묶음·SHA256SUMS·LICENSES·NOTICE 를 GitHub Release 로(`release.yml`) | 확정 |
 | D-142 | PHP 플러그인 `lang-php`: 자체 토크나이저 · Laravel·Symfony·스크립트 진입점 · Eloquent·Doctrine·PDO · Packagist | 확정 |
 | D-141 | 결과서 담당자 장은 요약 분량에도(부록 앞, 못 모으면 까닭) · 실행 화면 결과서에 이력 넘김 · 반입본 JRE 따로 묶음·실행기 옆 `sysmri-jre` 찾기·작업 폴더 `..\sysmri-work` | 확정 |
 | D-140 | MR 스쿼시 머지로 승인자에게 몰린 작성자 되살리기: refs/merge-requests 트리 맞추기 자동 · `gitlab-authors`→`--commit-authors` · 머지는 "머지한 MR" 로 따로 | 확정 |
