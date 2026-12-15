@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """반입본 라이선스 목록(D-133). lib/ 의 외부 jar 는 jar 안 pom.properties 로 좌표를 찾고 Maven 저장소(미러) pom 의
 <licenses>(없으면 부모)를 읽는다. 화면 빌드물에 든 npm 패키지는 node_modules 의 package.json license.
-쓰기: licenses.py <lib 폴더> <frontend 폴더> <저장소 URL> <캐시 폴더> <출력 csv>
+쓰기: licenses.py <lib 폴더[:더 볼 폴더…]> <frontend 폴더> <저장소 URL> <캐시 폴더> <출력 csv>
+lib 뒤 폴더(lib/spotbugs 등, D-144)는 "jar(<lib 기준 경로> 엔진, 따로 실행)" 종류로 적는다.
 못 찾은 줄은 '확인 필요' — 반입 신청 전에 사람이 채운다."""
 import csv, json, os, re, sys, urllib.request, zipfile
 import xml.etree.ElementTree as ET
@@ -73,15 +74,18 @@ def coord(jar):
     return BYNAME.get(os.path.basename(jar))
 
 rows = []
-for j in sorted(os.listdir(lib)):
-    if not j.endswith(".jar") or OWN.match(j):
-        continue
-    c = coord(os.path.join(lib, j)) or BYNAME.get(j)
-    if not c:
-        rows.append(["jar", j, "", "", "확인 필요", ""])
-        continue
-    n, u = licenses(*c)
-    rows.append(["jar", j, f"{c[0]}:{c[1]}", c[2], n or "확인 필요", u])
+DIRS = lib.split(":")
+for i, d in enumerate(DIRS):
+    kind = "jar" if i == 0 else f"jar({os.path.relpath(d, DIRS[0])} 엔진, 따로 실행)"
+    for j in sorted(os.listdir(d)):
+        if not j.endswith(".jar") or OWN.match(j):
+            continue
+        c = coord(os.path.join(d, j)) or BYNAME.get(j)
+        if not c:
+            rows.append([kind, j, "", "", "확인 필요", ""])
+            continue
+        n, u = licenses(*c)
+        rows.append([kind, j, f"{c[0]}:{c[1]}", c[2], n or "확인 필요", u])
 
 pkg = json.load(open(os.path.join(front, "package.json")))
 for name in sorted(pkg.get("dependencies", {})):

@@ -63,10 +63,26 @@ final class SecurityKeys {
     m.put("contrib", java.util.Set.of("people", "active", "bus", "count", "high", "rules"));
   }
 
+  /** 코드 보안 키. {@code sast.map.<도구 규칙 id>} 는 외부 도구 대응표(D-144) — 값은 sys-mri 규칙 id 또는 off. */
+  private static void sast(String key, String value) {
+    if (!key.startsWith("sast.map.")) {
+      SAST.check(key, value);
+    } else if (!value.trim().equals("off")) {
+      SastRule.of(value.trim());
+    }
+  }
+
+  /** 기본값에 없어도 받는 키(모델 단가·개인정보 컬럼 지정·외부 도구 대응표). */
+  static boolean open(String key) {
+    return key.startsWith("agent.price.")
+        || key.startsWith("sast.map.")
+        || key.startsWith("privacy." + PrivacyConfig.COLUMN);
+  }
+
   /** 이 묶음의 키면 검사하고 true, 아니면 false. */
   static boolean check(String key, String value) {
     if (key.startsWith("sast.")) {
-      SAST.check(key, value);
+      sast(key, value);
       return true;
     }
     if (key.startsWith("batch.")) {

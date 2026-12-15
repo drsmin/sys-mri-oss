@@ -155,6 +155,7 @@ function RunForm({ state, onChanged }: { state: LaunchState; onChanged: () => vo
           <Check on={c.git} set={(v) => set("git", v)} label={tr("형상(git) 이력으로 기여도·담당 분석")} hint="--git" />
           <Check on={c.anonymize} set={(v) => set("anonymize", v)} label={tr("사람 이름 익명화")} hint="--anonymize" />
           <Check on={c.compare} set={(v) => set("compare", v)} label={tr("같은 시스템 지난 분석과 비교")} hint="--prev-snapshot" />
+          <Check on={Boolean(c.spotbugs)} set={(v) => set("spotbugs", v)} label={tr("SpotBugs + FindSecBugs 로 보안 흐름 보강(컴파일된 클래스 필요)")} hint="--spotbugs" />
         </div>
         <details className="run-more">
           <summary>{tr("기준·자료 파일(선택)")}</summary>
@@ -165,6 +166,7 @@ function RunForm({ state, onChanged }: { state: LaunchState; onChanged: () => vo
           <PathField c={c} k="sqlStats" label={tr("SQL 실측(AWR·EXPLAIN·CSV)")} hint="--sql-stats" pick={setPicker} set={set} />
           <PathField c={c} k="ddl" label={tr("DDL(인덱스 확인)")} hint="--ddl" pick={setPicker} set={set} />
           <PathField c={c} k="coverage" label={tr("테스트 커버리지")} hint="--coverage" pick={setPicker} set={set} />
+          <PathField c={c} k="sarif" label={tr("외부 보안 점검 결과(SARIF·SonarQube·CSV)")} hint="--sarif" pick={setPicker} set={set} />
           <PathField c={c} k="batchHistory" label={tr("배치 실행 이력")} hint="--batch-history" pick={setPicker} set={set} />
           <PathField c={c} k="authors" label={tr("작성자 별칭 표")} hint="--authors" pick={setPicker} set={set} />
           <PathField c={c} k="commitAuthors" label={tr("커밋 작성자 표(MR 스쿼시 바로잡기)")} hint="--commit-authors" pick={setPicker} set={set} />
@@ -288,7 +290,7 @@ function Check({ on, set, label, hint }: { on: boolean; set: (v: boolean) => voi
   );
 }
 
-type PathKey = "criteria" | "groupNames" | "vuln" | "vulnExceptions" | "sqlStats" | "ddl" | "coverage" | "batchHistory" | "authors" | "commitAuthors";
+type PathKey = "criteria" | "groupNames" | "vuln" | "vulnExceptions" | "sqlStats" | "ddl" | "coverage" | "sarif" | "batchHistory" | "authors" | "commitAuthors";
 
 function PathField(props: {
   c: Choice;

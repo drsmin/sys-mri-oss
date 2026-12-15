@@ -31,3 +31,22 @@ dependencies {
     runtimeOnly("com.h2database:h2:2.3.232")
     testImplementation(testFixtures(project(":core")))
 }
+
+// 외부 SAST 엔진 SpotBugs + FindSecBugs(D-144). 앱 클래스패스에 섞지 않고 따로 띄운다 — sysmri ... --spotbugs.
+// installDist·반입본에서 lib/spotbugs/(엔진·의존)·lib/spotbugs/plugin/(FindSecBugs) 로 간다. LGPL-2.1 이라 jar 그대로 두어 바꿔 끼울 수 있다.
+val spotbugsEngine: Configuration by configurations.creating
+val spotbugsPlugin: Configuration by configurations.creating { isTransitive = false }
+
+dependencies {
+    spotbugsEngine(libs.spotbugs)
+    spotbugsPlugin(libs.findsecbugs.plugin)
+}
+
+distributions {
+    main {
+        contents {
+            into("lib/spotbugs") { from(spotbugsEngine) }
+            into("lib/spotbugs/plugin") { from(spotbugsPlugin) }
+        }
+    }
+}

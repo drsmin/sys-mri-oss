@@ -109,7 +109,14 @@ public enum SastRule {
       "디버그·오류 상세 노출",
       "CWE-489",
       "디버그 모드·스택 트레이스 노출이 켜져 있다 — 오류 화면으로 내부 구조·경로·설정이 보이고, 디버거로 코드가 실행되기도 한다.",
-      "운영 설정에서 끄고(debug=False·include-stacktrace=never), 오류는 공통 오류 화면으로 보낸다.");
+      "운영 설정에서 끄고(debug=False·include-stacktrace=never), 오류는 공통 오류 화면으로 보낸다."),
+  /** 외부 도구(SARIF·SonarQube·SpotBugs, D-144) 소견 중 위 규칙에 맞출 CWE·규칙 이름이 없는 것. */
+  EXTERNAL(
+      "external",
+      "외부 도구 소견",
+      "—",
+      "외부 정적 분석 도구(SonarQube·Semgrep·SpotBugs·스패로우 등)가 낸 보안 소견 중 sys-mri 규칙에 대응하는 것이 없는 것이다 — 도구의 규칙 설명을 따른다.",
+      "도구의 규칙 설명(규칙 id)을 보고 판단한다. 반복되면 그 도구의 규칙 id 를 sys-mri 규칙에 대응시키는 대응표를 기준 파일에 더한다.");
 
   private final String id;
   private final String title;

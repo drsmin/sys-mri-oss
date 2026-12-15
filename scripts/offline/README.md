@@ -60,6 +60,19 @@ git 이 없는 PC 는 git 있는 PC 에서 `sysmri.cmd contrib --src D:\src\내�
 모으지 못하면 서버는 그대로 뜨고 탭에 까닭이 나옵니다. 결과서(PDF)의 "담당자·지식 분포" 장도 같은 이력으로 들어갑니다.
 저장한 스냅샷(`--db 내앱.db`)으로 띄우거나 결과서를 낼 때는 원문 폴더를 모르니 `--git D:\src\내앱` 을 함께 줍니다.
 
+**외부 보안 점검 도구 결과 합치기**: 스패로우·소나큐브·Semgrep 같은 도구 결과를 코드 보안 소견에 겹칩니다.
+같은 곳을 sys-mri 규칙과 도구가 함께 짚으면 한 줄로 묶고, 도구만 낸 것은 "도구" 칸에 이름을 붙여 따로 싣습니다.
+
+```
+sysmri.cmd analyze D:\src\내앱 --out 내앱.db --sarif 결과.sarif           SARIF(Semgrep·SpotBugs·스패로우 SARIF 내보내기)
+sysmri.cmd analyze D:\src\내앱 --out 내앱.db --sarif sonar-issues.json     소나큐브 api/issues/search·api/hotspots/search 응답
+sysmri.cmd analyze D:\src\내앱 --out 내앱.db --sarif 스패로우.csv           SARIF 가 없으면 CSV(머리 tool,file,line,rule,cwe,level,message)
+sysmri.cmd analyze D:\src\내앱 --out 내앱.db --spotbugs auto               같이 든 SpotBugs + FindSecBugs(컴파일된 target\classes 필요)
+```
+
+SpotBugs 엔진은 `lib\spotbugs\`(LGPL-2.1, 앱과 따로 실행)에 있습니다. 대응하지 못한 도구 규칙은 기준 파일에
+`sast.map.<도구 규칙 id> = sql.injection`(버리려면 `= off`)으로 맞춥니다.
+
 웹 화면 오른쪽 위에서 **한/영 전환**과 **밝게/어둡게**를 고를 수 있습니다.
 
 ## 3. 같이 든 데이터

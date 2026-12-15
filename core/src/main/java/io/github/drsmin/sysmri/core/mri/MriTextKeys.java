@@ -57,6 +57,7 @@ final class MriTextKeys {
     m.put("sast.certainty", Set.of());
     m.put("sast.limits", Set.of());
     m.put("sast.none", Set.of());
+    m.put("sast.tools", Set.of("tools", "overlap", "only"));
     m.put("sast.old", Set.of());
     m.put("privacy.intro", Set.of("columns", "kinds", "count", "entries", "files"));
     m.put("privacy.certainty", Set.of());

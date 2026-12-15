@@ -37,6 +37,17 @@ GNU Lesser General Public License 2.1 or later
   Used unmodified as separate jar files; you may replace them with any
   compatible version. Source is available from the URL above.
 
+GNU Lesser General Public License (external SAST engine in lib/spotbugs/)
+  SpotBugs (spotbugs, spotbugs-annotations) — LGPL-2.1
+  https://github.com/spotbugs/spotbugs
+  Find Security Bugs (findsecbugs-plugin) — LGPL-3.0
+  https://github.com/find-sec-bugs/find-sec-bugs
+  They run in a separate JVM process started by `sysmri ... --spotbugs` and are
+  not linked into SYS-MRI; the jars are unmodified and may be replaced with any
+  compatible version. Source is available from the URLs above. Their own
+  dependencies (ASM, BCEL, dom4j, jaxen, Saxon-HE under MPL-2.0, xmlresolver,
+  Apache Commons, Log4j, Gson) are listed with licenses in LICENSES.csv.
+
 Eclipse Public License 1.0 / LGPL 2.1
   Logback (logback-core, logback-classic)
 

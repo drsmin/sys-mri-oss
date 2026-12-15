@@ -55,6 +55,10 @@ final class SnapshotSession {
               .load(ref)
               .orElseThrow(
                   () -> new CliException("스냅샷 " + ref + " 이 없다. 있는 것: " + store.snapshots(null)));
+      if (temp == null) {
+        // --src 는 loader 가 이미 얹었다(D-144) — 저장된 스냅샷에만 외부 도구 결과를 얹는다
+        g = ExternalSast.apply(g, a, System.err, root);
+      }
       body.run(context(a, store, ref, g, root));
     } finally {
       if (temp != null) {

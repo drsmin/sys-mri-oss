@@ -421,8 +421,19 @@ public final class SnapshotReports {
    */
   public static Map<String, Object> sastAnswer(
       SnapshotContext ctx, String rule, String level, String certainty, String text, int limit) {
-    return io.github.drsmin.sysmri.core.security.SastMaps.answer(
-        sast(ctx), rule, level, certainty, text, limit);
+    return sastAnswer(
+        ctx,
+        new io.github.drsmin.sysmri.core.security.SastMaps.Filter(
+            rule, level, certainty, text, null),
+        limit);
+  }
+
+  /** 코드 보안 점검 — 도구 거르기까지(D-144: sys-mri·SpotBugs·overlap·external). */
+  public static Map<String, Object> sastAnswer(
+      SnapshotContext ctx,
+      io.github.drsmin.sysmri.core.security.SastMaps.Filter filter,
+      int limit) {
+    return io.github.drsmin.sysmri.core.security.SastMaps.answer(sast(ctx), filter, limit);
   }
 
   /** 개인정보 흐름 점검(D-120) — 스냅샷 그래프와 결과서 기준({@code privacy.*})으로. */

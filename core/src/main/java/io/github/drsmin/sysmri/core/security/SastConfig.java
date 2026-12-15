@@ -29,6 +29,33 @@ public record SastConfig(Map<String, String> values) {
     return v;
   }
 
+  /**
+   * 외부 도구 규칙 id 를 sys-mri 규칙에 대응(D-144, {@code sast.map.<도구 규칙 id> = <규칙 id>|off}). 없으면 null. 키는 규칙
+   * id 전체이거나 점(.)으로 나눈 마지막 조각(Semgrep {@code java.lang.security…no-scriptlets} → {@code
+   * no-scriptlets}). {@code off} 면 그 규칙 결과를 버린다({@link #ignored}).
+   */
+  public SastRule mapped(String toolRule) {
+    String v = mapValue(toolRule);
+    return v == null || v.trim().equals("off") ? null : SastRule.of(v.trim());
+  }
+
+  /** {@code sast.map.<도구 규칙 id> = off} 인가. */
+  public boolean ignored(String toolRule) {
+    String v = mapValue(toolRule);
+    return v != null && v.trim().equals("off");
+  }
+
+  private String mapValue(String toolRule) {
+    if (toolRule == null || toolRule.isEmpty()) {
+      return null;
+    }
+    String v = values.get("map." + toolRule);
+    if (v == null && toolRule.contains(".")) {
+      v = values.get("map." + toolRule.substring(toolRule.lastIndexOf('.') + 1));
+    }
+    return v;
+  }
+
   public boolean off(SastRule rule) {
     return Boolean.parseBoolean(values.get(rule.id() + ".off"));
   }

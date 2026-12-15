@@ -43,7 +43,10 @@ final class SecurityTools {
         "code_security",
         "코드 보안 점검(SAST): 원문(Java·JSP·XML·설정·Python·JS)에 시큐어코딩 규칙을 건 소견(findings: 규칙·CWE·중요도·확인 수준·"
             + "위치 파일:줄·근거 코드 한 줄(비밀값은 앞 두 글자만)·입력·조합 근거 note·담은 메서드 owner·닿는 화면·거래 entries·왜·권고)과 집계"
-            + "(byLevel·byCertainty·byRule·scanned 언어별 점검 파일 수). \"SQL 인젝션 있나\", \"하드코딩된 비밀번호\", \"약한 암호화\", "
+            + "(byLevel·byCertainty·byRule·scanned 언어별 점검 파일 수). 외부 도구 결과(SonarQube·Semgrep·SpotBugs+FindSecBugs·"
+            + "스패로우 등 SARIF·SonarQube JSON·CSV, 띄울 때 --sarif·--spotbugs)를 합쳤으면 소견마다 tools(낸 도구, sys-mri 포함)·"
+            + "toolRules(도구 규칙 id)가 붙고 tools 요약(도구별 결과·겹침 overlap·도구만 only)·byTool 이 온다 — 여러 도구가 같은 곳을 "
+            + "짚었으면 그 점을 말한다. \"SQL 인젝션 있나\", \"하드코딩된 비밀번호\", \"약한 암호화\", "
             + "\"XSS\", \"이 거래의 보안 취약점\" 질문에 쓴다. 확인 수준을 답에 꼭 밝힌다: 확정(문장) = 원문 한 문장에 그 모양이 있음, 추정 = "
             + "파일 안에서 변수로 이어 보거나 이름으로 미룬 것(확인 필요). limits 의 한계(파일 밖 흐름·검증 함수·설계 취약점은 안 봄)를 함께 "
             + "말하고, 소견이 없다고 안전하다고 하지 않는다. 라이브러리 CVE 는 vulnerabilities, LLM 에이전트 보안은 agent_findings. 규칙: "
@@ -58,15 +61,20 @@ final class SecurityTools {
             str("이 확인 수준만: statement(확정 문장)·inferred(추정), 비면 전부"),
             "q",
             str("파일·근거·메서드·화면·거래에 든 낱말(예 Transfer, 비면 전부)"),
+            "tool",
+            str(
+                "이 도구가 낸 것만(sys-mri·SpotBugs·SonarQube 등), overlap = sys-mri 와 외부 도구가 함께, external = 외부 도구만(비면 전부)"),
             "limit",
             integer("소견 행 수", 50, MAX_LIMIT)),
         a ->
             SnapshotReports.sastAnswer(
                 ctx,
-                a.string("rule", ""),
-                a.string("level", ""),
-                a.string("certainty", ""),
-                a.string("q", ""),
+                new io.github.drsmin.sysmri.core.security.SastMaps.Filter(
+                    a.string("rule", ""),
+                    a.string("level", ""),
+                    a.string("certainty", ""),
+                    a.string("q", ""),
+                    a.string("tool", "")),
                 a.integer("limit", 50, MAX_LIMIT)));
   }
 

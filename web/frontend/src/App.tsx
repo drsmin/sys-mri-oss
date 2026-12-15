@@ -223,6 +223,7 @@ function Main({ me, systems, launcher, onLogout }: { me: Me; systems: Systems | 
                 rule: p("rule"),
                 q: p("q"),
                 kind: p("kind"),
+                tool: p("tool"),
               }}
             />
           )}

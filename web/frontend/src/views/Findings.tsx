@@ -48,6 +48,8 @@ export interface FindingKind {
   extras?: { key: string; title: string }[];
   /** 종류별 거르개(개인정보 kind) */
   kindFilter?: boolean;
+  /** 도구 거르개(코드 보안, 외부 도구 결과를 합쳤을 때만 보인다 — D-144) */
+  toolFilter?: boolean;
   /** 소견이 없을 때 어떻게 채우나 */
   emptyHint?: string;
 }
@@ -78,8 +80,16 @@ export const FINDING_KINDS: FindingKind[] = [
       <>
         {f.cwe ? <span className="badge">{str(f.cwe)}</span> : null}
         {f.owner ? <Mono> {str(f.owner)}</Mono> : null}
+        {Array.isArray(f.tools) && (f.tools.length > 1 || f.tools[0] !== "sys-mri") ? (
+          <div className="small">
+            <span className={`badge ${f.tools.length > 1 ? "low" : ""}`}>{(f.tools as string[]).join(" + ")}</span>
+            {f.toolRules ? <span className="muted mono"> {str(f.toolRules)}</span> : null}
+          </div>
+        ) : null}
       </>
     ),
+    extras: [{ key: "tools", title: tr("외부 도구 결과") }],
+    toolFilter: true,
   },
   {
     view: "privacy",
@@ -225,22 +235,26 @@ export interface FindingFilter {
   rule?: string;
   q?: string;
   kind?: string;
+  /** 코드 보안: 도구(sys-mri·SpotBugs…)·overlap·external(D-144) */
+  tool?: string;
 }
 
 export function FindingsView({ kind, filter }: { kind: FindingKind; filter: FindingFilter }) {
   const { level, certainty, rule, q } = filter;
   const piiKind = kind.kindFilter ? filter.kind : undefined;
-  const params = { level, certainty, rule, q, kind: piiKind, limit: 500 };
+  const tool = kind.toolFilter ? filter.tool : undefined;
+  const params = { level, certainty, rule, q, kind: piiKind, tool, limit: 500 };
   const data = useLoad(kind.view + JSON.stringify(params), () => api<FindingsAnswer>(kind.view, params));
   // 고르개 목록은 거르기 전 전체 답에서(거르면 규칙·확인 수준이 사라지지 않게)
   const all = useLoad(kind.view + ":all", () => api<FindingsAnswer>(kind.view, { limit: 1000 }));
   const [text, setText] = useState(q ?? "");
   useEffect(() => setText(q ?? ""), [q]);
-  const nav = (o: FindingFilter) => go(kind.view, { level, certainty, rule, q, kind: piiKind, ...o });
+  const nav = (o: FindingFilter) => go(kind.view, { level, certainty, rule, q, kind: piiKind, tool, ...o });
   const d = data.data;
   const base = all.data ?? d;
   const scope = base ? kind.scope(base) : null;
-  const filtered = Boolean(level || certainty || rule || q || piiKind);
+  const filtered = Boolean(level || certainty || rule || q || piiKind || tool);
+  const byTool = base?.byTool as Record<string, number> | undefined;
   return (
     <div className="stack-v">
       <div className="toolbar wrap">
@@ -324,6 +338,18 @@ export function FindingsView({ kind, filter }: { kind: FindingKind; filter: Find
                       {k} ({c})
                     </option>
                   ))}
+                </select>
+              )}
+              {kind.toolFilter && byTool && (
+                <select aria-label={tr("도구")} value={tool ?? ""} onChange={(e) => nav({ tool: e.target.value || undefined })}>
+                  <option value="">{tr("도구 전부")}</option>
+                  {Object.entries(byTool).map(([k, c]) => (
+                    <option key={k} value={k}>
+                      {k} ({c})
+                    </option>
+                  ))}
+                  <option value="overlap">{tr("sys-mri 와 겹침")} ({n(base?.overlap)})</option>
+                  <option value="external">{tr("외부 도구만")} ({n(base?.externalOnly)})</option>
                 </select>
               )}
               <input value={text} onChange={(e) => setText(e.target.value)} placeholder={tr("위치·근거 낱말")} />

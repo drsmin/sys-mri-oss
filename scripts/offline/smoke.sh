@@ -20,6 +20,11 @@ echo "OK 샘플 분석 → 스냅샷($(du -h "$W/s.db" | cut -f1))"
 ./sysmri.sh vulns --db "$W/s.db" > "$W/v.log" 2>&1 || { cat "$W/v.log"; exit 1; }
 grep -q '기준일' "$W/v.log" || { cat "$W/v.log"; echo "CVE 번들을 못 읽음"; exit 1; }
 echo "OK CVE 번들 읽음 — $(grep -m1 '기준일' "$W/v.log" | cut -c1-90)"
+# 외부 SAST 엔진(D-144): 묶은 SpotBugs + FindSecBugs 가 망 없이 도는지(앱 jar 하나를 클래스로 준다)
+SB=$(ls lib/store-sqlite-*.jar | head -1)
+./sysmri.sh sast --src sample --spotbugs "$SB" --out "$W/sb.json" > "$W/sb.log" 2>&1 || { cat "$W/sb.log"; exit 1; }
+grep -q '외부 도구 SpotBugs' "$W/sb.log" || { cat "$W/sb.log"; echo "SpotBugs 결과를 못 읽음"; exit 1; }
+echo "OK SpotBugs + FindSecBugs 엔진 실행 — $(grep -m1 '외부 도구 SpotBugs' "$W/sb.log" | cut -c1-80)"
 ./sysmri.sh mri-report --db "$W/s.db" --out "$W/r.pdf" > "$W/r.log" 2>&1 || { cat "$W/r.log"; exit 1; }
 head -c 4 "$W/r.pdf" | grep -q '%PDF' && echo "OK 결과서 PDF($(du -h "$W/r.pdf" | cut -f1), 같이 든 나눔고딕)"
 ./sysmri.sh server --db "$W/s.db" --port 7399 > "$W/s.log" 2>&1 &

@@ -560,11 +560,8 @@ public final class MriCriteria {
         version = value;
         return false;
       }
-      // 모델 단가(D-114)는 기본값에 없는 모델 이름도 받는다
-      if (!base
-          && !values.containsKey(key)
-          && !key.startsWith("agent.price.")
-          && !key.startsWith("privacy." + PrivacyConfig.COLUMN)) {
+      // 모델 단가(D-114)·외부 도구 대응표(D-144)는 기본값에 없는 키도 받는다
+      if (!base && !values.containsKey(key) && !SecurityKeys.open(key)) {
         throw new IllegalArgumentException("모르는 키: " + key + hint(key));
       }
       check(key, value);

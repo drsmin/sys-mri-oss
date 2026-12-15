@@ -131,10 +131,8 @@ record UiPlan(
     Path out = ws.resultsDir(id, snapshot);
     List<String> at = List.of("--db", db.toString(), "--system", id, "--snapshot", snapshot);
     List<Step> steps = new ArrayList<>();
-    steps.add(
-        new Step(
-            "analyze",
-            "소스 분석·스냅샷 저장",
+    List<String> analyze =
+        new ArrayList<>(
             List.of(
                 "analyze",
                 src.toString(),
@@ -143,10 +141,9 @@ record UiPlan(
                 "--system",
                 id,
                 "--snapshot",
-                snapshot),
-            null,
-            false,
-            Map.of()));
+                snapshot));
+    analyze.addAll(external(req));
+    steps.add(new Step("analyze", "소스 분석·스냅샷 저장", analyze, null, false, Map.of()));
     if (flag(req, "git", true) && ContribCommand.insideGit(src)) {
       List<String> a = new ArrayList<>(List.of("contrib"));
       a.addAll(at);
@@ -190,6 +187,24 @@ record UiPlan(
       if (text(req, k) != null) {
         a.addAll(List.of("--" + FILE_OPTIONS.get(k), text(req, k)));
       }
+    }
+    return a;
+  }
+
+  /** 외부 도구 결과(D-144): 분석 단계에서 한 번 얹어 스냅샷에 남긴다(다음 단계는 스냅샷만 읽는다). */
+  private static List<String> external(Map<String, Object> req) {
+    List<String> a = new ArrayList<>();
+    String sarif = text(req, "sarif");
+    if (sarif != null) {
+      for (String one : sarif.split(",")) {
+        if (!one.isBlank() && !Files.exists(Path.of(one.trim()))) {
+          throw new IllegalArgumentException("파일이 없다(sarif): " + one.trim());
+        }
+      }
+      a.addAll(List.of("--sarif", sarif));
+    }
+    if (flag(req, "spotbugs", false)) {
+      a.addAll(List.of("--spotbugs", "auto"));
     }
     return a;
   }

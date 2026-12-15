@@ -9,6 +9,7 @@ import io.github.drsmin.sysmri.core.mri.MriReport.Metric;
 import io.github.drsmin.sysmri.core.security.Sast;
 import io.github.drsmin.sysmri.core.security.SastFinding;
 import io.github.drsmin.sysmri.core.security.SastRule;
+import io.github.drsmin.sysmri.core.security.SastTool;
 import io.github.drsmin.sysmri.core.tuning.Certainty;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -93,6 +94,9 @@ final class MriSastChapter {
     }
     MriChapters.text(b, k.text("sast.certainty"));
     b.add(cards(s));
+    if (s.hasTools()) {
+      tools(b, s, k);
+    }
     if (s.findings().isEmpty()) {
       MriChapters.text(b, k.text("sast.none"));
     } else {
@@ -116,7 +120,10 @@ final class MriSastChapter {
               -1));
       b.add(new Heading("코드 보안 소견"));
       String who = k.voice().term("screen") + "·거래";
-      List<String> header = List.of("중요도", "확인 수준", "규칙", "위치", "근거", "입력·조합", "담은 곳", who);
+      List<String> header =
+          s.hasTools()
+              ? List.of("중요도", "확인 수준", "규칙", "위치", "근거", "입력·조합", "담은 곳", who, "도구")
+              : List.of("중요도", "확인 수준", "규칙", "위치", "근거", "입력·조합", "담은 곳", who);
       String note = "근거는 원문 한 줄(주석 제거, 비밀값은 앞 두 글자만). 담은 곳은 그 줄을 담은 메서드·함수·화면·SQL 문장이다.";
       List<List<String>> rows = findingRows(s);
       if (top > 0) {
@@ -127,6 +134,47 @@ final class MriSastChapter {
     }
     MriChapters.text(b, k.text("sast.limits"));
     return new Chapter(TITLE, b);
+  }
+
+  /** 외부 도구 결과(D-144): 도구별 결과·겹침·도구만 표와 안내 한 줄. */
+  private static void tools(List<Block> b, Sast s, MriCriteria k) {
+    b.add(new Heading("외부 도구 결과"));
+    long overlap = s.findings().stream().filter(SastFinding::overlapped).count();
+    long only = s.findings().stream().filter(SastFinding::externalOnly).count();
+    MriChapters.text(
+        b,
+        k.text(
+            "sast.tools",
+            Map.of(
+                "tools",
+                s.tools().stream().map(SastTool::name).collect(Collectors.joining("·")),
+                "overlap",
+                String.valueOf(overlap),
+                "only",
+                String.valueOf(only))));
+    List<List<String>> rows = new ArrayList<>();
+    for (SastTool t : s.tools()) {
+      rows.add(
+          List.of(
+              t.name() + (t.version().isEmpty() ? "" : " " + t.version()),
+              t.source(),
+              String.valueOf(t.total()),
+              String.valueOf(t.kept()),
+              String.valueOf(t.overlap()),
+              String.valueOf(t.only()),
+              t.skipped() + " · " + t.suppressed(),
+              String.valueOf(t.unplaced())));
+    }
+    b.add(
+        MriChapters.table(
+            "외부 도구 결과",
+            "겹침 = sys-mri 규칙과 같은 파일·같은 규칙·줄 차이 "
+                + Sast.NEAR_LINES
+                + " 안(또는 같은 메서드에 같은 규칙 소견이 하나)이라 한 소견으로 묶은 것. 도구만 = 그 도구 혼자 낸 것. 보안 아님·억제는 싣지 않았다.",
+            List.of("도구", "파일", "결과", "보안 소견", "sys-mri 와 겹침", "도구만", "보안 아님 · 억제", "경로 못 찾음"),
+            rows,
+            Integer.MAX_VALUE,
+            -1));
   }
 
   private static Cards cards(Sast s) {
@@ -207,18 +255,26 @@ final class MriSastChapter {
   }
 
   private static List<List<String>> findingRows(Sast s) {
-    return s.findings().stream()
-        .map(
-            f ->
-                List.of(
-                    f.level(),
-                    f.certainty().label(),
-                    f.rule().title() + (f.variant().isEmpty() ? "" : "(" + f.variant() + ")"),
-                    f.location(),
-                    f.evidence(),
-                    f.note(),
-                    f.owner(),
-                    MriSqlChapter.entries(f.entries())))
-        .toList();
+    List<List<String>> rows = new ArrayList<>();
+    for (SastFinding f : s.findings()) {
+      List<String> r =
+          new ArrayList<>(
+              List.of(
+                  f.level(),
+                  f.certainty().label(),
+                  f.rule().title() + (f.variant().isEmpty() ? "" : "(" + f.variant() + ")"),
+                  f.location(),
+                  f.evidence(),
+                  f.note(),
+                  f.owner(),
+                  MriSqlChapter.entries(f.entries())));
+      if (s.hasTools()) {
+        r.add(
+            String.join(" + ", f.tools())
+                + (f.toolRules().isEmpty() ? "" : " (" + String.join(", ", f.toolRules()) + ")"));
+      }
+      rows.add(r);
+    }
+    return rows;
   }
 }

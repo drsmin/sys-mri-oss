@@ -48,7 +48,8 @@ step "① 게이트"
 if [ "${SKIP_GATE:-}" = 1 ]; then CHECKS+=("△ 게이트 건너뜀(SKIP_GATE=1)"); else bash scripts/check.sh && ok "게이트(scripts/check.sh) 통과"; fi
 
 step "② 빌드(외부 API 전용 llm-anthropic 뺌)"
-./gradlew -q :app:installDist -Psysmri.offline=true
+VER_ARG=(); [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+.*)$ ]] && VER_ARG=(-Psysmri.version="${BASH_REMATCH[1]}")   # 태그 판이면 jar 판 번호도 맞춘다
+./gradlew -q :app:installDist -Psysmri.offline=true "${VER_ARG[@]}"
 DIST=app/build/install/sysmri
 ls "$DIST"/lib | grep -q '^llm-anthropic' && { bad "llm-anthropic 이 남았다"; exit 1; }
 ok "빌드 — jar $(ls "$DIST"/lib | wc -l)개"
@@ -84,6 +85,9 @@ ok "CVE 번들 $(du -h "$DATA/sysmri-vuln.tsv.gz" | cut -f1) · BOM 표 $(du -h 
 step "⑤ 공통 틀"
 COMMON="$OUT/.stage/common"; mkdir -p "$COMMON/lib" "$COMMON/fonts" "$COMMON/sample"
 cp "$DIST"/lib/*.jar "$COMMON/lib/"
+# 외부 SAST 엔진(D-144): SpotBugs + FindSecBugs(LGPL-2.1) — 앱 클래스패스(lib\*)와 섞지 않고 lib/spotbugs/ 에 따로
+[ -d "$DIST/lib/spotbugs/plugin" ] || { bad "lib/spotbugs 가 없다(installDist)"; exit 1; }
+cp -r "$DIST/lib/spotbugs" "$COMMON/lib/spotbugs"
 cp -r "$DATA" "$COMMON/data"
 cp "$CACHE"/NanumGothic-Regular.ttf "$CACHE"/NanumGothic-Bold.ttf "$COMMON/fonts/"; cp "$CACHE/OFL.txt" "$COMMON/fonts/OFL-NanumGothic.txt"
 cp -r benchmark/bank-core benchmark/bank-channel "$COMMON/sample/"
@@ -91,7 +95,7 @@ cp scripts/offline/sysmri.sh scripts/offline/start.sh "$COMMON/"
 for f in sysmri.cmd start.cmd; do sed 's/$/\r/' "scripts/offline/$f" > "$COMMON/$f"; done
 chmod +x "$COMMON"/*.sh
 sed -e "s/@TAG@/$TAG/g" -e "s/@COMMIT@/$COMMIT/g" -e "s/@JRE@/$JRE_VERSION/g" scripts/offline/README.md > "$COMMON/README.md"
-python3 scripts/offline/licenses.py "$COMMON/lib" web/frontend "$MIRROR" "$CACHE/poms" "$OUT/LICENSES.csv"
+python3 scripts/offline/licenses.py "$COMMON/lib:$COMMON/lib/spotbugs:$COMMON/lib/spotbugs/plugin" web/frontend "$MIRROR" "$CACHE/poms" "$OUT/LICENSES.csv"
 { echo '종류,파일·패키지,좌표,버전,라이선스,근거 URL'
   echo "JRE,Eclipse Temurin JRE,,$JRE_VERSION,GPL-2.0 WITH Classpath-exception-2.0,https://adoptium.net/about/"
   echo "글꼴,NanumGothic,,,SIL Open Font License 1.1,https://fonts.google.com/specimen/Nanum+Gothic"
@@ -147,7 +151,8 @@ if [ "${SERVER:-1}" = 0 ]; then CHECKS+=("△ 서버용 묶음 건너뜀(SERVER=
 OWN='^(app|core|mcp|web|agent|lang-[a-z]+|store-sqlite|report-pdf|llm-[a-z]+)-[0-9]'
 S="$OUT/.stage/server"; mkdir -p "$S/deps/lib" "$S/app/lib"
 for j in "$COMMON"/lib/*.jar; do b=$(basename "$j"); if [[ $b =~ $OWN ]]; then cp "$j" "$S/app/lib/"; else cp "$j" "$S/deps/lib/"; fi; done
-(cd "$S/deps/lib" && sha256sum ./*.jar | sed 's| \./| |' | sort -k2) > "$S/deps/DEPS-SHA256.txt"
+cp -r "$COMMON/lib/spotbugs" "$S/deps/lib/spotbugs"   # 외부 SAST 엔진(D-144)은 의존 묶음 쪽 — 판이 바뀔 때만 다시
+(cd "$S/deps/lib" && find . -name '*.jar' -print0 | xargs -0 sha256sum | sed 's| \./| |' | sort -k2) > "$S/deps/DEPS-SHA256.txt"
 DEPKEY=$(sha256sum "$S/deps/DEPS-SHA256.txt" | cut -c1-12)
 cp -r "$COMMON/data" "$COMMON/fonts" "$COMMON"/sysmri.sh "$COMMON/BUILD-INFO.txt" "$S/app/"; sed 's/$/\r/' scripts/offline/sysmri.cmd > "$S/app/sysmri.cmd"
 echo "$DEPKEY" > "$S/app/DEPS-KEY.txt"; cp "$S/deps/DEPS-SHA256.txt" "$S/app/"

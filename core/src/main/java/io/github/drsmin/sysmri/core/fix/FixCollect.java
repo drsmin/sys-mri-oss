@@ -51,10 +51,22 @@ final class FixCollect {
               .rule(f.rule().title(), f.rule().cwe(), f.rule().why(), f.rule().advice())
               .grade(f.level(), f.certainty().label())
               .at(f.location(), f.owner())
-              .evidence(f.evidence(), f.note())
+              .evidence(f.evidence(), sastNote(f))
               .entries(f.entries())
               .build());
     }
+  }
+
+  /** 외부 도구가 함께 짚었으면 그 도구·규칙 id 를 근거에 붙인다(D-144). */
+  private static String sastNote(SastFinding f) {
+    if (f.tools().size() == 1 && f.tools().get(0).equals(SastFinding.SELF)) {
+      return f.note();
+    }
+    String t = "도구: " + String.join(" + ", f.tools());
+    if (!f.toolRules().isEmpty()) {
+      t += " (" + String.join(", ", f.toolRules()) + ")";
+    }
+    return f.note().isEmpty() ? t : f.note() + " · " + t;
   }
 
   private static void privacy(MriInput in, List<FixTask> out) {

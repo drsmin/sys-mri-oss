@@ -62,6 +62,10 @@ export interface Choice {
   sqlStats?: string;
   ddl?: string;
   coverage?: string;
+  /** 외부 정적 분석 결과(SARIF·SonarQube JSON·CSV, D-144) */
+  sarif?: string;
+  /** 묶어 둔 SpotBugs + FindSecBugs 로 컴파일된 클래스 점검(D-144) */
+  spotbugs?: boolean;
   batchHistory?: string;
   authors?: string;
   commitAuthors?: string;

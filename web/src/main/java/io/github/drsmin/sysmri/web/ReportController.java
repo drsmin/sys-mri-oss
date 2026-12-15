@@ -153,9 +153,12 @@ class ReportController {
       @RequestParam(required = false) String level,
       @RequestParam(required = false) String certainty,
       @RequestParam(required = false) String q,
+      @RequestParam(required = false) String tool,
       @RequestParam(defaultValue = "100") int limit) {
     return SnapshotReports.sastAnswer(
-        ctx(), rule, level, certainty, q, Math.max(1, Math.min(limit, 1000)));
+        ctx(),
+        new io.github.drsmin.sysmri.core.security.SastMaps.Filter(rule, level, certainty, q, tool),
+        Math.max(1, Math.min(limit, 1000)));
   }
 
   /** 코드 보안 소견 파일: {@code format} = xlsx·csv·md·html. */

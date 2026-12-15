@@ -23,6 +23,9 @@
 
 ## 빠른 시작 (5분)
 
+빌드 없이 쓰려면 [Releases](https://github.com/drsmin/sys-mri-oss/releases) 의 반입본(JRE 포함 윈도우 zip·리눅스 tar.gz)을 풀어 실행한다.
+판마다 바뀐 점은 [CHANGELOG.md](CHANGELOG.md), 판 번호 규칙은 [docs/releasing.md](docs/releasing.md).
+
 ```bash
 java -version                        # 21 이상
 ./gradlew :app:installDist           # → app/build/install/sysmri/bin/sysmri

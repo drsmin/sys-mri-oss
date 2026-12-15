@@ -50,6 +50,11 @@ If Maven Central rate-limits you (HTTP 429), run `bash scripts/env/use-maven-mir
 - By submitting a contribution you agree it is licensed under the [Apache License 2.0](LICENSE)
   (inbound = outbound, Apache-2.0 §5). Sign off your commits (`git commit -s`, DCO) if you can.
 
+## Versions and releases / 판과 릴리스
+
+SemVer `v0.MINOR.PATCH` before 1.0. Note user-visible changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+Maintainers publish releases by tagging `vX.Y.Z` — see [docs/releasing.md](docs/releasing.md).
+
 ## Developing with Claude Code
 
 This repository was built with [Claude Code](https://claude.com/claude-code). `CLAUDE.md`, `.claude/` and

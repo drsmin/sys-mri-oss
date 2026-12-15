@@ -15,7 +15,7 @@
 
 ```bash
 # 받기 (처음이면 clone, 이미 있으면 pull)
-git clone https://github.com/drsmin/sys-mri.git && cd sys-mri      # Private — GitHub 로그인 필요
+git clone https://github.com/drsmin/sys-mri-oss.git && cd sys-mri-oss
 git checkout main && git pull                                        # 이미 받아 둔 경우
 
 ./gradlew :agent:harnessClasspath :app:installDist   # sysmri 명령 + 원본/대상/JUnit 클래스패스(@agent/build/harness/*.cp)

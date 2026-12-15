@@ -27,8 +27,12 @@ import java.util.TreeSet;
  *
  * @param findings 소견(중요도 → 확인 수준 → 규칙 → 위치 순)
  * @param scanned 언어 → 점검한 파일 수(비면 점검하지 않은 그래프 — D-119 전 스냅샷)
+ * @param tools 합친 외부 도구(D-144, 이름 순, 없으면 빈 목록)
  */
-public record Sast(List<SastFinding> findings, Map<String, Integer> scanned) {
+public record Sast(List<SastFinding> findings, Map<String, Integer> scanned, List<SastTool> tools) {
+
+  /** 외부 도구 소견을 sys-mri 소견과 같은 곳으로 볼 줄 차이(도구마다 줄을 잡는 자리가 조금 다르다). */
+  public static final int NEAR_LINES = 2;
 
   /** 중요도 순서. */
   public static final List<String> LEVELS = List.of("높음", "중간", "참고");
@@ -42,16 +46,22 @@ public record Sast(List<SastFinding> findings, Map<String, Integer> scanned) {
   public Sast {
     findings = List.copyOf(findings);
     scanned = Map.copyOf(new TreeMap<>(scanned));
+    tools = List.copyOf(tools);
+  }
+
+  public Sast(List<SastFinding> findings, Map<String, Integer> scanned) {
+    this(findings, scanned, List.of());
   }
 
   public static Sast of(CodeGraph graph, SastConfig cfg) {
     Index ix = new Index(graph);
     Entries entries = new Entries(graph);
     List<SastFinding> out = new ArrayList<>();
+    List<SastFinding> ext = new ArrayList<>();
     for (CodeNode n : ix.hits) {
       SastFinding f = fromHit(n, cfg, ix, entries);
       if (f != null) {
-        out.add(f);
+        (f.externalOnly() ? ext : out).add(f);
       }
     }
     if (!cfg.off(SastRule.SQL_INJECTION)) {
@@ -62,12 +72,124 @@ public record Sast(List<SastFinding> findings, Map<String, Integer> scanned) {
         }
       }
     }
+    Map<String, int[]> overlap = merge(out, ext);
     out.sort(
         Comparator.comparingInt((SastFinding f) -> rank(f.level()))
             .thenComparing(SastFinding::certainty)
             .thenComparing(SastFinding::rule)
             .thenComparing(SastFinding::location));
-    return new Sast(out, ix.scanned);
+    return new Sast(out, ix.scanned, tools(ix.toolNodes, out, overlap));
+  }
+
+  /**
+   * 외부 도구 소견을 합친다(D-144): 같은 파일·같은 규칙·줄 차이 {@value #NEAR_LINES} 안의 소견이 있으면 그 소견에 도구 이름만 더하고(먼저
+   * sys-mri 소견, 다음 먼저 들어온 다른 도구 소견), 없으면 같은 메서드 안 같은 규칙 소견이 꼭 하나일 때 그것에, 그래도 없으면 따로 싣는다. 대응 규칙이 없는
+   * 것(external)은 같은 줄일 때만 합친다.
+   *
+   * @return 도구 → {sys-mri 와 합친 수}
+   */
+  private static Map<String, int[]> merge(List<SastFinding> out, List<SastFinding> ext) {
+    Map<String, int[]> overlap = new TreeMap<>();
+    ext.sort(
+        Comparator.comparing((SastFinding f) -> f.tools().get(0))
+            .thenComparing(SastFinding::location));
+    for (SastFinding e : ext) {
+      String tool = e.tools().get(0);
+      overlap.computeIfAbsent(tool, k -> new int[1]);
+      int at = near(out, e, tool);
+      if (at < 0) {
+        at = sameOwner(out, e, tool);
+      }
+      if (at < 0) {
+        out.add(e);
+      } else {
+        SastFinding f = out.get(at);
+        if (!f.externalOnly()) {
+          overlap.get(tool)[0]++;
+        }
+        out.set(at, f.withTools(e.tools(), e.toolRules()));
+      }
+    }
+    return overlap;
+  }
+
+  /** 같은 파일·같은 규칙·줄 차이 안에서 가장 가까운 소견(같은 거리면 sys-mri 쪽). 없으면 -1. */
+  private static int near(List<SastFinding> out, SastFinding e, String tool) {
+    int at = -1;
+    int best = Integer.MAX_VALUE;
+    int limit = e.rule() == SastRule.EXTERNAL ? 0 : NEAR_LINES;
+    for (int i = 0; i < out.size(); i++) {
+      SastFinding f = out.get(i);
+      int d = Math.abs(f.line() - e.line());
+      // 같은 도구는 같은 줄의 다른 규칙 id 만 합친다(SQL_INJECTION_JDBC + SQL_NONCONSTANT…)
+      boolean same = f.rule() == e.rule() && f.path().equals(e.path());
+      int score = d * 2 + (f.externalOnly() ? 1 : 0);
+      if (same && d <= limit && !(f.tools().contains(tool) && d != 0) && score < best) {
+        best = score;
+        at = i;
+      }
+    }
+    return at;
+  }
+
+  /**
+   * 줄이 떨어져 있어도 같은 메서드 안에서 같은 규칙 소견이 꼭 하나면 그것(도구마다 잡는 줄이 다르다 — sys-mri 는 파서 만드는 줄, SpotBugs 는 parse
+   * 줄). 없거나 둘 이상이면 -1.
+   */
+  private static int sameOwner(List<SastFinding> out, SastFinding e, String tool) {
+    if (e.owner().isEmpty()) {
+      return -1;
+    }
+    int at = -1;
+    for (int i = 0; i < out.size(); i++) {
+      SastFinding f = out.get(i);
+      if (f.rule() == e.rule()
+          && f.path().equals(e.path())
+          && f.owner().equals(e.owner())
+          && !f.tools().contains(tool)
+          && e.rule() != SastRule.EXTERNAL) {
+        if (at >= 0) {
+          return -1;
+        }
+        at = i;
+      }
+    }
+    return at;
+  }
+
+  private static List<SastTool> tools(
+      List<CodeNode> markers, List<SastFinding> findings, Map<String, int[]> overlap) {
+    List<SastTool> out = new ArrayList<>();
+    for (CodeNode n : markers) {
+      Map<String, String> a = n.attributes();
+      String name = n.name();
+      int only =
+          (int)
+              findings.stream()
+                  .filter(f -> f.tools().size() == 1 && f.tools().get(0).equals(name))
+                  .count();
+      out.add(
+          new SastTool(
+              name,
+              a.getOrDefault(SastOverlay.EXT_VERSION, ""),
+              a.getOrDefault(SastOverlay.EXT_SOURCE, ""),
+              num(a, SastOverlay.EXT_TOTAL),
+              num(a, SastOverlay.EXT_KEPT),
+              num(a, SastOverlay.EXT_SKIPPED),
+              num(a, SastOverlay.EXT_SUPPRESSED),
+              num(a, SastOverlay.EXT_UNPLACED),
+              overlap.getOrDefault(name, new int[1])[0],
+              only));
+    }
+    return out;
+  }
+
+  private static int num(Map<String, String> a, String k) {
+    try {
+      return Integer.parseInt(a.getOrDefault(k, "0"));
+    } catch (NumberFormatException e) {
+      return 0;
+    }
   }
 
   private static SastFinding fromHit(CodeNode n, SastConfig cfg, Index ix, Entries entries) {
@@ -77,11 +199,20 @@ public record Sast(List<SastFinding> findings, Map<String, Integer> scanned) {
     } catch (IllegalArgumentException e) {
       return null; // 다른 판의 규칙
     }
+    String variant = n.attributes().getOrDefault(SastScan.VARIANT, "");
+    if (cfg.ignored(n.attributes().get(SastOverlay.TOOL_RULE))) {
+      return null; // 기준 파일에서 끈 도구 규칙(sast.map.<id> = off)
+    }
+    SastRule m = cfg.mapped(n.attributes().get(SastOverlay.TOOL_RULE));
+    if (m != null) {
+      rule = m; // 기준 파일 대응표(sast.map.*) — 도구 규칙 id 를 사람이 맞춘 것
+      variant = "";
+    }
     if (cfg.off(rule) || rule == SastRule.SECRET && ix.agentSecrets.contains(n.location())) {
       return null; // 에이전트 장 "키 하드코딩" 에 이미 있다
     }
-    String variant = n.attributes().getOrDefault(SastScan.VARIANT, "");
     CodeNode owner = owner(ix.owners, n.location());
+    String tool = n.attributes().get(SastOverlay.TOOL);
     return new SastFinding(
         rule,
         variant,
@@ -94,7 +225,11 @@ public record Sast(List<SastFinding> findings, Map<String, Integer> scanned) {
         n.attributes().getOrDefault(SastScan.EVIDENCE, ""),
         n.attributes().getOrDefault(SastScan.NOTE, ""),
         owner == null ? "" : owner.name(),
-        owner == null ? List.of() : entries.of(owner));
+        owner == null ? List.of() : entries.of(owner),
+        tool == null ? List.of(SastFinding.SELF) : List.of(tool),
+        tool == null
+            ? List.of()
+            : List.of(tool + " " + n.attributes().getOrDefault(SastOverlay.TOOL_RULE, "")));
   }
 
   /** 매퍼 {@code ${}} 치환 → SQL 인젝션(갈래 mapper·paging). */
@@ -115,7 +250,9 @@ public record Sast(List<SastFinding> findings, Map<String, Integer> scanned) {
         "${" + names.replace(",", "}, ${") + "}",
         "매퍼 문자열 치환 · SQL " + q.name(),
         q.name(),
-        entries.of(q));
+        entries.of(q),
+        List.of(SastFinding.SELF),
+        List.of());
   }
 
   /** 그래프 한 번 훑어 모은 것: 점검 노드·매퍼·담은 곳·에이전트 장 비밀값 줄. */
@@ -125,6 +262,7 @@ public record Sast(List<SastFinding> findings, Map<String, Integer> scanned) {
     final Map<String, TreeMap<Integer, CodeNode>> owners = new HashMap<>();
     final List<CodeNode> hits = new ArrayList<>();
     final List<CodeNode> mappers = new ArrayList<>();
+    final List<CodeNode> toolNodes = new ArrayList<>();
 
     Index(CodeGraph graph) {
       for (CodeNode n : new TreeMap<>(graph.nodes()).values()) {
@@ -147,6 +285,8 @@ public record Sast(List<SastFinding> findings, Map<String, Integer> scanned) {
             Integer::sum);
       } else if (n.kind() == NodeKind.CONTAINER && n.id().startsWith(SastScan.PREFIX)) {
         hits.add(n);
+      } else if (n.kind() == NodeKind.CONTAINER && n.id().startsWith(SastOverlay.TOOL_PREFIX)) {
+        toolNodes.add(n);
       } else if (n.kind() == NodeKind.QUERY
           && !n.attributes().getOrDefault("sql.subst", "").isBlank()) {
         mappers.add(n);
@@ -198,6 +338,20 @@ public record Sast(List<SastFinding> findings, Map<String, Integer> scanned) {
   /** 점검 노드가 있는 그래프인가(D-119 뒤 분석). */
   public boolean scannedAny() {
     return !scanned.isEmpty();
+  }
+
+  /** 외부 도구 결과를 합쳤는가(D-144). */
+  public boolean hasTools() {
+    return !tools.isEmpty();
+  }
+
+  /** 도구 → 소견 수(합친 소견은 도구마다 센다, sys-mri 포함). */
+  public Map<String, Long> byTool() {
+    Map<String, Long> m = new LinkedHashMap<>();
+    m.put(SastFinding.SELF, 0L);
+    tools.forEach(t -> m.put(t.name(), 0L));
+    findings.forEach(f -> f.tools().forEach(t -> m.merge(t, 1L, Long::sum)));
+    return m;
   }
 
   /** 점검한 파일 수. */

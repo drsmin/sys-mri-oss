@@ -12,6 +12,8 @@
 
 | D | 결정 | 상태 |
 | --- | --- | --- |
+| D-145 | 판 번호 SemVer `v0.MINOR.PATCH`·`CHANGELOG.md`(판 절 없으면 릴리스 멈춤·절이 Release 본문)·태그는 공개 저장소만·첫 공개판 v0.1.0·`docs/releasing.md` | 확정 |
+| D-144 | 외부 정적 분석 합치기: SARIF·SonarQube JSON·CSV → 코드 보안 소견(CWE 대응·겹침 묶기) · SpotBugs+FindSecBugs `--spotbugs` | 확정 |
 | D-143 | 태그 릴리스: `v*` 태그 push → 풀버전 반입본·서버 묶음·SHA256SUMS·LICENSES·NOTICE 를 GitHub Release 로(`release.yml`) | 확정 |
 | D-142 | PHP 플러그인 `lang-php`: 자체 토크나이저 · Laravel·Symfony·스크립트 진입점 · Eloquent·Doctrine·PDO · Packagist | 확정 |
 | D-141 | 결과서 담당자 장은 요약 분량에도(부록 앞, 못 모으면 까닭) · 실행 화면 결과서에 이력 넘김 · 반입본 JRE 따로 묶음·실행기 옆 `sysmri-jre` 찾기·작업 폴더 `..\sysmri-work` | 확정 |

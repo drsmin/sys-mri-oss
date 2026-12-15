@@ -50,6 +50,7 @@ final class SastCommand {
   static java.util.Set<String> with(java.util.Set<String> options) {
     java.util.Set<String> all = new java.util.HashSet<>(SqlTuningLlm.with(options));
     all.addAll(java.util.List.of("kind", "type"));
+    all.addAll(ExternalSast.OPTIONS);
     return java.util.Set.copyOf(all);
   }
 
@@ -107,7 +108,11 @@ final class SastCommand {
   private static Report sast(CodeGraph g, Args a) {
     Sast s = Sast.of(g, MriReportCommand.criteria(a).sast());
     Map<String, Object> answer =
-        SastMaps.answer(s, a.get("rule"), a.get("level"), a.get("certainty"), a.get("q"), limit(a));
+        SastMaps.answer(
+            s,
+            new SastMaps.Filter(
+                a.get("rule"), a.get("level"), a.get("certainty"), a.get("q"), a.get("tool")),
+            limit(a));
     return new Report(
         answer,
         SastMaps.sheets(s),
@@ -121,6 +126,7 @@ final class SastCommand {
             + s.findings().size()
             + "건 "
             + s.byLevel()
+            + (s.hasTools() ? " · 도구별 " + s.byTool() + " · " + ExternalSast.summary(s) : "")
             + (s.scannedAny() ? "" : " · 코드 보안 점검(D-119) 전 스냅샷이라 매퍼 ${} 만 봤다"));
   }
 

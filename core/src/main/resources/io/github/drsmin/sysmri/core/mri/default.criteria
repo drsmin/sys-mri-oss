@@ -378,6 +378,12 @@ sast.cors.any.level = 중간
 sast.cors.any.off = false
 sast.debug.on.level = 중간
 sast.debug.on.off = false
+# 외부 도구 결과(D-144, --sarif·--spotbugs). 대응 규칙이 있으면 그 규칙 중요도를 따르고, 없으면 external 로 도구 수준(error·warning·note)에 맞춘다.
+sast.external.level = 참고
+sast.external.level.error = 높음
+sast.external.level.warning = 중간
+sast.external.level.note = 참고
+sast.external.off = false
 
 # 종합 소견 한 줄(소견이 있을 때). level.high = 높음 소견이 있을 때.
 # {count} 소견 수 {files} 소견 있는 파일 수 {high} 높음 수 {certainty} 확인 수준별 수 {rules} 많은 규칙
@@ -392,6 +398,7 @@ finding.sast.off = false
 text.sast.intro = 원문 {files}개 파일({languages})에 시큐어코딩 점검 규칙 17종(SQL·명령·코드 주입, XSS, 경로 조작, 열린 리다이렉트, SSRF, 비밀값, 약한 암호·난수, 역직렬화, 인증서 검증 끔, XXE, 로그 민감값, CSRF·CORS·디버그 설정)을 걸어 소견 {count}건을 찾았다. CWE 번호는 행안부 시큐어코딩 가이드·금융보안원 점검표와 맞춰 볼 때 쓴다.
 text.sast.certainty = 확인 수준: 확정(문장) = 원문 한 문장에 그 모양이 분명히 있음(요청 값이 위험한 호출에 바로 들어감·약한 알고리즘 이름·평문 비밀값) · 추정 = 변수로 이어 본 것(파일 안 위에서 아래로만 따라가 메서드 경계·검증 함수를 모름)이나 이름으로 미루어 본 것. 추정은 담은 메서드를 열어 확인한다.
 text.sast.limits = 한계: 데이터 흐름은 파일 하나 안에서만 따라간다. 메서드·클래스를 넘는 흐름, 입력 검증·이스케이프 공통 함수, 서블릿 XSS 필터·WAF 는 보지 않는다. 인증·권한·세션 관리 같은 설계 취약점과 라이브러리 CVE(기술 스택 장)는 이 장의 범위 밖이다. 소견이 없다고 안전하다는 뜻은 아니다.
+text.sast.tools = 외부 정적 분석 도구({tools})의 결과를 sys-mri 규칙에 맞춰 합쳤다(CWE 번호·도구 규칙 이름으로 대응, 못 맞춘 것은 "외부 도구 소견"). 같은 곳을 sys-mri 규칙과 도구가 함께 짚은 소견 {overlap}건은 한 줄로 묶었고, 도구만 낸 소견은 {only}건이다. 도구 결과는 sys-mri 가 다시 확인하지 않았으므로 따로 낸 것은 추정으로 둔다.
 text.sast.none = 점검 규칙에 걸린 곳이 없다.
 text.sast.old = 이 분석은 코드 보안 점검(D-119) 전에 만든 스냅샷이라 매퍼 문자열 치환($ 치환)만 보았다. 원문을 다시 분석하면 전 규칙이 걸린다.
 
