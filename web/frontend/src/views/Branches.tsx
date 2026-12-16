@@ -18,7 +18,7 @@ import {
   type RevisionJob,
   type Revisions,
 } from "../revisions";
-import { Card, Status, useLoad } from "../ui";
+import { Card, EmptyState, Status, useLoad } from "../ui";
 
 const POLL_MS = 2000;
 const MAX_ROWS = 150;
@@ -89,7 +89,14 @@ export function Branches() {
       </div>
       <Status state={loaded} />
       {error && <div className="notice error">{error}</div>}
-      {d && !d.enabled && <div className="notice">{d.hint}</div>}
+      {d && !d.enabled && (
+        <EmptyState
+          icon="⑂"
+          title={tr("브랜치 분석이 꺼져 있습니다")}
+          hint={tr("서버를 브랜치 분석을 켜고 띄우면 여기서 브랜치·태그·커밋을 골라 분석할 수 있습니다.")}
+          detail={d.hint}
+        />
+      )}
       {d?.enabled && d.available === false && <div className="notice error">{d.hint}</div>}
       {d?.enabled && d.available && (
         <>

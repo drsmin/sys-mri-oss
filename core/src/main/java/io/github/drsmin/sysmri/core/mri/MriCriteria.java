@@ -5,6 +5,7 @@ import io.github.drsmin.sysmri.core.agent.AgentRule;
 import io.github.drsmin.sysmri.core.agent.AgentTuningConfig;
 import io.github.drsmin.sysmri.core.mri.MriReport.Finding;
 import io.github.drsmin.sysmri.core.privacy.PrivacyConfig;
+import io.github.drsmin.sysmri.core.text.Tr;
 import io.github.drsmin.sysmri.core.tuning.SqlRule;
 import io.github.drsmin.sysmri.core.tuning.SqlTuningConfig;
 import java.io.IOException;
@@ -408,7 +409,8 @@ public final class MriCriteria {
       m.appendReplacement(sb, Matcher.quoteReplacement(v));
     }
     m.appendTail(sb);
-    return sb.toString();
+    // 영어 판(D-148): 한국어 문장과 영어 사전 문장을 같은 값으로 채워 쌍을 남긴다
+    return Tr.active() ? Tr.named(template, vars) : sb.toString();
   }
 
   private static List<String> list(String v) {

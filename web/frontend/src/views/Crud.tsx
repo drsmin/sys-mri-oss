@@ -3,7 +3,7 @@ import { tr } from "../i18n";
 import { useState } from "react";
 import { api, apiUrl, type CrudMatrix, type CrudRow } from "../api";
 import { go, href } from "../router";
-import { Card, Loc, Status, useLoad } from "../ui";
+import { Card, Loc, PathTail, Status, useLoad } from "../ui";
 import { CrudLetters } from "./Report";
 
 export interface CrudParams {
@@ -58,9 +58,9 @@ export function Crud(p: CrudParams) {
       </div>
       <Status state={matrix} />
       {m && (
-        <div className="cols wide-left">
+        <div className={`cols main-side ${cell ? "" : "idle"}`}>
           <Card title={tr("{0} {length} × 테이블 {length2}", { "0": p.rows === "transactions" ? tr("거래") : tr("화면"), length: shown.length, length2: tables.length })}>
-            <div className="table-wrap">
+            <div className="table-wrap tall">
               <table className="grid matrix">
                 <thead>
                   <tr>
@@ -85,7 +85,7 @@ export function Crud(p: CrudParams) {
                         ) : (
                           <a href={href("flow", { entry: r.id })} title={r.id}>
                             {r.name}
-                            <div className="muted small mono">{r.id}</div>
+                            <PathTail text={r.id} />
                           </a>
                         )}
                       </td>

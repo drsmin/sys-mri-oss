@@ -31,7 +31,7 @@ node {
     nodeProjectDir.set(file("frontend"))
 }
 
-val frontendInputs = listOf("src", "index.html", "package.json", "package-lock.json", "tsconfig.json", "vite.config.ts")
+val frontendInputs = listOf("src", "public", "index.html", "package.json", "package-lock.json", "tsconfig.json", "vite.config.ts")
 
 val frontendTest = tasks.register<NpmTask>("frontendTest") {
     description = "프론트 단위 테스트(vitest)·타입 검사"

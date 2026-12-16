@@ -1,6 +1,7 @@
 package io.github.drsmin.sysmri.core.batch;
 
 import io.github.drsmin.sysmri.core.report.Sheet;
+import io.github.drsmin.sysmri.core.text.Tr;
 import io.github.drsmin.sysmri.core.tuning.Certainty;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -160,7 +161,7 @@ public final class BatchMaps {
       if (has(level)) {
         int max = Batch.rank(level.trim());
         if (max >= Batch.LEVELS.size()) {
-          throw new IllegalArgumentException("level 은 높음·중간·참고 중 하나다: " + level);
+          throw new IllegalArgumentException("level 은 높음·중간·참고(high·medium·info) 중 하나다: " + level);
         }
         keep = keep.and(f -> Batch.rank(f.level()) <= max);
       }
@@ -372,7 +373,7 @@ public final class BatchMaps {
     out.add(
         new Sheet(
             "실행 시각표",
-            "작업 " + b.jobs().size() + "개 · 붐비는 시간 " + busyHours(b, 6),
+            Tr.f("작업 {0}개 · 붐비는 시간 {1}", b.jobs().size(), busyHours(b, 6)).strip(),
             JOB_HEADER,
             jobRows(b, 10)));
     out.add(

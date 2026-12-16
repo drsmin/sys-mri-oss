@@ -69,7 +69,7 @@ public record FixTask(
 
   /** 확인 수준이 "추정" 이면 고치기 전에 맞는지부터 본다. */
   public boolean inferred() {
-    return certainty.startsWith("추정");
+    return certainty.startsWith("추정") || certainty.startsWith("Estimated");
   }
 
   private static final Pattern LOC = Pattern.compile("^(.*?):(\\d+)(?:[-~]\\d+)?$");

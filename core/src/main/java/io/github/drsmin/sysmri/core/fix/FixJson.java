@@ -1,6 +1,7 @@
 package io.github.drsmin.sysmri.core.fix;
 
 import io.github.drsmin.sysmri.core.agent.TraceJson;
+import io.github.drsmin.sysmri.core.text.Tr;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,7 +19,7 @@ public final class FixJson {
   public static Map<String, Object> answer(FixPlan p, FixSource src, int limit) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("format", FixPlan.FORMAT);
-    m.put("meta", new LinkedHashMap<>(p.meta()));
+    m.put("meta", meta(p.meta()));
     m.put("filter", new LinkedHashMap<>(p.filter()));
     m.put("summary", summary(p));
     List<Object> rows = new ArrayList<>();
@@ -30,7 +31,7 @@ public final class FixJson {
       r.put("id", t.id());
       r.put("area", t.area().id());
       r.put("rule", t.rule());
-      r.put("title", t.title());
+      r.put("title", FixText.v(t.title()));
       r.put("location", t.location());
       gone.add(r);
     }
@@ -45,8 +46,8 @@ public final class FixJson {
   private static Map<String, Object> summary(FixPlan p) {
     Map<String, Object> s = new LinkedHashMap<>();
     s.put("total", p.tasks().size());
-    s.put("byLevel", new LinkedHashMap<>(p.byLevel()));
-    s.put("byCertainty", new LinkedHashMap<>(p.byCertainty()));
+    s.put("byLevel", new LinkedHashMap<>(FixText.keys(p.byLevel())));
+    s.put("byCertainty", new LinkedHashMap<>(FixText.keys(p.byCertainty())));
     s.put("byArea", new LinkedHashMap<>(p.byArea()));
     s.put("open", p.open().size());
     s.put("decided", p.count("decided"));
@@ -71,25 +72,25 @@ public final class FixJson {
     r.put("area", t.area().id());
     r.put("rule", t.rule());
     putIf(r, "variant", t.variant());
-    r.put("title", t.title());
-    putIf(r, "ref", t.ref());
-    r.put("level", t.level());
-    r.put("certainty", t.certainty());
+    r.put("title", FixText.v(t.title()));
+    putIf(r, "ref", FixText.v(t.ref()));
+    r.put("level", FixText.v(t.level()));
+    r.put("certainty", FixText.v(t.certainty()));
     r.put("path", t.path());
     r.put("line", t.line());
-    putIf(r, "target", t.target());
-    r.put("evidence", t.evidence());
-    putIf(r, "note", t.note());
+    putIf(r, "target", FixText.v(t.target()));
+    r.put("evidence", FixText.v(t.evidence()));
+    putIf(r, "note", FixText.v(t.note()));
     putIf(r, "anchor", src.anchor(t));
-    r.put("why", t.why());
-    r.put("advice", t.advice());
+    r.put("why", FixText.v(t.why()));
+    r.put("advice", FixText.v(t.advice()));
     if (!t.entries().isEmpty()) {
       r.put("entries", new ArrayList<>(t.entries()));
     }
     r.put("key", t.key());
     putIf(r, "status", t.status());
     putIf(r, "changedFrom", p.changedFrom().getOrDefault(t.id(), ""));
-    putIf(r, "decision", p.decision(t));
+    putIf(r, "decision", FixText.decision(p.decision(t)));
     Map<String, Object> v = new LinkedHashMap<>();
     v.put("cli", FixVerify.cli(p, t));
     v.put("mcp", FixVerify.mcp(t));
@@ -101,6 +102,15 @@ public final class FixJson {
     if (v != null && !v.isEmpty()) {
       m.put(k, v);
     }
+  }
+
+  /** 머리 정보: 영어 판이면 열쇠는 YAML 과 같은 영어 이름, 값은 영어(D-151). */
+  private static Map<String, String> meta(Map<String, String> meta) {
+    Map<String, String> out = new LinkedHashMap<>();
+    meta.forEach(
+        (k, v) ->
+            out.put(Tr.active() ? FixMarkdown.yamlKey(k).replace("\"", "") : k, FixText.v(v)));
+    return out;
   }
 
   /** 지난 판 읽기. 형식이 다르면 거절한다. */

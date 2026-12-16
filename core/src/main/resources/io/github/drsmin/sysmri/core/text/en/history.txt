@@ -1,0 +1,149 @@
+# 결과서 영어 판(D-148 뒤): "지난 분석 대비"(D-074)·"분석 추이"(D-077·079) 장. 한국어 줄 다음 "= 영어" 줄.
+
+# ---- 지난 분석 대비 ----
+비교 대상
+= Compared runs
+이번 분석
+= This analysis
+규칙 판 차이
+= Rule version differences
+지난 요지
+= Previous digest
+영향 분야
+= Affected areas
+주요 지표 변화
+= Key metric changes
+지난
+= Previous
+이번
+= Now
+변화
+= Change
+변화 요약
+= Change summary
+분야별 변화 수
+= Changes by area
+추가
+= Added
+삭제
+= Removed
+변경
+= Changed
+{0} 변화
+= {0} changes
+같음
+= Same
+연결 {0}
+= Links {0}
+난이도 {0}점({1})
+= Difficulty {0} pts ({1})
+거래 {0}건
+= Transactions {0}
+테이블 없음
+= No tables
+거래 없음
+= No transactions
+쓰는 거래 {0}
+= Writing transactions {0}
+읽기만 {0}
+= Read only {0}
+버전 모름
+= Version unknown
+소견만 바뀌었다
+= only findings changed
+스냅샷 {0}
+= Snapshot {0}
+어려움
+= Hard
+쉬움
+= Easy
+매우 어려움
+= Very hard
+{0}%p
+= {0}%p
+새 소견 {0}건({1}).
+= {0} new findings ({1}).
+해소된 소견 {0}건.
+= {0} findings resolved.
+규칙 판이 다른 요지와 견준 것이라({0}) 규칙 탓 변화를 가리려면 지난 스냅샷 .db 로 다시 비교한다.
+= This compares against a digest with different rule versions ({0}); to separate changes caused by rules, compare again with the previous snapshot .db.
+
+# ---- 분석 추이 ----
+주요 지표 추이
+= Key metric trend
+규칙 판 변화
+= Rule version changes
+항목 변화
+= Item changes
+{0}회차
+= Round {0}
+분석
+= Analysis
+규칙 판
+= Rule versions
+회차
+= Rounds
+{0} (이번 분석)
+= {0} (this analysis)
+기준 회차
+= Baseline round
+지표 추이
+= Metric trend
+앞 회차 판
+= Previous round version
+이 회차 판
+= This round version
+분야별 항목 수
+= Items by area
+{0}→{1}회차
+= Rounds {0}→{1}
+바뀐 분야
+= Changed areas
+구간
+= Span
+회차 사이 변화
+= Changes between rounds
+모듈 난이도 추이
+= Module difficulty trend
+거래 난이도 추이
+= Transaction difficulty trend
+등급
+= Grade
+처음 대비
+= Since first
+바뀜: {0}
+= Changed: {0}
+처음 대비 {0}
+= {0} since first
+{0}회
+= R{0}
+모듈 수
+= Modules
+취약 기술
+= Vulnerable tech
+높음 소견
+= High findings
+지표 변화 없음
+= no metric changes
+난이도가 오른 거래 {0}건: {1}.
+= {0} transactions got harder: {1}.
++{0}점
+= +{0} pts
+외 {0}건
+= and {0} more
+앞 회차와 규칙 판이 다른 회차가 {0}곳이라 그 구간 변화에는 규칙 탓도 섞일 수 있다.
+= {0} rounds use different rule versions from the round before, so changes in those spans may partly come from the rules.
+기준일 {0}
+= As of {0}
+지원 종료 목록
+= End-of-support list
+기본
+= Default
+취약점 번들
+= Vulnerability bundle
+결과서 계산
+= Report calculation
+등급 경계
+= Grade thresholds
+취약점 예외
+= Vulnerability exceptions

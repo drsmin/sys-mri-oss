@@ -1,5 +1,8 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.mri.MriReport.Block;
 import io.github.drsmin.sysmri.core.mri.MriReport.Cards;
 import io.github.drsmin.sysmri.core.mri.MriReport.Chapter;
@@ -58,7 +61,7 @@ final class MriPrivacyChapter {
             .limit(max)
             .map(e -> e.getKey().title() + " " + e.getValue())
             .collect(Collectors.joining(", "));
-    return n.size() > max ? out + " 외 " + (n.size() - max) + "종" : out;
+    return n.size() > max ? f("{0} 외 {1}종", out, n.size() - max) : out;
   }
 
   static Chapter chapter(Privacy p, int limit, MriCriteria k, int top) {
@@ -90,11 +93,11 @@ final class MriPrivacyChapter {
               -1));
     }
     if (!p.exposures().isEmpty()) {
-      String who = k.voice().term("screen") + "·API·거래";
-      b.add(new Heading("개인정보를 읽는 " + who));
+      String who = f("{0}·API·거래", t(k.voice().term("screen")));
+      b.add(new Heading(f("개인정보를 읽는 {0}", who)));
       b.add(
           MriChapters.table(
-              "개인정보를 읽는 " + who,
+              f("개인정보를 읽는 {0}", who),
               "SQL 로 읽은 개인정보 컬럼과 화면 출력 필드. '마스킹 없음' 은 길 위에 표시제한이 보이지 않는 것이 하나라도 있다는 뜻이다.",
               List.of(who, "종류", "컬럼·필드", "마스킹 없음"),
               PrivacyMaps.exposureRows(p),
@@ -114,7 +117,7 @@ final class MriPrivacyChapter {
               Integer.MAX_VALUE,
               2));
       b.add(new Heading("개인정보 흐름 소견"));
-      String who = k.voice().term("screen") + "·거래";
+      String who = f("{0}·거래", t(k.voice().term("screen")));
       List<String> header = List.of("중요도", "확인 수준", "규칙", "종류", "위치", "근거", "덧붙임", "담은 곳", who);
       List<List<String>> rows = PrivacyMaps.findingRows(p, 3);
       String note = "근거는 원문 한 줄·SQL 조각. 담은 곳은 그 줄을 담은 메서드·화면·SQL 문장이다.";
@@ -141,23 +144,29 @@ final class MriPrivacyChapter {
         List.of(
             new Metric(
                 "개인정보 컬럼",
-                p.columns().size() + "개",
-                "고유식별 " + unique + "개",
+                f("{0}개", p.columns().size()),
+                f("고유식별 {0}개", unique),
                 unique > 0 ? "mid" : "base"),
             new Metric(
                 "읽는 곳",
-                p.exposures().size() + "곳",
-                "마스킹 없음 " + bare + "곳",
+                f("{0}곳", p.exposures().size()),
+                f("마스킹 없음 {0}곳", bare),
                 bare > 0 ? "mid" : "low"),
             new Metric(
                 "소견",
-                p.findings().size() + "건",
-                "높음 " + lv.get("높음") + "건",
+                f("{0}건", p.findings().size()),
+                f("높음 {0}건", lv.get("높음")),
                 lv.get("높음") > 0 ? "high" : "base"),
             new Metric(
-                Certainty.STATEMENT.label(), cs.get(Certainty.STATEMENT) + "건", "원문에 있음", "base"),
+                Certainty.STATEMENT.label(),
+                f("{0}건", cs.get(Certainty.STATEMENT)),
+                "원문에 있음",
+                "base"),
             new Metric(
-                Certainty.INFERRED.label(), cs.get(Certainty.INFERRED) + "건", "대조 필요", "base")));
+                Certainty.INFERRED.label(),
+                f("{0}건", cs.get(Certainty.INFERRED)),
+                "대조 필요",
+                "base")));
   }
 
   private static List<List<String>> ruleRows(Privacy p) {
@@ -185,7 +194,7 @@ final class MriPrivacyChapter {
                       fs.get(0).level(),
                       String.valueOf(fs.size()),
                       by.entrySet().stream()
-                          .map(e -> e.getKey().label() + " " + e.getValue())
+                          .map(e -> t(e.getKey().label()) + " " + e.getValue())
                           .collect(Collectors.joining("·")),
                       r.why(),
                       r.advice(),

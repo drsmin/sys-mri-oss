@@ -162,7 +162,7 @@ public final class QualityMaps {
       if (has(level)) {
         int max = Quality.rank(level.trim());
         if (max >= Quality.LEVELS.size()) {
-          throw new IllegalArgumentException("level 은 높음·중간·참고 중 하나다: " + level);
+          throw new IllegalArgumentException("level 은 높음·중간·참고(high·medium·info) 중 하나다: " + level);
         }
         keep = keep.and(f -> Quality.rank(f.level()) <= max);
       }

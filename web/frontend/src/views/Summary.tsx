@@ -2,7 +2,7 @@
 import { LOCALE, tr } from "../i18n";
 import { api, apiUrl, KIND_LABEL, type MriDiff, type MriTrend, type Patterns, type Stack, type Status as StatusT } from "../api";
 import { href } from "../router";
-import { Card, Loc, Status, useLoad } from "../ui";
+import { Card, Loc, RulesChip, Status, useLoad } from "../ui";
 
 const EOL_LABEL: Record<string, string> = { EOL: tr("지원 종료"), VULNERABLE: tr("취약"), LEGACY: tr("구식") };
 
@@ -45,10 +45,10 @@ export function Summary() {
       <Status state={status} />
       {s && (
         <div className="kpis">
-          <Kpi label={tr("화면·URL")} value={s.nodesByKind.ENTRYPOINT ?? 0} link={href("flow")} />
-          <Kpi label={tr("메서드")} value={s.nodesByKind.FUNCTION ?? 0} />
-          <Kpi label="SQL" value={s.nodesByKind.QUERY ?? 0} />
-          <Kpi label={tr("테이블")} value={s.nodesByKind.TABLE ?? 0} link={href("impact")} />
+          <Kpi label={tr("화면·URL")} value={s.nodesByKind.ENTRYPOINT ?? 0} note={tr("업무 흐름 맵에서 보기 →")} link={href("flow")} />
+          <Kpi label={tr("메서드")} value={s.nodesByKind.FUNCTION ?? 0} note={tr("타입 {types}개", { types: s.nodesByKind.TYPE ?? 0 })} />
+          <Kpi label="SQL" value={s.nodesByKind.QUERY ?? 0} note={tr("파일·모듈 {files}개에서", { files: s.nodesByKind.CONTAINER ?? 0 })} />
+          <Kpi label={tr("테이블")} value={s.nodesByKind.TABLE ?? 0} note={tr("영향도에서 보기 →")} link={href("impact")} />
           <Kpi
             label={tr("후보 연결(낮음)")}
             value={s.edgesByConfidence.low ?? 0}
@@ -94,7 +94,7 @@ export function Summary() {
           )}
           {stack.data && <StackTable stack={stack.data} />}
         </Card>
-        <Card title={tr("거래 패턴 분포")} right={patterns.data && <span className="muted small">{tr("규칙")} {patterns.data.rules}</span>}>
+        <Card title={tr("거래 패턴 분포")} right={patterns.data && <RulesChip rules={patterns.data.rules} />}>
           <Status state={patterns} />
           {patterns.data && <PatternBars p={patterns.data} />}
         </Card>
@@ -188,22 +188,32 @@ function PatternBars({ p }: { p: Patterns }) {
     { key: "none", label: tr("미분류"), sub: tr("어느 정식 패턴에도 맞지 않음"), n: p.unclassified.length, rate: -1 },
   ];
   const max = Math.max(1, ...rows.map((r) => r.n));
+  // 0건 정식 패턴은 접는다(D-146) — 다른 언어 패턴까지 다 나와 카드 절반을 채웠다
+  const shown = rows.filter((r) => r.n > 0 || r.key === "none");
+  const zero = rows.filter((r) => r.n === 0 && r.key !== "none");
+  const bar = (r: (typeof rows)[number]) => (
+    <div key={r.key} className={`bar-row ${r.n === 0 ? "zero" : ""}`}>
+      <div className="bar-label">
+        <div>{r.label}</div>
+        <div className="muted small mono">{r.sub}</div>
+      </div>
+      <div className="bar-track">
+        <div className={`bar ${r.key === "none" ? "bar-warn" : ""}`} style={{ width: `${(r.n / max) * 100}%` }} />
+      </div>
+      <div className="bar-value">
+        {r.n}{tr("건")}{r.rate >= 0 && r.n > 0 ? <span className="muted small"> {tr("· 평균")} {r.rate}%</span> : null}
+      </div>
+    </div>
+  );
   return (
     <div className="bars">
-      {rows.map((r) => (
-        <div key={r.key} className={`bar-row ${r.n === 0 ? "zero" : ""}`}>
-          <div className="bar-label">
-            <div>{r.label}</div>
-            <div className="muted small mono">{r.sub}</div>
-          </div>
-          <div className="bar-track">
-            <div className={`bar ${r.key === "none" ? "bar-warn" : ""}`} style={{ width: `${(r.n / max) * 100}%` }} />
-          </div>
-          <div className="bar-value">
-            {r.n}{tr("건")}{r.rate >= 0 && r.n > 0 ? <span className="muted small"> {tr("· 평균")} {r.rate}%</span> : null}
-          </div>
-        </div>
-      ))}
+      {shown.map(bar)}
+      {zero.length > 0 && (
+        <details className="zero-patterns">
+          <summary className="muted small">{tr("0건 패턴 {n}개 보기", { n: zero.length })}</summary>
+          {zero.map(bar)}
+        </details>
+      )}
       <div className="muted small">
         {tr("일치율")} {p.threshold}{tr("% 미만·필수 단계 누락·미분류는")} <a href={href("review")}>{tr("검토 대기열")}</a>{tr("로 간다.")}
       </div>

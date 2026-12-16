@@ -7,6 +7,7 @@ import io.github.drsmin.sysmri.core.fix.FixMarkdown;
 import io.github.drsmin.sysmri.core.fix.FixPlan;
 import io.github.drsmin.sysmri.core.fix.FixSource;
 import io.github.drsmin.sysmri.core.mri.MriInput;
+import io.github.drsmin.sysmri.core.text.Tr;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
@@ -67,7 +68,15 @@ final class FixPlanCommand {
       throw new CliException(e.getMessage());
     }
     plan = plan.withMeta("round", String.valueOf(round));
-    write(a, plan, links(a, area, level, round));
+    FixPlan done = plan;
+    FixMarkdown.Links links = links(a, area, level, round);
+    // 영어 판(D-151): 본문·JSON 의 소견 문장을 쓸 때 영어로(거르기·비교는 한국어 값으로 끝낸 뒤)
+    CliLang.in(
+        CliLang.english(a),
+        () -> {
+          write(a, done, links);
+          return null;
+        });
     return a.flag("fail-on-new") && plan.count("new") > 0 ? NEW_EXIT : 0;
   }
 
@@ -80,11 +89,11 @@ final class FixPlanCommand {
       out.flush();
     } else {
       Files.writeString(Path.of(file), md, StandardCharsets.UTF_8);
-      err.println("저장: " + file);
+      err.println(Tr.f("저장: {0}", file));
       if (!links.json().isEmpty()) {
         Path json = Path.of(file).resolveSibling(links.json());
         Files.writeString(json, FixJson.write(plan, src), StandardCharsets.UTF_8);
-        err.println("JSON: " + json + " — 고친 뒤 --prev " + json + " 로 다시 분석해 해소를 본다");
+        err.println(Tr.f("JSON: {0} — 고친 뒤 --prev {0} 로 다시 분석해 해소를 본다", json.toString()));
       }
     }
     err.println(summary(plan, src));
@@ -131,7 +140,7 @@ final class FixPlanCommand {
     try {
       return FixJson.parse(Files.readString(Path.of(file), StandardCharsets.UTF_8));
     } catch (NoSuchFileException e) {
-      throw new CliException("지난 작업 지시서 JSON 이 없다: " + file);
+      throw new CliException(Tr.f("지난 작업 지시서 JSON 이 없다: {0}", file));
     } catch (IllegalArgumentException e) {
       throw new CliException(file + ": " + e.getMessage());
     }
@@ -139,29 +148,22 @@ final class FixPlanCommand {
 
   private static String summary(FixPlan p, FixSource src) {
     StringBuilder sb =
-        new StringBuilder("고칠 일 ")
-            .append(p.open().size())
-            .append("건 / 소견 ")
-            .append(p.tasks().size())
-            .append("건 ")
-            .append(p.byLevel());
+        new StringBuilder(
+            Tr.f(
+                "고칠 일 {0}건 / 소견 {1}건 {2}",
+                p.open().size(), p.tasks().size(), SastCommand.lv(p.byLevel())));
     sb.append(' ').append(p.byArea());
     if (p.hasPrevious()) {
-      sb.append(" · 지난 판 대비 해소 ")
-          .append(p.resolved().size())
-          .append(" · 남음 ")
-          .append(p.count("open"))
-          .append(" · 근거 바뀜 ")
-          .append(p.count("changed"))
-          .append(" · 새로 ")
-          .append(p.count("new"));
+      sb.append(
+          Tr.f(
+              " · 지난 판 대비 해소 {0} · 남음 {1} · 근거 바뀜 {2} · 새로 {3}",
+              p.resolved().size(), p.count("open"), p.count("changed"), p.count("new")));
     }
     if (p.count("decided") + p.count("human") > 0) {
-      sb.append(" · 판단 끝남 ").append(p.count("decided"));
-      sb.append(" · 사람 확인 대기 ").append(p.count("human"));
+      sb.append(Tr.f(" · 판단 끝남 {0} · 사람 확인 대기 {1}", p.count("decided"), p.count("human")));
     }
     if (!src.available()) {
-      sb.append(" · 원문 폴더가 없어 찾을 줄·원문 조각은 뺐다(--root <원문>)");
+      sb.append(Tr.t(" · 원문 폴더가 없어 찾을 줄·원문 조각은 뺐다(--root <원문>)"));
     }
     return sb.toString();
   }

@@ -35,7 +35,7 @@ public final class SqlTuningMaps {
     if (level != null && !level.isBlank()) {
       int max = SqlTuning.rank(level.trim());
       if (max >= SqlTuning.LEVELS.size()) {
-        throw new IllegalArgumentException("level 은 높음·중간·참고 중 하나다: " + level);
+        throw new IllegalArgumentException("level 은 높음·중간·참고(high·medium·info) 중 하나다: " + level);
       }
       keep = keep.and(f -> SqlTuning.rank(f.level()) <= max);
     }

@@ -4,7 +4,7 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { api, type FlowDetail, type Queue, type QueueItem, type TransactionDetail } from "../api";
 import { DataTable } from "../components/DataTable";
 import { go, href } from "../router";
-import { Card, Loc, Status, useLoad } from "../ui";
+import { Card, Loc, PathTail, RulesChip, Status, useLoad } from "../ui";
 
 const REASON: Record<string, string> = {
   UNCLASSIFIED: tr("미분류"),
@@ -24,7 +24,7 @@ export function Review({ entry }: { entry?: string }) {
       cell: (c) => (
         <div>
           <div>{c.getValue()}</div>
-          <div className="muted small mono">{c.row.original.entry.replace(/^[a-z]+:/, "")}</div>
+          <PathTail text={c.row.original.entry.replace(/^[a-z]+:/, "")} />
         </div>
       ),
     }),
@@ -51,7 +51,7 @@ export function Review({ entry }: { entry?: string }) {
           title={tr("검토 대기열 {total} / 거래 {ofTransactions}", { total: q.total, ofTransactions: q.ofTransactions })}
           right={
             <span className="muted small">
-              {tr("임계값")} {q.threshold}{tr("% · 규칙")} {q.rules}
+              {tr("임계값")} {q.threshold}% <RulesChip rules={q.rules} />
             </span>
           }
         >

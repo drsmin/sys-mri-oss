@@ -13,7 +13,7 @@ import {
   type SnapshotDiff,
 } from "../api";
 import { go, href } from "../router";
-import { Card, ConfBadge, KindBadge, Loc, Status, useLoad } from "../ui";
+import { Card, ConfBadge, EmptyState, KindBadge, Loc, Status, useLoad } from "../ui";
 import { DiffCard } from "./Summary";
 import { short } from "./Difficulty";
 
@@ -140,10 +140,19 @@ export function SnapshotDiffView(p: SnapshotDiffParams) {
       <Status state={choices} />
       <Status state={diff} />
       {d && !d.available && (
-        <div className="notice">
-          {d.hint}
-          {d.snapshots && d.snapshots.length > 0 && <div className="small muted">{tr("저장된 스냅샷:")} {d.snapshots.join(", ")}</div>}
-        </div>
+        <EmptyState
+          icon="⇄"
+          title={tr("비교할 지난 스냅샷이 없습니다")}
+          hint={
+            d.snapshots && d.snapshots.length > 0 ? (
+              <>
+                {tr("저장된 스냅샷:")} {d.snapshots.join(", ")}
+              </>
+            ) : undefined
+          }
+          runHint={tr("새 분석에서 같은 시스템을 한 번 더 분석 →")}
+          detail={d.hint}
+        />
       )}
       {d?.available && (
         <>

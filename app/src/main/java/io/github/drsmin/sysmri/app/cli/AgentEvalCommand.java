@@ -168,7 +168,7 @@ final class AgentEvalCommand {
           default -> throw new CliException("--format 은 md·xlsx·json 중 하나: " + format);
         };
     if (file == null) {
-      out.write(body);
+      SastCommand.print(out, body, format);
       out.flush();
     } else {
       Files.write(Path.of(file), body);

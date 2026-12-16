@@ -1,5 +1,7 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.difficulty.Component;
 import io.github.drsmin.sysmri.core.difficulty.DifficultyResult;
 import io.github.drsmin.sysmri.core.difficulty.ModuleScore;
@@ -21,6 +23,7 @@ import io.github.drsmin.sysmri.core.pattern.Step;
 import io.github.drsmin.sysmri.core.pattern.Transaction;
 import io.github.drsmin.sysmri.core.query.CrudMatrix;
 import io.github.drsmin.sysmri.core.query.TraceResult;
+import io.github.drsmin.sysmri.core.text.Tr;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -76,7 +79,7 @@ final class MriFlowChapters {
 
   /** 진입점을 부르는 말(Java 는 화면). */
   private String screen() {
-    return in.criteria().voice().term("screen");
+    return t(in.criteria().voice().term("screen"));
   }
 
   /** 거래코드가 하나라도 있나(없으면 거래코드 열·장을 뺀다). */
@@ -107,7 +110,7 @@ final class MriFlowChapters {
       r.addAll(
           List.of(
               t.pattern() == null ? "-" : t.pattern().id(),
-              LEVEL.get(t.level()) + " " + t.rate() + "%",
+              t(LEVEL.get(t.level())) + " " + t.rate() + "%",
               tables(t)));
       rows.add(r);
     }
@@ -139,9 +142,9 @@ final class MriFlowChapters {
       Classification c, List<Block> b, List<String> header, List<List<String>> rows) {
     MriChapters.text(
         b,
-        "거래 "
-            + c.transactions().size()
-            + "건을 한 줄씩 늘어놓지 않는다. 업무 묶음별 집계는 2장 '업무 묶음 한눈에', 거래별 목록은 xlsx '거래 목록' 시트에 있다.");
+        Tr.f(
+            "거래 {0}건을 한 줄씩 늘어놓지 않는다. 업무 묶음별 집계는 2장 '업무 묶음 한눈에', 거래별 목록은 xlsx '거래 목록' 시트에 있다.",
+            c.transactions().size()));
     b.add(MriChapters.sheetOnly("거래 목록", in.criteria().text("flows.table.note"), header, rows));
     b.add(new Heading("패턴별 대표 흐름"));
     Map<String, Transaction> best = new LinkedHashMap<>();
@@ -182,10 +185,10 @@ final class MriFlowChapters {
       steps.add(new FlowStep(stage(in, s.stage()), name));
     }
     String sub =
-        (f.match() == null ? "미분류" : f.match().pattern().id() + " " + f.rate() + "%")
-            + " · 경로 "
-            + f.paths()
-            + "개";
+        Tr.f(
+            "{0} · 경로 {1}개",
+            f.match() == null ? t("미분류") : f.match().pattern().id() + " " + f.rate() + "%",
+            f.paths());
     return new FlowLine(t.name(), sub, steps);
   }
 
@@ -253,7 +256,7 @@ final class MriFlowChapters {
               p.id() + " " + in.criteria().voice().pattern(p.id(), p.name()),
               s.transactions(),
               total,
-              MriChapters.pct(s.transactions(), total).replace("개", "건"),
+              MriChapters.pctTx(s.transactions(), total),
               "base"));
       rows.add(
           List.of(
@@ -266,7 +269,7 @@ final class MriFlowChapters {
               s.transactions() == 0 ? "-" : s.averageRate() + "%"));
     }
     int none = c.unclassified().size();
-    bars.add(new Bar("미분류", none, total, MriChapters.pct(none, total).replace("개", "건"), "high"));
+    bars.add(new Bar("미분류", none, total, MriChapters.pctTx(none, total), "high"));
     b.add(new Bars("패턴별 거래 수", bars));
     b.add(
         MriChapters.table(
@@ -301,7 +304,8 @@ final class MriFlowChapters {
       List<Bar> bars = new ArrayList<>();
       MriGroups.collect(queue, t -> groups().of(t.location()))
           .forEach(
-              (g, ts) -> bars.add(new Bar(g, ts.size(), queue.size(), ts.size() + "건", "mid")));
+              (g, ts) ->
+                  bars.add(new Bar(g, ts.size(), queue.size(), Tr.f("{0}건", ts.size()), "mid")));
       out.add(new Bars("업무 묶음별 검토 대상", bars.subList(0, Math.min(limit, bars.size()))));
     }
     out.addAll(
@@ -355,13 +359,14 @@ final class MriFlowChapters {
     if (detail.brief()) {
       return briefData(m, b);
     }
-    b.add(matrix(screen() + " × 테이블 CRUD", m.screens(), m.tables()));
+    b.add(matrix(Tr.f("{0} × 테이블 CRUD", screen()), m.screens(), m.tables()));
     if (hasCodes()) {
       b.add(matrix("거래코드 × 테이블 CRUD", m.transactions(), m.tables()));
     }
     b.add(new Heading("테이블별 사용"));
     List<List<String>> rows = useRows(m);
-    List<String> header = new ArrayList<>(List.of("테이블", "읽는 " + screen(), "쓰는 " + screen()));
+    List<String> header =
+        new ArrayList<>(List.of("테이블", Tr.f("읽는 {0}", screen()), Tr.f("쓰는 {0}", screen())));
     if (hasCodes()) {
       header.add("쓰는 거래코드");
     }
@@ -390,17 +395,10 @@ final class MriFlowChapters {
   private void briefMatrices(CrudMatrix m, List<Block> b) {
     MriChapters.text(
         b,
-        screen()
-            + " × 테이블 CRUD 매트릭스("
-            + screen()
-            + " "
-            + m.screens().size()
-            + " × 테이블 "
-            + m.tables().size()
-            + ")는 본문에 싣지 않고 xlsx '"
-            + screen()
-            + " × 테이블 CRUD' 시트에 둔다. 본문은 테이블마다 몇 개 업무 묶음이 읽고 쓰는지를 센다 — 여러 묶음이 함께 쓰는 테이블은 업무 단위로 나누어 옮기기 어렵다.");
-    b.add(matrixSheet(screen() + " × 테이블 CRUD", m.screens(), m.tables()));
+        Tr.f(
+            "{0} × 테이블 CRUD 매트릭스({0} {1} × 테이블 {2})는 본문에 싣지 않고 xlsx '{0} × 테이블 CRUD' 시트에 둔다. 본문은 테이블마다 몇 개 업무 묶음이 읽고 쓰는지를 센다 — 여러 묶음이 함께 쓰는 테이블은 업무 단위로 나누어 옮기기 어렵다.",
+            screen(), m.screens().size(), m.tables().size()));
+    b.add(matrixSheet(Tr.f("{0} × 테이블 CRUD", screen()), m.screens(), m.tables()));
     if (hasCodes()) {
       b.add(matrixSheet("거래코드 × 테이블 CRUD", m.transactions(), m.tables()));
     }
@@ -458,14 +456,15 @@ final class MriFlowChapters {
       rows.add(row);
     }
     List<String> header =
-        new ArrayList<>(List.of("테이블", "읽는 " + screen(), "쓰는 " + screen(), "쓰는 업무 묶음"));
+        new ArrayList<>(
+            List.of("테이블", Tr.f("읽는 {0}", screen()), Tr.f("쓰는 {0}", screen()), "쓰는 업무 묶음"));
     if (codes) {
       header.add("쓰는 거래코드");
     }
     b.addAll(
         MriChapters.brief(
             "테이블별 사용",
-            "쓰는 업무 묶음이 많은 순. 읽는·쓰는 = " + screen() + " 수.",
+            Tr.f("쓰는 업무 묶음이 많은 순. 읽는·쓰는 = {0} 수.", screen()),
             header,
             rows,
             Math.min(MriDetail.TOP * 2, limit),
@@ -478,7 +477,7 @@ final class MriFlowChapters {
       return "";
     }
     String s = String.join(", ", xs.subList(0, Math.min(max, xs.size())));
-    return xs.size() > max ? s + " 외 " + (xs.size() - max) : s;
+    return xs.size() > max ? Tr.f("{0} 외 {1}", s, xs.size() - max) : s;
   }
 
   private MriReport.SheetOnly matrixSheet(
@@ -566,7 +565,7 @@ final class MriFlowChapters {
               t.rank() + ". " + t.name(),
               t.score(),
               100,
-              t.score() + "점" + (t.quickWin() ? " · 빠른 성과" : ""),
+              Tr.f("{0}점", t.score()) + (t.quickWin() ? t(" · 빠른 성과") : ""),
               in.criteria().tone(t.score())));
     }
     b.add(new Bars("거래별 난이도(현대화 순서)", bars));
@@ -593,7 +592,7 @@ final class MriFlowChapters {
                       g,
                       avg,
                       100,
-                      "평균 " + avg + "점 · 최고 " + max + "점 · 거래 " + ts.size(),
+                      Tr.f("평균 {0}점 · 최고 {1}점 · 거래 {2}", avg, max, ts.size()),
                       in.criteria().tone(avg)));
             });
     bars.sort(
@@ -619,7 +618,7 @@ final class MriFlowChapters {
     b.addAll(
         MriChapters.brief(
             "거래별 주요 근거",
-            in.criteria().text("difficulty.evidence.note") + " 총점 높은 순.",
+            in.criteria().text("difficulty.evidence.note") + t(" 총점 높은 순."),
             List.of(screen(), "총점", "주요 항목", "비고"),
             factorRows(hard),
             Math.min(MriDetail.TOP, limit),
@@ -747,7 +746,7 @@ final class MriFlowChapters {
             .limit(max)
             .map(t -> t.name() + "(" + t.score() + ")")
             .collect(Collectors.joining(", "));
-    return ts.size() > max ? s + " 외 " + (ts.size() - max) + "건" : s;
+    return ts.size() > max ? Tr.f("{0} 외 {1}건", s, ts.size() - max) : s;
   }
 
   private static final int PHASE_NAMES = 5;

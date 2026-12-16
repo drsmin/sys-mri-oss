@@ -159,13 +159,15 @@ final class StackCommands {
   }
 
   int run(Args a) throws IOException {
-    TechStack s = TechStack.of(loader.load(a), eol(a));
+    var g = loader.load(a);
+    var eol = eol(a);
+    TechStack s = a.flag("json") ? TechStack.of(g, eol) : CliLang.in(a, () -> TechStack.of(g, eol));
     String category = a.get("category");
     int limit = a.intValue("limit", 3);
     if (a.flag("json")) {
       out.println(Json.write(StackMaps.stack(s, category, limit)));
     } else {
-      out.print(text(s, category, limit));
+      out.print(CliLang.in(a, () -> text(s, category, limit)));
     }
     return 0;
   }
@@ -191,7 +193,11 @@ final class StackCommands {
       b.append("  ").append(i.label()).append('\n');
       for (EolStatus e : i.eol()) {
         b.append("    ⚠ ").append(e.status()).append(' ').append(e.version());
-        b.append(" (").append(e.since()).append(") ").append(e.note()).append('\n');
+        b.append(" (")
+            .append(e.since())
+            .append(") ")
+            .append(io.github.drsmin.sysmri.core.text.Tr.t(e.note()))
+            .append('\n');
       }
       i.evidence().stream().limit(limit).forEach(e -> b.append(evidence(e)));
       if (i.evidence().size() > limit) {

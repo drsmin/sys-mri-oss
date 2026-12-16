@@ -1,0 +1,396 @@
+시스템 분석(MRI) 결과서
+= System Analysis (MRI) Report
+분석 파일
+= Files analyzed
+지원 종료·구식 기술
+= End-of-life and outdated tech
+{0}건
+= {0}
+비정형 거래
+= Irregular transactions
+해당 없음
+= N/A
+현대화 난이도
+= Modernization difficulty
+{0}점
+= {0} pts
+빠른 성과 후보
+= Quick-win candidates
+ {0}은 뺐다.
+=  {0} are left out.
+예외 처리된 공지 {0}건
+= {0} excepted advisories
+({0}건은 {1}일 안에 만료)
+=  ({0} expire within {1} days)
+{0} {1} {2}({3}일)
+= {0} {1} {2} ({3} days)
+ 외 {0}줄
+=  and {0} more lines
+ 예외가 만료돼 다시 넣은 공지: {0}.
+=  Advisories put back after their exception expired: {0}.
+ 지난 번들(기준일 {0}) 뒤 새로 걸린 것은 없다.
+=  Nothing newly matched since the previous bundle (as of {0}).
+ 그중 지난 번들(기준일 {0}) 뒤 새로 걸린 공지 {1}.
+=  Of these, newly matched since the previous bundle (as of {0}): {1}.
+{0} 외 {1}건
+= {0} and {1} more
+{0} {1}점
+= {0} {1} pts
+치명
+= Critical
+지원 종료
+= End of life
+취약
+= Vulnerable
+미분류
+= Unclassified
+구식
+= Outdated
+부분
+= Partial
+정상
+= OK
+완전
+= Full
+변형
+= Variant
+작성 기관
+= Organization
+시스템
+= System
+정적 분석 결과서
+= Static analysis report
+이 문서는 SYS-MRI 가 원문을 정적 분석해 자동으로 만들었다. 같은 원문·규칙이면 같은 결과가 나온다.
+= This document was generated automatically by SYS-MRI from static analysis of the sources. The same sources and rules give the same result.
+목차
+= Contents
+문서 정보
+= Document info
+항목
+= Item
+내용
+= Value
+주요 지표
+= Key metrics
+지표
+= Metric
+값
+= Value
+설명
+= Note
+주요 소견
+= Key findings
+중요도
+= Severity
+분야
+= Area
+소견
+= Finding
+권고
+= Recommendation
+거래별 대표 흐름
+= Representative flow per transaction
+패턴·경로
+= Pattern / paths
+단계
+= Steps
+{0}({1}줄)
+= {0} ({1} lines)
+{0} 외 {1}곳
+= {0} and {1} more places
+언어
+= Language
+프레임워크
+= Framework
+영속성
+= Persistence
+DB 드라이버
+= DB driver
+커넥션 풀
+= Connection pool
+미들웨어
+= Middleware
+서블릿
+= Servlet
+화면 기술
+= Screen technology
+라이브러리
+= Library
+빌드
+= Build
+상위 {0}건만 싣는다(전체 {1}건은 xlsx 부록).
+= Only the top {0} are listed (all {1} in the xlsx appendix).
+상위 {0}건만 싣는다(전체 {1}건은 xlsx '{2}' 시트).
+= Only the top {0} are listed (all {1} in the xlsx '{2}' sheet).
+목적
+= Purpose
+분석 범위
+= Scope
+{0}개
+= {0}
+{0} · 요지 파일
+= {0} · digest file
+지난 분석
+= Previous analysis
+{0} (3장 '지난 분석 대비')
+= {0} (chapter 3 'Changes since last analysis')
+모듈
+= Module
+그래프
+= Graph
+노드 {0}개 · 연결 {1}개
+= {0} nodes · {1} links
+패턴 규칙
+= Pattern rules
+난이도 가중치
+= Difficulty weights
+지원 종료 목록 기준일
+= End-of-life list as of
+취약점(CVE) 데이터
+= Vulnerability (CVE) data
+분석 방법
+= Method
+분석 개요
+= Analysis overview
+{0}개 ({1})
+= {0} ({1})
+현대화 단계 제안
+= Proposed modernization phases
+종합 소견
+= Summary
+(기준일 {0})
+=  (as of {0})
+분류
+= Category
+기술
+= Technology
+버전
+= Version
+상태
+= Status
+판정 근거
+= Verdict basis
+발견 위치
+= Found at
+지원 종료·취약·구식 {0}건만 싣는다(정상 포함 전체 {1}건은 xlsx '기술 스택' 시트).
+= Only the {0} end-of-life, vulnerable or outdated items are listed (all {1} including OK ones in the xlsx 'Tech stack' sheet).
+오프라인 번들 없음(지원 종료 목록의 대표 취약점만 판정)
+= No offline bundle (only representative vulnerabilities from the end-of-life list)
+기준일 {0} · {1} · 공지 {2}줄
+= As of {0} · {1} · {2} advisory lines
+ · 지난 번들 기준일 {0} 대비
+=  · compared with previous bundle as of {0}
+ · 예외 목록 {0}줄(만료 판정 {1})
+=  · exception list {0} lines (expiry checked {1})
+ · jar 해시 대응표 {0}개
+=  · jar hash map {0} entries
+알려진 취약점(CVE)
+= Known vulnerabilities (CVE)
+예외 처리된 취약점
+= Excepted vulnerabilities
+ · 모듈 {0}만
+=  · module {0} only
+ ({0}일 남음)
+=  ({0} days left)
+심각도
+= Severity
+승인자
+= Approver
+만료일
+= Expires
+사유
+= Reason
+ (artifactId 추정)
+=  (artifactId estimated)
+{0} 이상
+= {0} or later
+ [예외 만료 {0} · {1} — 재검토]
+=  [exception expired {0} · {1} — review again]
+고친 버전
+= Fixed version
+알려진 취약점
+= Known vulnerabilities
+지난 번들 대비 바뀐 취약점
+= Vulnerabilities changed since the previous bundle
+지난 번들 대비
+= Compared with previous bundle
+구분
+= Change
+새로 걸림
+= Newly matched
+바뀜
+= Changed
+해소
+= Resolved
+모름
+= Unknown
+구성 요소
+= Components
+메서드
+= Method
+SQL 이 읽고 쓰는 테이블
+= Tables read and written by SQL
+종류
+= Kind
+개수
+= Count
+연결 신뢰도
+= Link confidence
+시스템 구조
+= System structure
+공유
+= Shared
+거래
+= Transactions
+난이도
+= Difficulty
+연결 {0}개의 신뢰도
+= Confidence of {0} links
+낮음(후보)
+= Low (candidate)
+{0}개 · {1}%
+= {0} · {1}%
+현대화 난이도 공식
+= Modernization difficulty formula
+패턴 분류 기준
+= Pattern classification criteria
+용어
+= Term
+뜻
+= Meaning
+부록
+= Appendix
+결과서 기준
+= Report criteria
+소견 문구·중요도·등급 경계·현대화 단계 기준은 기본값 위에 은행 기준 파일({0})을 겹친 것이다. 판 {1} · 해시 {2}. 소견을 낼지와 그 안의 숫자·이름은 규칙이 정하고, 기준 파일은 싣는 말·중요도·경계만 바꾼다.
+= Finding wording, severities, grade boundaries and modernization phase criteria are the defaults overlaid with the bank's criteria files ({0}). Edition {1} · hash {2}. Whether a finding is raised and the numbers and names in it are decided by the rules; criteria files change only the wording, severities and boundaries.
+결과서 기준 변경
+= Report criteria changes
+기본값과 다른 항목만 싣는다. 키는 기준 파일의 키다.
+= Only items differing from the defaults are listed. Keys are the criteria file keys.
+키
+= Key
+기본값
+= Default
+적용값
+= Applied
+테이블까지 이어진 경로 없음
+= No path reaches a table
+맞는 패턴 없음
+= No matching pattern
+필수 단계 누락
+= Required step missing
+일치율 낮음
+= Low match rate
+위치
+= Location
+패턴
+= Pattern
+일치
+= Match
+테이블 CRUD
+= Table CRUD
+거래 목록
+= Transaction list
+거래 흐름
+= Transaction flows
+거래 {0}건을 한 줄씩 늘어놓지 않는다. 업무 묶음별 집계는 2장 '업무 묶음 한눈에', 거래별 목록은 xlsx '거래 목록' 시트에 있다.
+= The {0} transactions are not listed one per line. Per-group totals are in chapter 2 'Business groups at a glance' and the per-transaction list is in the xlsx 'Transaction list' sheet.
+패턴별 대표 흐름
+= Representative flow per pattern
+패턴마다 일치율이 가장 높은 거래 하나의 흐름이다(미분류는 하나). 거래별 흐름 전체는 xlsx '거래별 대표 흐름' 시트.
+= One flow per pattern, from the transaction with the highest match rate (one for unclassified). All per-transaction flows are in the xlsx 'Representative flow per transaction' sheet.
+{0} · 경로 {1}개
+= {0} · {1} paths
+{0} × 테이블 CRUD
+= {0} × table CRUD
+거래코드 × 테이블 CRUD
+= Transaction code × table CRUD
+테이블별 사용
+= Usage per table
+읽는 {0}
+= Reading {0}
+쓰는 {0}
+= Writing {0}
+쓰는 거래코드
+= Writing transaction codes
+데이터 접근(CRUD)
+= Data access (CRUD)
+{0} × 테이블 CRUD 매트릭스({0} {1} × 테이블 {2})는 본문에 싣지 않고 xlsx '{0} × 테이블 CRUD' 시트에 둔다. 본문은 테이블마다 몇 개 업무 묶음이 읽고 쓰는지를 센다 — 여러 묶음이 함께 쓰는 테이블은 업무 단위로 나누어 옮기기 어렵다.
+= The {0} × table CRUD matrix ({0} {1} × tables {2}) is not in the body but in the xlsx '{0} × table CRUD' sheet. The body counts how many business groups read and write each table — tables shared by several groups are hard to migrate one business unit at a time.
+쓰는 업무 묶음
+= Writing business groups
+쓰는 업무 묶음이 많은 순. 읽는·쓰는 = {0} 수.
+= Most writing business groups first. Reading/writing = number of {0}.
+{0} 외 {1}
+= {0} and {1} more
+이름
+= Name
+ · 빠른 성과
+=  · quick win
+거래별 난이도(현대화 순서)
+= Difficulty per transaction (modernization order)
+모듈별 난이도
+= Difficulty per module
+거래별 주요 근거
+= Main evidence per transaction
+평균 {0}점 · 최고 {1}점 · 거래 {2}
+= Avg {0} pts · max {1} pts · {2} transactions
+업무 묶음별 난이도(평균, 높은 순)
+= Difficulty per business group (average, highest first)
+거래별 난이도
+= Difficulty per transaction
+어려운 거래의 주요 근거
+= Main evidence for hard transactions
+ 총점 높은 순.
+=  Highest total first.
+총점
+= Total
+주요 항목
+= Main items
+비고
+= Note
+순서
+= Order
+최저~최고
+= Min-max
+현대화 단계
+= Modernization phases
+거래 수
+= Transactions
+거래(총점)
+= Transactions (total)
+없음
+= None
+경고
+= Warning
+위험도
+= Risk
+패턴별 거래 수
+= Transactions per pattern
+패턴 정의
+= Pattern definitions
+평균
+= Average
+검토 대상
+= To review
+거래 패턴
+= Transaction patterns
+검토 대상 거래
+= Transactions to review
+가까운 패턴
+= Nearest pattern
+일치율
+= Match rate
+관측 단계
+= Observed steps
+업무 묶음별 검토 대상
+= To review per business group
+{0}건 · {1}%
+= {0} · {1}%
+확정(실측)
+= Confirmed (measured)
+확정(문장)
+= Confirmed (statement)
+추정
+= Estimated

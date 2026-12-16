@@ -1,6 +1,10 @@
 package io.github.drsmin.sysmri.app.cli;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.model.CodeGraph;
+import io.github.drsmin.sysmri.core.mri.MriEnglish;
 import io.github.drsmin.sysmri.core.privacy.PiiDdl;
 import io.github.drsmin.sysmri.core.privacy.Privacy;
 import io.github.drsmin.sysmri.core.privacy.PrivacyMaps;
@@ -63,30 +67,47 @@ final class SastCommand {
       String summary) {}
 
   int run(Args a) throws IOException {
-    Report r = report(loader.load(a), a);
+    boolean en = CliLang.english(a);
+    CodeGraph g = loader.load(a);
+    Report r = en ? CliLang.direct(() -> report(g, a)) : report(g, a);
     String file = a.get("out");
     String format = a.get("format", file == null ? (a.flag("json") ? "json" : "md") : ext(file));
+    List<Sheet> sheets = CliLang.sheets(en, r.sheets());
+    String title = CliLang.text(en, r.title());
     byte[] body =
         switch (format) {
           case "json" -> Json.write(r.answer()).getBytes(StandardCharsets.UTF_8);
           case "md", "markdown" ->
-              SheetWriters.markdown(r.title(), r.sheets()).getBytes(StandardCharsets.UTF_8);
+              MriEnglish.render(en, () -> SheetWriters.markdown(title, sheets))
+                  .getBytes(StandardCharsets.UTF_8);
           case "xlsx" -> {
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
-            SheetWriters.xlsx(r.sheets(), buf);
+            SheetWriters.xlsx(sheets, buf);
             yield buf.toByteArray();
           }
           default -> throw new CliException("--format 은 md·xlsx·json 중 하나: " + format);
         };
     if (file == null) {
-      out.write(body);
+      SastCommand.print(out, body, format);
       out.flush();
     } else {
       Files.write(Path.of(file), body);
-      err.println("저장: " + file);
+      err.println(CliLang.saved(en, file));
     }
     err.println(r.summary());
     return a.flag("fail-on-high") && r.levels().getOrDefault("높음", 0L) > 0 ? HIGH_EXIT : 0;
+  }
+
+  /**
+   * 표준 출력으로 낼 때: 글(md·json)은 문자열로 찍어 콘솔 인코딩(stdout.encoding)을 따른다 — UTF-8 바이트를 그대로 쓰면 윈도우 CP949
+   * 콘솔에서 한글이 깨진다(12-16). xlsx 는 바이트 그대로.
+   */
+  static void print(PrintStream out, byte[] body, String format) throws IOException {
+    if ("xlsx".equals(format)) {
+      out.write(body);
+    } else {
+      out.print(new String(body, StandardCharsets.UTF_8));
+    }
   }
 
   private static Report report(CodeGraph g, Args a) throws IOException {
@@ -118,16 +139,11 @@ final class SastCommand {
         SastMaps.sheets(s),
         s.byLevel(),
         "코드 보안 점검",
-        "점검 파일 "
-            + s.files()
-            + "개 "
-            + s.scanned()
-            + " · 소견 "
-            + s.findings().size()
-            + "건 "
-            + s.byLevel()
-            + (s.hasTools() ? " · 도구별 " + s.byTool() + " · " + ExternalSast.summary(s) : "")
-            + (s.scannedAny() ? "" : " · 코드 보안 점검(D-119) 전 스냅샷이라 매퍼 ${} 만 봤다"));
+        f(
+                "점검 파일 {0}개 {1} · 소견 {2}건 {3}",
+                s.files(), s.scanned(), s.findings().size(), lv(s.byLevel()))
+            + (s.hasTools() ? " · " + f("도구별 {0} · {1}", s.byTool(), ExternalSast.summary(s)) : "")
+            + (s.scannedAny() ? "" : " · " + t("코드 보안 점검(D-119) 전 스냅샷이라 매퍼 ${} 만 봤다")));
   }
 
   /** {@code sysmri privacy}(D-120): {@code --kind}·원문 밖 {@code --ddl} 도 받는다. */
@@ -148,15 +164,10 @@ final class SastCommand {
         PrivacyMaps.sheets(p),
         p.byLevel(),
         "개인정보 흐름",
-        "개인정보 컬럼 "
-            + p.columns().size()
-            + "개 · 읽는 곳 "
-            + p.exposures().size()
-            + "곳 · 소견 "
-            + p.findings().size()
-            + "건 "
-            + p.byLevel()
-            + (p.scannedAny() ? "" : " · 개인정보 흐름 점검(D-120) 전 스냅샷이라 SQL·DDL 컬럼 흐름만 봤다"));
+        f(
+                "개인정보 컬럼 {0}개 · 읽는 곳 {1}곳 · 소견 {2}건 {3}",
+                p.columns().size(), p.exposures().size(), p.findings().size(), lv(p.byLevel()))
+            + (p.scannedAny() ? "" : " · " + t("개인정보 흐름 점검(D-120) 전 스냅샷이라 SQL·DDL 컬럼 흐름만 봤다")));
   }
 
   /** {@code sysmri batch}(D-121): {@code --batch-history} 실행 이력 CSV 를 겹친다. */
@@ -175,18 +186,17 @@ final class SastCommand {
         io.github.drsmin.sysmri.core.batch.BatchMaps.sheets(b),
         b.byLevel(),
         "배치·스케줄",
-        "배치 작업 "
-            + b.jobs().size()
-            + "개(시각 앎 "
-            + b.scheduled()
-            + ") · 선후 관계 "
-            + b.links().size()
-            + "쌍 · 소견 "
-            + b.findings().size()
-            + "건 "
-            + b.byLevel()
-            + (b.historyRuns() > 0 ? " · 실행 이력 " + b.historyRuns() + "건" : "")
-            + (b.historyUnmatched().isEmpty() ? "" : " · 이력에만 있는 작업 " + b.historyUnmatched()));
+        f(
+                "배치 작업 {0}개(시각 앎 {1}) · 선후 관계 {2}쌍 · 소견 {3}건 {4}",
+                b.jobs().size(),
+                b.scheduled(),
+                b.links().size(),
+                b.findings().size(),
+                lv(b.byLevel()))
+            + (b.historyRuns() > 0 ? " · " + f("실행 이력 {0}건", b.historyRuns()) : "")
+            + (b.historyUnmatched().isEmpty()
+                ? ""
+                : " · " + f("이력에만 있는 작업 {0}", b.historyUnmatched())));
   }
 
   /** {@code sysmri infra}(D-122): 인프라·설정 위험값. */
@@ -205,17 +215,14 @@ final class SastCommand {
         io.github.drsmin.sysmri.core.infra.InfraMaps.sheets(in),
         in.byLevel(),
         "인프라·설정",
-        "인프라 사실 "
-            + in.items().size()
-            + "개(컨테이너 "
-            + in.of(io.github.drsmin.sysmri.core.infra.Infra.CONTAINERS).size()
-            + " · 커넥션 풀 "
-            + in.of(io.github.drsmin.sysmri.core.infra.InfraFact.K_POOL).size()
-            + ") · 소견 "
-            + in.findings().size()
-            + "건 "
-            + in.byLevel()
-            + (in.skipped() > 0 ? " · 뺀 프로필·시험 설정 " + in.skipped() + "개" : ""));
+        f(
+                "인프라 사실 {0}개(컨테이너 {1} · 커넥션 풀 {2}) · 소견 {3}건 {4}",
+                in.items().size(),
+                in.of(io.github.drsmin.sysmri.core.infra.Infra.CONTAINERS).size(),
+                in.of(io.github.drsmin.sysmri.core.infra.InfraFact.K_POOL).size(),
+                in.findings().size(),
+                lv(in.byLevel()))
+            + (in.skipped() > 0 ? " · " + f("뺀 프로필·시험 설정 {0}개", in.skipped()) : ""));
   }
 
   /** {@code sysmri quality}(D-123): 코드 품질·테스트, {@code --coverage} 면 실측. */
@@ -236,22 +243,17 @@ final class SastCommand {
         io.github.drsmin.sysmri.core.quality.QualityMaps.sheets(q),
         q.byLevel(),
         "코드 품질·테스트",
-        "소스 파일 "
-            + q.summary().files()
-            + "개(시험 "
-            + q.summary().testFiles()
-            + ") · 거래 처리 메서드 "
-            + q.transactions().size()
-            + "개 중 시험 닿음 "
-            + q.testedTransactions()
-            + " · 중복 "
-            + q.summary().dupBlocks()
-            + "곳 · 소견 "
-            + q.findings().size()
-            + "건 "
-            + q.byLevel()
-            + (q.measured() ? " · 커버리지 " + q.coverage() : "")
-            + (q.empty() ? " · 코드 품질 분석(D-123) 전 스냅샷이라 사실이 없다" : ""));
+        f(
+                "소스 파일 {0}개(시험 {1}) · 거래 처리 메서드 {2}개 중 시험 닿음 {3} · 중복 {4}곳 · 소견 {5}건 {6}",
+                q.summary().files(),
+                q.summary().testFiles(),
+                q.transactions().size(),
+                q.testedTransactions(),
+                q.summary().dupBlocks(),
+                q.findings().size(),
+                lv(q.byLevel()))
+            + (q.measured() ? " · " + f("커버리지 {0}", q.coverage()) : "")
+            + (q.empty() ? " · " + t("코드 품질 분석(D-123) 전 스냅샷이라 사실이 없다") : ""));
   }
 
   /** {@code sysmri size}(D-128): 시스템 규모 — 소스량·기능 수·기능점수 근사. 소견이 없어 --fail-on-high 는 늘 0. */
@@ -270,21 +272,23 @@ final class SastCommand {
         io.github.drsmin.sysmri.core.size.SizeMaps.sheets(s),
         Map.of(),
         "시스템 규모",
-        "업무 파일 "
-            + s.files(io.github.drsmin.sysmri.core.size.SizeFact.MAIN)
-            + "개 · 코드 "
-            + c.code()
-            + "줄 · 주석 "
-            + c.comment()
-            + "줄 · 처리 단위 "
-            + s.units().size()
-            + " · 테이블 "
-            + s.data().size()
-            + " · 약 "
-            + s.fp()
-            + " FP(추정) · "
-            + io.github.drsmin.sysmri.core.size.SizeMaps.cost(s)
-            + (s.scanned() ? "" : " · 규모 측정(D-128) 전 스냅샷이라 줄 수가 없다"));
+        f(
+                "업무 파일 {0}개 · 코드 {1}줄 · 주석 {2}줄 · 처리 단위 {3} · 테이블 {4} · 약 {5} FP(추정) · {6}",
+                s.files(io.github.drsmin.sysmri.core.size.SizeFact.MAIN),
+                c.code(),
+                c.comment(),
+                s.units().size(),
+                s.data().size(),
+                s.fp(),
+                io.github.drsmin.sysmri.core.size.SizeMaps.cost(s))
+            + (s.scanned() ? "" : " · " + t("규모 측정(D-128) 전 스냅샷이라 줄 수가 없다")));
+  }
+
+  /** 중요도별 수 {높음=1, …}(영어 판이면 열쇠도 영어). */
+  static String lv(Map<String, Long> levels) {
+    return levels.entrySet().stream()
+        .map(e -> t(e.getKey()) + "=" + e.getValue())
+        .collect(java.util.stream.Collectors.joining(", ", "{", "}"));
   }
 
   /** {@code --coverage jacoco.xml,lcov.info}(D-123). 없으면 빈 것. */

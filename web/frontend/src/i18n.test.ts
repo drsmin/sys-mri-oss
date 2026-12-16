@@ -6,7 +6,7 @@ import { detectLang, tr } from "./i18n";
 
 const H = /[가-힣]/;
 /** 소스 원문(vite 가 글자 그대로 읽어 준다). */
-const SOURCES = import.meta.glob<string>(["./**/*.ts", "./**/*.tsx", "!./**/*.test.ts", "!./**/*.d.ts", "!./en.ts", "!./i18n.ts"], {
+const SOURCES = import.meta.glob<string>(["./**/*.ts", "./**/*.tsx", "!./**/*.test.ts", "!./**/*.d.ts", "!./en.ts", "!./en-later.ts", "!./i18n.ts"], {
   query: "?raw",
   import: "default",
   eager: true,

@@ -12,6 +12,7 @@ import io.github.drsmin.sysmri.core.query.CrudMatrix;
 import io.github.drsmin.sysmri.core.query.GraphQuery;
 import io.github.drsmin.sysmri.core.query.ImpactResult;
 import io.github.drsmin.sysmri.core.query.QueryOptions;
+import io.github.drsmin.sysmri.core.text.Tr;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -179,23 +180,23 @@ public final class ImpactReports {
       List<String> existing) {
     List<String> factors = new ArrayList<>();
     int risk = Math.min(30, 10 * screens.size());
-    factors.add("영향 화면 " + screens.size() + "개 (+" + risk + ")");
+    factors.add(Tr.f("영향 화면 {0}개 (+{1})", screens.size(), risk));
     if (item.crud().matches(".*[CUD].*")) {
       risk += 40;
-      factors.add("데이터 변경 " + item.crud() + " (+40)");
+      factors.add(Tr.f("데이터 변경 {0} (+40)", item.crud()));
     }
     List<String> irregular =
         screens.stream().filter(ImpactReport.Screen::irregular).map(s -> s.item().id()).toList();
     if (!irregular.isEmpty()) {
       risk += 20;
-      factors.add("비정형 거래 " + irregular.size() + "개 (+20)");
+      factors.add(Tr.f("비정형 거래 {0}개 (+20)", irregular.size()));
     }
     if (!mci.isEmpty()) {
       risk += 10;
-      factors.add("외부 연동 MCI " + mci + " (+10)");
+      factors.add(Tr.f("외부 연동 MCI {0} (+10)", mci));
     }
     if (item.candidate()) {
-      factors.add("근거가 후보(낮음) — 원문으로 먼저 확인");
+      factors.add(Tr.t("근거가 후보(낮음) — 원문으로 먼저 확인"));
     }
     String level = risk >= 50 ? "높음" : risk >= 30 ? "중간" : "낮음";
     List<String> scenarios = new ArrayList<>();
@@ -216,20 +217,23 @@ public final class ImpactReports {
 
   private static String scenario(ImpactReport.Screen s, ChangeImpact.Item tx, List<String> tables) {
     String where = s.item().name() + (s.url().isEmpty() ? "" : " (" + s.url() + ")");
-    String via = tx.id().equals(s.item().id()) ? "" : " 에서 " + tx.id() + " 실행";
     String what = actions(tx.crud());
+    String check = Tr.f("{0} 확인", what.isEmpty() ? Tr.t("결과") : what);
     String on = tables.isEmpty() ? "" : ": " + String.join(", ", tables);
-    return where + via + " → " + (what.isEmpty() ? "결과" : what) + " 확인" + on;
+    if (tx.id().equals(s.item().id())) {
+      return where + " → " + check + on;
+    }
+    return Tr.f("{0} 에서 {1} 실행", where, tx.id()) + " → " + check + on;
   }
 
   static String actions(String crud) {
     List<String> out = new ArrayList<>();
     for (char c : crud.toCharArray()) {
       switch (c) {
-        case 'C' -> out.add("등록");
-        case 'R' -> out.add("조회");
-        case 'U' -> out.add("변경");
-        case 'D' -> out.add("삭제");
+        case 'C' -> out.add(Tr.t("등록"));
+        case 'R' -> out.add(Tr.t("조회"));
+        case 'U' -> out.add(Tr.t("변경"));
+        case 'D' -> out.add(Tr.t("삭제"));
         default -> {}
       }
     }
@@ -260,25 +264,25 @@ public final class ImpactReports {
     List<String> out = new ArrayList<>();
     for (ChangeRequest r : requests) {
       if (!r.resolved()) {
-        out.add("추적 불가: " + r.spec() + " — " + r.note());
+        out.add(Tr.f("추적 불가: {0} — {1}", r.spec(), r.note()));
       }
     }
-    impact.unresolved().forEach(u -> out.add("추적 불가: " + u + " — 그래프에 없다"));
+    impact.unresolved().forEach(u -> out.add(Tr.f("추적 불가: {0} — 그래프에 없다", u)));
     long candidates =
         impact.screens().stream().filter(ChangeImpact.Item::candidate).count()
             + impact.transactions().stream().filter(ChangeImpact.Item::candidate).count()
             + impact.tables().stream().filter(ChangeImpact.Item::candidate).count()
             + impact.code().stream().filter(ChangeImpact.Item::candidate).count();
     if (candidates > 0) {
-      out.add("후보 " + candidates + "건: 근거가 약한(낮음) 경로로만 이어졌다 — 원문으로 확인한다");
+      out.add(Tr.f("후보 {0}건: 근거가 약한(낮음) 경로로만 이어졌다 — 원문으로 확인한다", candidates));
     }
     long irregular = screens.stream().filter(ImpactReport.Screen::irregular).count();
     if (irregular > 0) {
-      out.add("비정형 거래 " + irregular + "건: 표준 패턴과 다른 흐름이라 숨은 경로가 있을 수 있다");
+      out.add(Tr.f("비정형 거래 {0}건: 표준 패턴과 다른 흐름이라 숨은 경로가 있을 수 있다", irregular));
     }
     boolean anyResolved = requests.stream().anyMatch(ChangeRequest::resolved);
     if (anyResolved && impact.screens().isEmpty()) {
-      out.add("영향 화면이 없다: 배치·외부 호출만 있거나 그래프에서 흐름이 끊겼을 수 있다");
+      out.add(Tr.t("영향 화면이 없다: 배치·외부 호출만 있거나 그래프에서 흐름이 끊겼을 수 있다"));
     }
     return out;
   }

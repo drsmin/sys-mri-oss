@@ -1,5 +1,8 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.mri.MriReport.Block;
 import io.github.drsmin.sysmri.core.mri.MriReport.Cards;
 import io.github.drsmin.sysmri.core.mri.MriReport.Chapter;
@@ -46,11 +49,7 @@ final class MriSqlChapter {
         "measured",
         t.stats().isEmpty()
             ? ""
-            : " 실측 "
-                + (t.matched() + t.unmatched().size())
-                + "행 중 "
-                + t.matched()
-                + "행을 SQL 에 맞췄다.");
+            : f(" 실측 {0}행 중 {1}행을 SQL 에 맞췄다.", t.matched() + t.unmatched().size(), t.matched()));
     return k.finding(FINDING, high > 0 ? "high" : null, v);
   }
 
@@ -58,7 +57,7 @@ final class MriSqlChapter {
   static String certainty(SqlTuning t) {
     return t.byCertainty().entrySet().stream()
         .filter(e -> e.getValue() > 0)
-        .map(e -> e.getKey().label() + " " + e.getValue())
+        .map(e -> t(e.getKey().label()) + " " + e.getValue())
         .collect(Collectors.joining("·"));
   }
 
@@ -74,7 +73,7 @@ final class MriSqlChapter {
             .limit(max)
             .map(e -> e.getKey().title() + " " + e.getValue())
             .collect(Collectors.joining(", "));
-    return n.size() > max ? s + " 외 " + (n.size() - max) + "종" : s;
+    return n.size() > max ? f("{0} 외 {1}종", s, n.size() - max) : s;
   }
 
   private static Map<SqlRule, Long> byRule(SqlTuning t) {
@@ -98,7 +97,7 @@ final class MriSqlChapter {
     if (t.findings().isEmpty()) {
       MriChapters.text(b, k.text("sql.none"));
     } else {
-      findingBlocks(t, limit, top, k.voice().term("screen") + "·거래", b);
+      findingBlocks(t, limit, top, f("{0}·거래", t(k.voice().term("screen"))), b);
     }
     statsBlocks(t, limit, k, b);
     return new Chapter(TITLE, b);
@@ -110,15 +109,24 @@ final class MriSqlChapter {
     return new Cards(
         List.of(
             new Metric(
-                "튜닝 소견", t.findings().size() + "건", "SQL " + t.sqlsWithFindings() + "개", "base"),
-            new Metric("높음", lv.get("높음") + "건", "먼저 고칠 것", lv.get("높음") > 0 ? "high" : "low"),
-            new Metric("중간", lv.get("중간") + "건", "현대화 때 함께", lv.get("중간") > 0 ? "mid" : "low"),
+                "튜닝 소견",
+                f("{0}건", t.findings().size()),
+                f("SQL {0}개", t.sqlsWithFindings()),
+                "base"),
+            new Metric("높음", f("{0}건", lv.get("높음")), "먼저 고칠 것", lv.get("높음") > 0 ? "high" : "low"),
+            new Metric("중간", f("{0}건", lv.get("중간")), "현대화 때 함께", lv.get("중간") > 0 ? "mid" : "low"),
             new Metric(
-                Certainty.MEASURED.label(), cs.get(Certainty.MEASURED) + "건", "실측 근거", "base"),
+                Certainty.MEASURED.label(), f("{0}건", cs.get(Certainty.MEASURED)), "실측 근거", "base"),
             new Metric(
-                Certainty.STATEMENT.label(), cs.get(Certainty.STATEMENT) + "건", "원문에 있음", "base"),
+                Certainty.STATEMENT.label(),
+                f("{0}건", cs.get(Certainty.STATEMENT)),
+                "원문에 있음",
+                "base"),
             new Metric(
-                Certainty.INFERRED.label(), cs.get(Certainty.INFERRED) + "건", "확인 필요", "base")));
+                Certainty.INFERRED.label(),
+                f("{0}건", cs.get(Certainty.INFERRED)),
+                "확인 필요",
+                "base")));
   }
 
   private static void findingBlocks(SqlTuning t, int limit, int top, String who, List<Block> b) {
@@ -204,7 +212,7 @@ final class MriSqlChapter {
               String c =
                   by.entrySet().stream()
                       .sorted(Map.Entry.comparingByKey())
-                      .map(e -> e.getKey().label() + " " + e.getValue())
+                      .map(e -> t(e.getKey().label()) + " " + e.getValue())
                       .collect(Collectors.joining("·"));
               rows.add(
                   List.of(
@@ -272,7 +280,7 @@ final class MriSqlChapter {
       return "";
     }
     String s = es.stream().limit(3).collect(Collectors.joining(", "));
-    return es.size() > 3 ? s + " 외 " + (es.size() - 3) : s;
+    return es.size() > 3 ? f("{0} 외 {1}", s, es.size() - 3) : s;
   }
 
   private static List<List<String>> unmatchedRows(List<SqlStats.Row> rs) {

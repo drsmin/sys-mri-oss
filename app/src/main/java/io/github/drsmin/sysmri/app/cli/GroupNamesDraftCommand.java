@@ -2,6 +2,7 @@ package io.github.drsmin.sysmri.app.cli;
 
 import io.github.drsmin.sysmri.core.mri.MriGroupNames;
 import io.github.drsmin.sysmri.core.mri.MriInput;
+import io.github.drsmin.sysmri.core.text.Tr;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
@@ -78,18 +79,43 @@ final class GroupNamesDraftCommand {
     String rootArg = a.get("src") != null ? a.get("src") : a.get("root");
     Path root = rootArg == null ? null : Path.of(rootArg);
     Map<String, String> dict = dictionary(a.get("dict"));
-    String text = draft(MriGroupNames.folders(in), root, dict, a.get("date", today()));
+    boolean en = CliLang.english(a);
+    String date = a.get("date", today());
+    String text = CliLang.in(en, () -> draft(MriGroupNames.folders(in), root, dict, date));
+    text = en ? english(text) : text;
+
     String file = a.get("out");
     if (file == null) {
       out.print(text);
     } else {
       Files.writeString(Path.of(file), text, StandardCharsets.UTF_8);
-      err.println("저장: " + file + " (초안 — 확인·고친 뒤 status 줄을 지우고 --group-names 로 준다)");
+      err.println(
+          CliLang.text(en, "저장: " + file + " (초안 — 확인·고친 뒤 status 줄을 지우고 --group-names 로 준다)"));
     }
     if (root == null) {
-      err.println("주의: --src 또는 --root 가 없어 원문 단서(주석·Swagger·화면 제목) 없이 사전·폴더 이름만 썼다");
+      err.println(
+          CliLang.text(en, "주의: --src 또는 --root 가 없어 원문 단서(주석·Swagger·화면 제목) 없이 사전·폴더 이름만 썼다"));
     }
     return 0;
+  }
+
+  /**
+   * 영어 판(D-151): 주석과 줄 끝 주석만 영어로 바꾸고 {@code 폴더 = 업무명} 값(원문 단서)은 둔다. 초안 표시는 {@code draft}(읽을 때 초안과
+   * 같다).
+   */
+  static String english(String text) {
+    StringBuilder out = new StringBuilder();
+    for (String line : text.split("\n", -1)) {
+      if (line.startsWith("# ") && !line.startsWith("# ──")) {
+        line = "# " + CliLang.text(true, line.substring(2)); // 머리 설명(단서 줄은 이미 영어 낱말 + 원문)
+      } else if (line.startsWith("version = " + MriGroupNames.DRAFT + "@")) {
+        line = "version = draft@" + line.substring(line.indexOf('@') + 1);
+      } else if (line.equals("status = " + MriGroupNames.DRAFT)) {
+        line = "status = draft";
+      }
+      out.append(line).append('\n');
+    }
+    return out.substring(0, out.length() - 1);
   }
 
   private static String today() {
@@ -112,11 +138,10 @@ final class GroupNamesDraftCommand {
       Evidence e = evidence(f, root, dict);
       s.append('\n');
       s.append("# ── ")
-          .append(f.name())
-          .append(" · 거래 ")
-          .append(f.transactions())
-          .append(" · ")
-          .append(f.folder().isEmpty() ? "(폴더 없음)" : f.folder())
+          .append(
+              Tr.f(
+                  "{0} · 거래 {1} · {2}",
+                  f.name(), f.transactions(), f.folder().isEmpty() ? Tr.t("(폴더 없음)") : f.folder()))
           .append(" ──\n");
       for (String c : e.clues) {
         s.append("#   ").append(c).append('\n');
@@ -125,8 +150,8 @@ final class GroupNamesDraftCommand {
       s.append(key)
           .append(" = ")
           .append(e.candidate)
-          .append("   # 후보 근거: ")
-          .append(e.why)
+          .append("   # ")
+          .append(Tr.f("후보 근거: {0}", e.why))
           .append('\n');
     }
     return s.toString();
@@ -238,17 +263,17 @@ final class GroupNamesDraftCommand {
     }
     List<String> clues = new ArrayList<>();
     add(clues, "package-info: ", s.pkgInfo);
-    add(clues, "Swagger 태그: ", s.tags.isEmpty() ? null : top(s.tags, 3));
-    add(clues, "약어 사전: ", folderWord == null ? null : leaf + " → " + folderWord);
+    add(clues, Tr.t("Swagger 태그: "), s.tags.isEmpty() ? null : top(s.tags, 3));
+    add(clues, Tr.t("약어 사전: "), folderWord == null ? null : leaf + " → " + folderWord);
     add(
         clues,
-        "클래스: ",
+        Tr.t("클래스: "),
         classes.isEmpty() ? null : String.join(", ", classes) + (f.files().size() > 6 ? " …" : ""));
-    s.docs.stream().limit(4).forEach(d -> clues.add("설명: " + d));
-    add(clues, "API 설명: ", joined(s.ops));
-    add(clues, "주소: ", s.prefixes.isEmpty() ? null : top(s.prefixes, 3));
-    add(clues, "화면 제목: ", joined(s.titles));
-    add(clues, "자주 나온 낱말: ", s.words.isEmpty() ? null : top(s.words, 6));
+    s.docs.stream().limit(4).forEach(d -> clues.add(Tr.t("설명: ") + d));
+    add(clues, Tr.t("API 설명: "), joined(s.ops));
+    add(clues, Tr.t("주소: "), s.prefixes.isEmpty() ? null : top(s.prefixes, 3));
+    add(clues, Tr.t("화면 제목: "), joined(s.titles));
+    add(clues, Tr.t("자주 나온 낱말: "), s.words.isEmpty() ? null : top(s.words, 6));
     return clues;
   }
 
@@ -264,23 +289,23 @@ final class GroupNamesDraftCommand {
 
   private static Evidence choose(Scan s, String leaf, String folderWord, List<String> clues) {
     if (s.pkgInfo != null) {
-      return new Evidence(clean(s.pkgInfo), "package-info 설명", clues);
+      return new Evidence(clean(s.pkgInfo), Tr.t("package-info 설명"), clues);
     }
     if (!s.tags.isEmpty()) {
-      return new Evidence(topKey(s.tags), "Swagger 태그", clues);
+      return new Evidence(topKey(s.tags), Tr.t("Swagger 태그"), clues);
     }
     if (folderWord != null) {
-      return new Evidence(folderWord, "약어 사전", clues);
+      return new Evidence(folderWord, Tr.t("약어 사전"), clues);
     }
     if (!s.titles.isEmpty()) {
-      return new Evidence(s.titles.iterator().next(), "화면 제목", clues);
+      return new Evidence(s.titles.iterator().next(), Tr.t("화면 제목"), clues);
     }
     String best = topKey(s.words);
     if (best != null && s.words.get(best) >= 3) {
-      return new Evidence(best, "자주 나온 낱말(" + s.words.get(best) + "번)", clues);
+      return new Evidence(best, Tr.f("자주 나온 낱말({0}번)", s.words.get(best)), clues);
     }
-    clues.add("단서 없음 — 업무명을 직접 적는다");
-    return new Evidence(leaf, "없음(폴더 이름 그대로)", clues);
+    clues.add(Tr.t("단서 없음 — 업무명을 직접 적는다"));
+    return new Evidence(leaf, Tr.t("없음(폴더 이름 그대로)"), clues);
   }
 
   /** 클래스(또는 package-info) 설명의 첫 문장. */

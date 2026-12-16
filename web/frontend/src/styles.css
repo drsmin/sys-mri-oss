@@ -1,3 +1,4 @@
+/* 글자 크기는 12·14·16·20·26 다섯 단계만 쓴다(D-146). 11px 한글은 맑은 고딕에서 흐리다. */
 :root {
   --bg: #f5f6f8;
   --panel: #ffffff;
@@ -13,6 +14,11 @@
   --ok: #2f7d4f;
   --ok-soft: #e5f4ea;
   --radius: 8px;
+  /* 고정폭(D-146): 라틴은 OS 고정폭, 한글은 본문과 같은 글꼴로 떨어지게 순서를 못 박는다(D2Coding 은 깔려 있을 때만) */
+  --mono: "D2Coding", Consolas, "SFMono-Regular", Menlo, "DejaVu Sans Mono", "Liberation Mono", "Pretendard Variable", "Malgun Gothic", monospace;
+  --on-accent: #ffffff;
+  --accent-hover: #255bc0;
+  --on-bad: #ffffff;
   --ink-2: #3b4456;
   --panel-2: #fafbfc;
   --hover: #f3f5f8;
@@ -57,7 +63,8 @@ a:hover {
 button,
 .button,
 select,
-input {
+input,
+textarea {
   font: inherit;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -76,7 +83,7 @@ button:hover,
 }
 code,
 .mono {
-  font-family: "D2Coding", Consolas, "SFMono-Regular", Menlo, monospace;
+  font-family: var(--mono);
 }
 .muted {
   color: var(--muted);
@@ -133,8 +140,26 @@ code,
 }
 .topbar nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  flex-wrap: nowrap;
+  gap: 2px;
+  min-width: 0;
+}
+/* 좁은 폭(D-146): 메뉴 한 줄을 지키려고 덜 중요한 것부터 숨긴다 */
+@media (max-width: 1100px) {
+  .topbar .snapshot,
+  .nav-cur {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .topbar {
+    gap: 8px;
+    padding: 0 10px;
+  }
+  .topbar nav a,
+  .topbar nav .nav-group summary {
+    padding: 7px 6px;
+  }
 }
 .topbar nav a,
 .topbar nav summary {
@@ -200,7 +225,21 @@ main {
 .cols.wide-left {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
+/* 표 + 오른쪽 상세(D-146): 아무것도 안 골랐을 땐 표에 자리를 몰아 준다 */
+.cols.main-side {
+  grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+}
+.cols.main-side.idle {
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+.table-wrap.tall {
+  max-height: calc(100vh - 230px);
+}
 @media (max-width: 1100px) {
+  .cols.main-side,
+  .cols.main-side.idle {
+    grid-template-columns: 1fr;
+  }
   .cols.wide-left {
     grid-template-columns: 1fr;
   }
@@ -219,12 +258,12 @@ main {
   margin-bottom: 10px;
 }
 .card h2 {
-  font-size: 15px;
+  font-size: 16px;
   margin: 0;
   flex: 1 0 auto;
 }
 .card h3 {
-  font-size: 13px;
+  font-size: 14px;
   margin: 8px 0;
   color: var(--muted);
 }
@@ -250,10 +289,10 @@ main {
 }
 .toolbar .title {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
 }
 .summary-line {
-  font-size: 15px;
+  font-size: 16px;
 }
 .hint {
   margin-top: 10px;
@@ -303,7 +342,7 @@ a.kpi:hover {
 /* 배지 */
 .badge {
   display: inline-block;
-  font-size: 11px;
+  font-size: 12px;
   padding: 1px 7px;
   border-radius: 999px;
   background: var(--chip);
@@ -357,7 +396,7 @@ a.kpi:hover {
 .badge.tx {
   background: #18202c;
   color: #fff;
-  font-family: Consolas, monospace;
+  font-family: var(--mono);
 }
 
 /* 표 */
@@ -406,7 +445,7 @@ tr.selected td {
   background: none;
   padding: 0;
   color: var(--accent);
-  font-family: Consolas, "SFMono-Regular", monospace;
+  font-family: var(--mono);
   font-size: 12px;
   text-align: left;
   word-break: break-all;
@@ -531,7 +570,7 @@ tr.selected td {
   bottom: 8px;
   display: flex;
   gap: 14px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   background: var(--overlay);
   padding: 3px 8px;
@@ -580,9 +619,9 @@ ol.hops li {
   padding: 2px 0;
 }
 .hop-kind {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
-  font-family: Consolas, monospace;
+  font-family: var(--mono);
   min-width: 72px;
 }
 
@@ -607,7 +646,7 @@ ol.hops li {
   font-size: 12px;
 }
 .stage {
-  font-family: Consolas, monospace;
+  font-family: var(--mono);
   font-size: 12px;
   padding: 3px 8px;
   border-radius: 6px;
@@ -646,7 +685,7 @@ ol.hops li {
 .searchbar button {
   padding: 9px 18px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 ul.hits {
@@ -664,7 +703,7 @@ ul.hits li.selected {
   background: var(--accent-soft);
 }
 .snippet {
-  font-family: Consolas, monospace;
+  font-family: var(--mono);
   font-size: 12px;
   background: var(--panel-2);
   padding: 4px 6px;
@@ -704,7 +743,7 @@ mark {
   align-items: flex-start;
 }
 .eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .path {
@@ -719,7 +758,7 @@ pre.code {
   color: #d8dee9;
   border-radius: 6px;
   padding: 8px 0;
-  font-family: "D2Coding", Consolas, "SFMono-Regular", Menlo, monospace;
+  font-family: var(--mono);
   font-size: 12px;
   line-height: 1.55;
 }
@@ -769,10 +808,14 @@ table.grid td.mono.small {
   grid-template-columns: 1fr 300px;
   gap: 12px;
 }
+::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
 .report-input textarea {
   width: 100%;
-  font-family: Consolas, "D2Coding", monospace;
-  font-size: 13px;
+  font-family: var(--mono);
+  font-size: 14px;
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -795,11 +838,12 @@ table.grid td.mono.small {
 button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
 }
 button.primary:hover {
-  background: #255bc0;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 button.link {
   border: none;
@@ -836,7 +880,7 @@ ul.plain {
   padding-left: 14px;
 }
 .crud {
-  font-family: Consolas, monospace;
+  font-family: var(--mono);
   font-weight: 700;
   letter-spacing: 1px;
 }
@@ -963,7 +1007,7 @@ table.heatmap tr.on td.sticky-col {
 /* 취약점 심각도(D-066) */
 .sev-CRITICAL {
   background: var(--bad);
-  color: #fff;
+  color: var(--on-bad);
   font-weight: 700;
 }
 .sev-HIGH {
@@ -1027,7 +1071,7 @@ table.heatmap tr.on td.sticky-col {
 }
 .exc-grid input,
 .exc-grid select {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink);
 }
 .exc-grid input[readonly] {
@@ -1036,11 +1080,6 @@ table.heatmap tr.on td.sticky-col {
 .exc-buttons {
   display: flex;
   gap: 8px;
-}
-button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
 }
 button.danger {
   color: var(--bad);
@@ -1093,7 +1132,7 @@ button.small {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .login-brand {
   color: var(--ink);
@@ -1109,7 +1148,7 @@ table.grid th.num {
 }
 button.active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 details.card > summary {
@@ -1199,6 +1238,32 @@ details.card > summary {
   color: #8a94a3;
   font-style: italic;
 }
+/* 소견 표(D-146): 좁은 폭에서 열이 한 글자 폭으로 줄지 않게 바닥 폭을 두고, 넘치면 감싸개가 가로로 민다 */
+table.grid.findings {
+  min-width: 1080px;
+}
+td.f-target {
+  min-width: 150px;
+  max-width: 220px;
+}
+td.f-evidence {
+  min-width: 220px;
+  max-width: 340px;
+  word-break: break-all;
+}
+td.f-advice {
+  min-width: 260px;
+}
+.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: pointer;
+}
+.clamp.open {
+  display: block;
+}
 td.finding-title {
   min-width: 150px;
 }
@@ -1220,6 +1285,10 @@ td.finding-title .mono {
   --line: #2c3542;
   --accent: #6ea2ff;
   --accent-soft: #1b2a45;
+  /* D-146: 밝은 파랑·빨강 위 흰 글자는 대비 2.5:1 → 짙은 글자 */
+  --on-accent: #0b1220;
+  --accent-hover: #8fb8ff;
+  --on-bad: #1a0805;
   --warn: #f0a54a;
   --warn-soft: #3a2a12;
   --warn-ink: #f6c98a;
@@ -1259,8 +1328,10 @@ td.finding-title .mono {
   background: transparent;
   color: #c9d3e1;
   border-color: #2d3a4f;
-  padding: 2px 8px;
-  font-size: 12px;
+  padding: 4px 8px;
+  min-width: 32px;
+  min-height: 30px;
+  font-size: 14px;
 }
 .theme-lang button:hover {
   color: #fff;
@@ -1298,7 +1369,7 @@ td.finding-title .mono {
 .run-path {
   flex: 1;
   min-width: 240px;
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--mono);
 }
 .run-field {
   display: flex;
@@ -1334,7 +1405,7 @@ input.invalid {
 .run-files .chip {
   border: 1px solid var(--line);
   cursor: pointer;
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--mono);
   font-size: 12px;
 }
 .run-checks,
@@ -1356,7 +1427,7 @@ input.invalid {
   cursor: pointer;
 }
 .run-hint {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   background: var(--chip);
   border-radius: 4px;
@@ -1450,7 +1521,7 @@ button.primary.big {
   display: block;
   white-space: pre-wrap;
   word-break: break-all;
-  font-size: 11px;
+  font-size: 12px;
   background: var(--panel-2);
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -1526,6 +1597,7 @@ button.primary.big {
 }
 .run-entry .badge {
   margin-left: 6px;
+}
 /* 사람별 기여 요약(D-138): 누르면 정렬하는 열 머리 · 합계 줄 */
 th.clickable {
   cursor: pointer;
@@ -1534,4 +1606,95 @@ th.clickable {
 table.grid tfoot td {
   font-weight: 600;
   border-top: 2px solid var(--line, #ccc);
+}
+
+/* 규칙 판 칩(D-146): 긴 판 문자열은 말풍선으로 */
+.chip-rules {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--chip);
+  border-radius: 10px;
+  padding: 1px 8px;
+  cursor: help;
+  white-space: nowrap;
+}
+.zero-patterns > summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+.zero-patterns[open] > summary {
+  margin-bottom: 6px;
+}
+
+/* 빈 상태(D-146): 점선 상자 한 줄 대신 아이콘·제목·할 일·접힌 자세히 */
+.empty-state {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+}
+.empty-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+.empty-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 2px;
+}
+.empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.empty-hint {
+  color: var(--ink-2);
+}
+.empty-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.empty-detail {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.empty-detail > summary {
+  cursor: pointer;
+}
+.empty-detail > div {
+  margin-top: 6px;
+  line-height: 1.6;
+}
+/* 빈 데이터면 내보내기 단추를 끈다 */
+.stack-v:has(.empty-state) .export-btn {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+/* 경로 앞 줄임(D-146): rtl 로 왼쪽을 말줄임하고, bdi 로 글자 순서는 그대로 */
+.path-tail {
+  direction: rtl;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+td .path-tail {
+  max-width: 280px;
 }

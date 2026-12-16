@@ -16,7 +16,7 @@ import { DataTable } from "../components/DataTable";
 import { GraphView } from "../components/GraphView";
 import { pathIds, toElements } from "../graph";
 import { go, href } from "../router";
-import { Card, ConfBadge, Loc, Status, useLoad } from "../ui";
+import { Card, ConfBadge, EmptyState, Loc, Status, useLoad } from "../ui";
 
 export interface ReportParams {
   changes?: string;
@@ -73,7 +73,7 @@ export function Report(p: ReportParams) {
             onChange={(e) => setText(e.target.value)}
             rows={4}
             spellCheck={false}
-            placeholder={"column:TB_ACCOUNT.BALANCE\ntable:TB_FEE_RULE\nAccountServiceImpl#getAccountList\nurl:/account/list.do\ntx:AC0101\nfile:bank-core/src/main/resources/mci/layout/ACC0102.xml"}
+            placeholder={tr("예시 — 한 줄에 하나:") + "\ncolumn:TB_ACCOUNT.BALANCE\ntable:TB_FEE_RULE\nAccountServiceImpl#getAccountList\nurl:/account/list.do\ntx:AC0101\nfile:bank-core/src/main/resources/mci/layout/ACC0102.xml"}
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) submit();
             }}
@@ -99,7 +99,7 @@ export function Report(p: ReportParams) {
           </div>
         </div>
       </Card>
-      {!key && <div className="notice">{tr("변경(컬럼·테이블·메서드·URL·거래코드·파일)을 적거나 git 커밋 두 개를 넣고 \"리포트 만들기\"를 누른다.")}</div>}
+      {!key && <EmptyState icon="✎" title={tr("변경(컬럼·테이블·메서드·URL·거래코드·파일)을 적거나 git 커밋 두 개를 넣고 \"리포트 만들기\"를 누른다.")} />}
       <Status state={report} />
       {r && (
         <>

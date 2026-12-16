@@ -2,6 +2,7 @@ package io.github.drsmin.sysmri.app.cli;
 
 import io.github.drsmin.sysmri.agent.sqlfix.SqlSuggestionMaps;
 import io.github.drsmin.sysmri.core.model.CodeGraph;
+import io.github.drsmin.sysmri.core.mri.MriEnglish;
 import io.github.drsmin.sysmri.core.mri.MriReports;
 import io.github.drsmin.sysmri.core.query.CrudMatrix;
 import io.github.drsmin.sysmri.core.query.GraphQuery;
@@ -127,6 +128,7 @@ final class SqlTuningCommand {
     String file = a.get("out");
     String format = a.get("format", file == null ? (a.flag("json") ? "json" : "md") : ext(file));
     List<Sheet> sheets = new ArrayList<>(SqlTuningMaps.sheets(t));
+    boolean en = CliLang.english(a);
     if (llm != null) {
       sheets.add(1, SqlSuggestionMaps.sheet(llm.suggestions(), llm.model(), llm.setup()));
     }
@@ -134,32 +136,39 @@ final class SqlTuningCommand {
         switch (format) {
           case "json" -> Json.write(answer).getBytes(StandardCharsets.UTF_8);
           case "md", "markdown" ->
-              SheetWriters.markdown("SQL 튜닝 포인트", sheets).getBytes(StandardCharsets.UTF_8);
+              MriEnglish.render(
+                      en,
+                      () ->
+                          SheetWriters.markdown(
+                              CliLang.text(en, "SQL 튜닝 포인트"), CliLang.sheets(en, sheets)))
+                  .getBytes(StandardCharsets.UTF_8);
           case "xlsx" -> {
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
-            SheetWriters.xlsx(sheets, buf);
+            SheetWriters.xlsx(CliLang.sheets(en, sheets), buf);
             yield buf.toByteArray();
           }
           default -> throw new CliException("--format 은 md·xlsx·json 중 하나: " + format);
         };
     if (file == null) {
-      out.write(body);
+      SastCommand.print(out, body, format);
       out.flush();
     } else {
       Files.write(Path.of(file), body);
-      err.println("저장: " + file);
+      err.println(CliLang.saved(en, file));
     }
     err.println(
-        "SQL "
-            + t.queries()
-            + "개 · 소견 "
-            + t.findings().size()
-            + "건 "
-            + t.byLevel()
-            + (t.stats().isEmpty()
-                ? ""
-                : " · 실측 " + t.matched() + "행 맞춤, " + t.unmatched().size() + "행 못 맞춤")
-            + (t.ddl().isEmpty() ? "" : " · DDL " + t.ddl())
+        CliLang.text(
+                en,
+                "SQL "
+                    + t.queries()
+                    + "개 · 소견 "
+                    + t.findings().size()
+                    + "건 "
+                    + CliLang.levels(en, t.byLevel())
+                    + (t.stats().isEmpty()
+                        ? ""
+                        : " · 실측 " + t.matched() + "행 맞춤, " + t.unmatched().size() + "행 못 맞춤")
+                    + (t.ddl().isEmpty() ? "" : " · DDL " + t.ddl()))
             + SqlTuningLlm.summary(llm));
     return 0;
   }

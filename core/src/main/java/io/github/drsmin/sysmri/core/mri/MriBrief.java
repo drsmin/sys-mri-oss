@@ -1,5 +1,8 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.difficulty.TransactionScore;
 import io.github.drsmin.sysmri.core.mri.MriReport.Block;
 import io.github.drsmin.sysmri.core.mri.MriReport.Heading;
@@ -58,23 +61,20 @@ final class MriBrief {
     String example = names.isEmpty() ? "" : g.where(names.get(0));
     MriChapters.text(
         b,
-        "거래 "
-            + Math.max(c.transactions().size(), scores.size())
-            + "건을 업무 묶음 "
-            + names.size()
-            + "개로 모았다. 묶음은 진입점 파일의 폴더(패키지)로 나눈다"
-            + (example.isEmpty() ? "" : "(예: " + names.get(0) + " = " + example + ")")
+        f(
+                "거래 {0}건을 업무 묶음 {1}개로 모았다. 묶음은 진입점 파일의 폴더(패키지)로 나눈다",
+                Math.max(c.transactions().size(), scores.size()), names.size())
+            + (example.isEmpty() ? "" : f("(예: {0} = {1})", names.get(0), example))
             + (g.applied().isEmpty()
                 ? ""
-                : ". 업무명은 대응표 "
-                    + k.groupNames().version()
-                    + (k.groupNames().draft() ? "(확인 전 초안)" : "")
-                    + " 그대로이고 표에 없는 묶음은 폴더 이름이다(부록 '업무명 대응표')")
-            + ". 거래 수가 많은 묶음부터, 평균·최고는 현대화 난이도 점수다. 거래별 목록은 xlsx '거래 목록'·'거래별 난이도' 시트.");
+                : f(
+                    ". 업무명은 대응표 {0}{1} 그대로이고 표에 없는 묶음은 폴더 이름이다(부록 '업무명 대응표')",
+                    k.groupNames().version(), k.groupNames().draft() ? t("(확인 전 초안)") : ""))
+            + t(". 거래 수가 많은 묶음부터, 평균·최고는 현대화 난이도 점수다. 거래별 목록은 xlsx '거래 목록'·'거래별 난이도' 시트."));
     b.addAll(
         MriChapters.brief(
             "업무 묶음",
-            "검토 대상 = 패턴과 어긋나 사람이 볼 거래. 쓰는 테이블 = 생성·변경·삭제하는 테이블 수. 고난도 = " + k.gradeHigh() + "점 이상.",
+            f("검토 대상 = 패턴과 어긋나 사람이 볼 거래. 쓰는 테이블 = 생성·변경·삭제하는 테이블 수. 고난도 = {0}점 이상.", k.gradeHigh()),
             List.of("업무 묶음", "거래", "패턴", "검토 대상", "쓰는 테이블", "평균", "최고", "고난도", "빠른 성과"),
             rows,
             limit,
@@ -132,7 +132,7 @@ final class MriBrief {
     }
     b.add(
         MriChapters.table(
-            "어려운 거래 상위 " + hr.size(),
+            f("어려운 거래 상위 {0}", hr.size()),
             "현대화에 가장 손이 많이 갈 거래. 전체 순위는 xlsx '거래별 난이도' 시트.",
             List.of(screen, "업무 묶음", "총점", "주요 항목"),
             hr,
@@ -148,9 +148,8 @@ final class MriBrief {
     if (!qr.isEmpty()) {
       b.add(
           MriChapters.table(
-              "빠른 성과 후보 상위 "
-                  + qr.size()
-                  + (quick.size() > qr.size() ? " (전체 " + quick.size() + "건)" : ""),
+              f("빠른 성과 후보 상위 {0}", qr.size())
+                  + (quick.size() > qr.size() ? f(" (전체 {0}건)", quick.size()) : ""),
               "먼저 옮겨 절차를 굳히기 좋은 쉬운 거래(현대화 순서).",
               List.of("순서", screen, "업무 묶음", "총점"),
               qr,
@@ -197,7 +196,7 @@ final class MriBrief {
           worst = i;
         }
       }
-      String fx = fixed.isEmpty() ? "-" : fixed + " 이상" + (unfixed ? " (일부 고친 판 없음)" : "");
+      String fx = fixed.isEmpty() ? "-" : f("{0} 이상", fixed) + (unfixed ? t(" (일부 고친 판 없음)") : "");
       return new Lib(vs.get(0).match().coord(), vs.get(0).match().version(), counts, fx, worst);
     }
   }
@@ -233,11 +232,9 @@ final class MriBrief {
     b.addAll(
         MriChapters.brief(
             "라이브러리별 취약점",
-            "공지 "
-                + advisories
-                + "건을 라이브러리 "
-                + rows.size()
-                + "개로 모았다. 모두 고친 버전 = 그 라이브러리의 공지를 다 고치는 가장 낮은 버전.",
+            f(
+                "공지 {0}건을 라이브러리 {1}개로 모았다. 모두 고친 버전 = 그 라이브러리의 공지를 다 고치는 가장 낮은 버전.",
+                advisories, rows.size()),
             List.of("최고 심각도", "라이브러리", "버전", "치명", "높음", "중간·낮음", "모두 고친 버전"),
             rows,
             Math.min(MriDetail.TOP * 2, limit),
@@ -258,9 +255,9 @@ final class MriBrief {
     String s =
         es.stream()
             .limit(max)
-            .map(e -> e.getKey() + " " + e.getValue())
+            .map(e -> t(e.getKey()) + " " + e.getValue())
             .collect(Collectors.joining(" · "));
-    return es.size() > max ? s + " 외" : s;
+    return es.size() > max ? f("{0} 외", s) : s;
   }
 
   private static String factors(TransactionScore t, int max) {
@@ -268,7 +265,7 @@ final class MriBrief {
         .filter(f -> f.points() > 0)
         .sorted((a, b) -> Integer.compare(b.points(), a.points()))
         .limit(max)
-        .map(f -> f.label() + " " + f.count())
+        .map(f -> t(f.label()) + " " + f.count())
         .collect(Collectors.joining(", "));
   }
 }

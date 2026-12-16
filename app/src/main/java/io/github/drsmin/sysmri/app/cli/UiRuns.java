@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -42,6 +43,11 @@ final class UiRuns implements Launcher, AutoCloseable {
   }
 
   private static final int LOG_LINES = 400;
+
+  /** 실패하면 한 번 더 해 보는 단계(선택 단계만 — 필수 단계 실패는 그대로 멈춘다). */
+  private static final Set<String> RETRY = Set.of("contrib");
+
+  private static final long RETRY_WAIT_MS = 2000;
   private static final int KEEP_JOBS = 20;
 
   private final UiWorkspace ws;
@@ -79,7 +85,7 @@ final class UiRuns implements Launcher, AutoCloseable {
   }
 
   private static final class StepRun {
-    final UiPlan.Step step;
+    volatile UiPlan.Step step;
     volatile State state = State.QUEUED;
     volatile Instant started;
     volatile Instant finished;
@@ -339,11 +345,14 @@ final class UiRuns implements Launcher, AutoCloseable {
         s.state = job.cancelled ? State.CANCELLED : State.SKIPPED;
         continue;
       }
-      ok = runStep(job, s);
+      ok = runWithRetry(job, s);
       if (ok && "analyze".equals(s.step.key())) {
         ok = publish(job, false);
       } else if ("contrib".equals(s.step.key())) {
         publish(job, s.state == State.DONE);
+        if (s.state != State.DONE) {
+          withoutHistory(job);
+        }
       }
     }
     if (ok && !job.cancelled) {
@@ -355,6 +364,63 @@ final class UiRuns implements Launcher, AutoCloseable {
         "── "
             + (job.state == State.DONE ? "끝" : job.state.name().toLowerCase(Locale.ROOT))
             + " ──");
+  }
+
+  /** 형상 이력은 한 번씩 까닭 없이 실패할 때가 있다(12-16 윈도우, 다시 돌리면 성공) — {@link #RETRY} 단계는 한 번 더 해 본다. */
+  private boolean runWithRetry(Job job, StepRun s) {
+    boolean ok = runStep(job, s);
+    if (RETRY.contains(s.step.key()) && s.state == State.WARNED && !job.cancelled) {
+      job.line("한 번 더 시도: " + s.step.label());
+      sleep(RETRY_WAIT_MS);
+      ok = runStep(job, s);
+    }
+    return ok;
+  }
+
+  private static void sleep(long ms) {
+    try {
+      Thread.sleep(ms);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
+  }
+
+  /**
+   * 기여도 단계가 실패(경고)하면 이력 파일이 생기지 않는다. 뒤 단계(결과서)가 그 없는 {@code --git-history} 를 받으면 "형상 이력 파일이 없다"로
+   * 결과서가 전부 실패하므로, 남은 단계는 {@code --no-git} 으로 바꿔 기여도 없이 만든다(결과서 담당자 장에 까닭이 남는다).
+   */
+  private void withoutHistory(Job job) {
+    Path h = UiPlan.history(ws, job.plan.id(), job.plan.snapshot());
+    if (Files.isRegularFile(h)) {
+      return;
+    }
+    boolean changed = false;
+    for (StepRun r : job.steps) {
+      if (r.state != State.QUEUED) {
+        continue;
+      }
+      List<String> argv = noHistory(r.step.argv(), h.toString());
+      if (argv != r.step.argv()) {
+        UiPlan.Step st = r.step;
+        r.step = new UiPlan.Step(st.key(), st.label(), argv, st.stdout(), st.optional(), st.env());
+        changed = true;
+      }
+    }
+    if (changed) {
+      job.line("형상 이력을 모으지 못해 남은 단계는 기여도 없이(--no-git) 만든다 — 까닭은 위 기여도 단계 로그");
+    }
+  }
+
+  /** {@code --git-history <h>} 를 {@code --no-git} 으로. 없으면 같은 목록을 그대로 돌려준다. */
+  static List<String> noHistory(List<String> argv, String h) {
+    int i = argv.indexOf("--git-history");
+    if (i < 0 || i + 1 >= argv.size() || !argv.get(i + 1).equals(h)) {
+      return argv;
+    }
+    List<String> a = new ArrayList<>(argv.subList(0, i));
+    a.add("--no-git");
+    a.addAll(argv.subList(i + 2, argv.size()));
+    return List.copyOf(a);
   }
 
   private static State end(Job job, boolean ok) {

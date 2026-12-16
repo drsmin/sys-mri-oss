@@ -5,7 +5,7 @@ import { api, type FindResult, type TraceResult } from "../api";
 import { GraphView } from "../components/GraphView";
 import { toElements } from "../graph";
 import { go, href } from "../router";
-import { Card, ConfBadge, Loc, Status, useLoad, useOpenSource } from "../ui";
+import { Card, ConfBadge, EmptyState, Loc, PathTail, Status, useLoad, useOpenSource } from "../ui";
 
 export function Flow({ entry, minConfidence }: { entry?: string; minConfidence: string }) {
   const entries = useLoad("entries", () => api<FindResult>("nodes", { kind: "ENTRYPOINT", limit: 500 }));
@@ -38,14 +38,14 @@ export function Flow({ entry, minConfidence }: { entry?: string; minConfidence: 
             <li key={n.id}>
               <a className={n.id === entry ? "active" : undefined} href={href("flow", { entry: n.id, min: minConfidence })}>
                 <div>{n.name}</div>
-                <div className="muted small mono">{n.id.replace(/^[a-z]+:/, "")}</div>
+                <PathTail text={n.id.replace(/^[a-z]+:/, "")} />
               </a>
             </li>
           ))}
         </ul>
       </aside>
       <div className="stack-v grow">
-        {!entry && <div className="notice">{tr("왼쪽에서 화면을 고르면 테이블까지 흐름을 그린다.")}</div>}
+        {!entry && <EmptyState icon="←" title={tr("왼쪽에서 화면을 고르면 테이블까지 흐름을 그린다.")} />}
         {entry && (
           <>
             <div className="toolbar">

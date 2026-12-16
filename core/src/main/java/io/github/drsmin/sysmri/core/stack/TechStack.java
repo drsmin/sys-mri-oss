@@ -3,6 +3,7 @@ package io.github.drsmin.sysmri.core.stack;
 import io.github.drsmin.sysmri.core.model.CodeGraph;
 import io.github.drsmin.sysmri.core.model.CodeNode;
 import io.github.drsmin.sysmri.core.model.NodeKind;
+import io.github.drsmin.sysmri.core.text.Tr;
 import io.github.drsmin.sysmri.core.vuln.Advisory;
 import io.github.drsmin.sysmri.core.vuln.BomTable;
 import io.github.drsmin.sysmri.core.vuln.JarHashes;
@@ -249,26 +250,24 @@ public final class TechStack {
     }
     List<String> shown = ids.stream().limit(3).toList();
     StringBuilder note =
-        new StringBuilder("알려진 취약점 ")
-            .append(ids.size())
-            .append("건(최고 ")
-            .append(hit.get(0).match().advisory().severity())
-            .append(") ")
-            .append(String.join("·", shown));
+        new StringBuilder(
+            Tr.f(
+                "알려진 취약점 {0}건(최고 {1}) {2}",
+                ids.size(), hit.get(0).match().advisory().severity(), String.join("·", shown)));
     if (ids.size() > shown.size()) {
-      note.append(" 외 ").append(ids.size() - shown.size());
+      note.append(Tr.f(" 외 {0}", ids.size() - shown.size()));
     }
     if (!fixAll.isEmpty()) {
-      note.append(" · 모두 고친 버전 ").append(fixAll).append(" 이상");
+      note.append(Tr.f(" · 모두 고친 버전 {0} 이상", fixAll));
     }
     if (!exact) {
-      note.append(" · groupId 없이 artifactId 로 추정");
+      note.append(Tr.t(" · groupId 없이 artifactId 로 추정"));
     }
     if (excepted > 0) {
-      note.append(" · 예외 처리 ").append(excepted).append("건 뺌");
+      note.append(Tr.f(" · 예외 처리 {0}건 뺌", excepted));
     }
     if (!asOf.isEmpty()) {
-      note.append(" · 취약점 데이터 기준일 ").append(asOf);
+      note.append(Tr.f(" · 취약점 데이터 기준일 {0}", asOf));
     }
     return Optional.of(new EolStatus(version, "VULNERABLE", "-", note.toString()));
   }

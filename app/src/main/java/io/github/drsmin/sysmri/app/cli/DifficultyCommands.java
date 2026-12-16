@@ -10,11 +10,13 @@ import io.github.drsmin.sysmri.core.difficulty.Factor;
 import io.github.drsmin.sysmri.core.difficulty.ModuleScore;
 import io.github.drsmin.sysmri.core.difficulty.TransactionScore;
 import io.github.drsmin.sysmri.core.model.CodeGraph;
+import io.github.drsmin.sysmri.core.mri.MriEnglish;
 import io.github.drsmin.sysmri.core.pattern.PatternClassifier;
 import io.github.drsmin.sysmri.core.query.GraphQuery;
 import io.github.drsmin.sysmri.core.report.Sheet;
 import io.github.drsmin.sysmri.core.report.SheetWriters;
 import io.github.drsmin.sysmri.core.stack.TechStack;
+import io.github.drsmin.sysmri.core.text.Tr;
 import io.github.drsmin.sysmri.mcp.Json;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -76,15 +78,18 @@ final class DifficultyCommands {
     DifficultyMaps.Scope scope = scope(a);
     DifficultyMaps.Order order = order(a);
     String format = a.get("format", a.flag("json") ? "json" : "text");
-    List<Sheet> sheets = DifficultySheets.of(r);
+    boolean en = CliLang.english(a);
+    List<Sheet> sheets = CliLang.sheets(en, DifficultySheets.of(r));
+    String title = CliLang.text(en, "현대화 난이도");
     switch (format) {
       case "json" ->
           write(
               a,
               Json.write(DifficultyMaps.scores(r, scope, order, a.intValue("limit", 1000), true))
                   + "\n");
-      case "md", "markdown" -> write(a, SheetWriters.markdown("현대화 난이도", sheets));
-      case "html" -> write(a, SheetWriters.html("현대화 난이도", sheets));
+      case "md", "markdown" ->
+          write(a, MriEnglish.render(en, () -> SheetWriters.markdown(title, sheets)));
+      case "html" -> write(a, MriEnglish.render(en, () -> SheetWriters.html(title, sheets)));
       case "csv" ->
           write(a, SheetWriters.csv(sheets.get(scope == DifficultyMaps.Scope.MODULE ? 1 : 0)));
       case "xlsx" -> xlsx(a, sheets);
@@ -104,33 +109,39 @@ final class DifficultyCommands {
       write(a, Json.write(DifficultyMaps.transaction(t, true)) + "\n");
       return 0;
     }
+    write(a, CliLang.in(CliLang.english(a), () -> detail(r, t)));
+    return 0;
+  }
+
+  /** 거래 하나의 근거(영어 판이면 {@link CliLang#in} 안에서 부른다). */
+  private static String detail(DifficultyResult r, TransactionScore t) {
     StringBuilder b = new StringBuilder();
     b.append(t.entry()).append("  ").append(t.name()).append('\n');
-    b.append("총점 ").append(t.score()).append(" · 순서 ").append(t.rank());
-    b.append('/').append(r.transactions().size());
-    b.append(t.quickWin() ? " · 빠른 성과 후보" : "").append('\n');
+    b.append(Tr.f("총점 {0} · 순서 {1}/{2}", t.score(), t.rank(), r.transactions().size()));
+    b.append(t.quickWin() ? Tr.t(" · 빠른 성과 후보") : "").append('\n');
     b.append(componentsLine(t)).append('\n');
     Component current = null;
     for (Factor f : t.factors()) {
       if (f.component() != current) {
         current = f.component();
-        b.append('\n').append(current.label()).append(' ').append(t.component(current));
+        b.append('\n').append(CliLang.v(current.label())).append(' ').append(t.component(current));
         b.append('\n');
       }
       if (f.count() == 0) {
         continue;
       }
-      b.append(String.format("  %-24s %3d개 → %3d점", f.label(), f.count(), f.points()));
+      b.append(
+          String.format(Tr.t("  %-24s %3d개 → %3d점"), CliLang.v(f.label()), f.count(), f.points()));
       if (!f.detail().isEmpty()) {
         b.append("  ").append(String.join(", ", f.detail()));
       }
       b.append('\n');
     }
-    t.notes().forEach(n -> b.append("\n※ ").append(n).append('\n'));
-    b.append("\n가중치 ").append(r.weights().version()).append(" · ");
-    b.append(DifficultyMaps.formula(r.weights()).get("total")).append('\n');
-    write(a, b.toString());
-    return 0;
+    t.notes().forEach(n -> b.append("\n※ ").append(CliLang.v(n)).append('\n'));
+    b.append('\n').append(Tr.f("가중치 {0}", r.weights().version())).append(" · ");
+    b.append(CliLang.v(String.valueOf(DifficultyMaps.formula(r.weights()).get("total"))))
+        .append('\n');
+    return b.toString();
   }
 
   /** 터미널용: 현대화 순서 표 또는 모듈 표. */
@@ -186,7 +197,7 @@ final class DifficultyCommands {
       if (b.length() > 0) {
         b.append(" · ");
       }
-      b.append(c.label()).append(' ').append(t.component(c));
+      b.append(CliLang.v(c.label())).append(' ').append(t.component(c));
     }
     return b.toString();
   }

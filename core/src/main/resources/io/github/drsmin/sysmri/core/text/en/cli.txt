@@ -1,0 +1,232 @@
+# 명령줄 영어 판(D-149): --lang en·SYSMRI_LANG=en 일 때 오류 문장(app CliException). 사용법은 app usage-en.txt.
+
+모르는 명령: {0}
+= Unknown command: {0}
+모르는 옵션: {0}
+= Unknown option: {0}
+{0} 에 값이 없다
+= {0} has no value
+--format 은 md·xlsx·json 중 하나: {0}
+= --format must be one of md, xlsx, json: {0}
+--format 은 text·md·html·xlsx·json 중 하나: {0}
+= --format must be one of text, md, html, xlsx, json: {0}
+--format 은 text·csv·md·html·xlsx·json 중 하나: {0}
+= --format must be one of text, csv, md, html, xlsx, json: {0}
+--format 은 text·md·html·xlsx·csv·json 중 하나: {0}
+= --format must be one of text, md, html, xlsx, csv, json: {0}
+--format 은 pdf·html·xlsx·md 중 하나: {0}
+= --format must be one of pdf, html, xlsx, md: {0}
+--format xlsx 는 --out <파일.xlsx> 가 필요하다
+= --format xlsx needs --out <file.xlsx>
+--out <파일.pdf|.html|.xlsx|.md> 가 필요하다
+= --out <file.pdf|.html|.xlsx|.md> is required
+--lang 은 ko·en 중 하나: {0}
+= --lang must be ko or en: {0}
+--src <소스 경로> 또는 --db <스냅샷 파일> 이 필요하다
+= --src <source path> or --db <snapshot file> is required
+Maven 저장소 폴더가 없다: {0}
+= Maven repository folder not found: {0}
+파일이 없다: {0}
+= File not found: {0}
+디렉터리가 아니다: {0}
+= Not a directory: {0}
+형상 이력 파일이 없다: {0}
+= Version history file not found: {0}
+해시 목록이 없다: {0}
+= Hash list not found: {0}
+평가 세트 파일이 없다: {0}
+= Evaluation set file not found: {0}
+커버리지 보고서가 없다: {0}
+= Coverage report not found: {0}
+지난 작업 지시서 JSON 이 없다: {0}
+= Previous work order JSON not found: {0}
+작성자 표가 없다: {0}
+= Author table not found: {0}
+에이전트 트레이스 폴더에 .json·.jsonl 파일이 없다: {0}
+= No .json or .jsonl files in the agent trace folder: {0}
+에이전트 트레이스 파일이 없다: {0}
+= Agent trace file not found: {0}
+없는 아이디: {0}
+= No such id: {0}
+업무명 대응표 파일이 없다: {0}
+= Business name table not found: {0}
+약어 사전 파일이 없다: {0}
+= Abbreviation dictionary not found: {0}
+실행 이력 파일이 없다: {0}
+= Run history file not found: {0}
+시험 DB 스크립트가 없다: {0}
+= Test DB script not found: {0}
+스키마·시드 폴더가 없다: {0}
+= Schema/seed folder not found: {0}
+별칭 표가 없다: {0}
+= Alias table not found: {0}
+변경이 없다: 변경 인자, --changes <목록 파일>, --base <커밋> 중 하나가 필요하다
+= No changes: give change arguments, --changes <list file> or --base <commit>
+변경 목록 파일이 없다: {0}
+= Change list file not found: {0}
+모르는 검토 동작: {0}
+= Unknown review action: {0}
+매핑 파일이 없다: {0}
+= Mapping file not found: {0}
+로그인 옵션은 --users <계정 파일> 또는 --auth-proxy-header 와 함께 준다
+= Login options go with --users <account file> or --auth-proxy-header
+두 비밀번호가 다르다
+= The two passwords differ
+그 진입점의 거래가 없다: {0}
+= No transaction for that entry point: {0}
+그 시스템에서 패키지 좌표를 찾지 못했다(pom·gradle·jar·script 근거가 없다)
+= No package coordinates found in that system (no pom, gradle, jar or script evidence)
+규칙 파일이 없다: {0}
+= Rule file not found: {0}
+결과서 기준 파일이 없다: {0}
+= Report criteria file not found: {0}
+가중치 파일이 없다: {0}
+= Weights file not found: {0}
+SQL 실측 파일이 없다: {0}
+= SQL measurement file not found: {0}
+OSV 입력이 없다: {0}
+= OSV input not found: {0}
+EOL 목록 파일이 없다: {0}
+= EOL list file not found: {0}
+DDL 파일·폴더가 없다: {0}
+= DDL file or folder not found: {0}
+DDL 에서 CREATE TABLE·CREATE INDEX 를 하나도 못 읽었다: {0}
+= No CREATE TABLE or CREATE INDEX read from the DDL: {0}
+--vuln-prev(지난 번들)는 --vuln(이번 번들)과 함께 준다
+= --vuln-prev (previous bundle) goes with --vuln (current bundle)
+--users <계정 파일> 이 필요하다
+= --users <account file> is required
+--trend 에 요지 파일이 없다: {0}
+= No digest files in --trend: {0}
+mri-trend 는 --trend <지난 결과서 요지 파일들(쉼표) | 요지 폴더> 가 필요하다
+= mri-trend needs --trend <previous report digest files (comma-separated) | digest folder>
+mri-diff 는 --prev <지난 스냅샷.db | 지난 원문 폴더 | 지난 결과서 요지 파일> 또는 --prev-snapshot <id> 가 필요하다
+= mri-diff needs --prev <previous snapshot.db | previous source folder | previous report digest file> or --prev-snapshot <id>
+vuln-bundle 에는 --osv <all.zip|폴더|json> 와 --out <번들 파일> 이 필요하다
+= vuln-bundle needs --osv <all.zip|folder|json> and --out <bundle file>
+ui 는 이 컴퓨터에서만 쓴다(--host 127.0.0.1). 여럿이 보는 서버는 sysmri server 로 띄운다
+= ui is for this computer only (--host 127.0.0.1). Start a shared server with sysmri server
+포트 {0} 를 다른 프로그램이 쓰고 있다 — --port 로 바꾼다(예: start.cmd 7310)
+= Port {0} is used by another program; change it with --port (e.g. start.cmd 7310)
+tobe-tests 는 --project <TO-BE 프로젝트 폴더> 가 필요하다
+= tobe-tests needs --project <TO-BE project folder>
+tobe-replay 는 --base-url <TO-BE 서버> 와 --out <폴더> 가 필요하다
+= tobe-replay needs --base-url <TO-BE server> and --out <folder>
+modernize 는 원본이 필요하다: --src <경로> 또는 --db 와 --root <분석 루트>
+= modernize needs the original source: --src <path>, or --db with --root <analysis root>
+gateway-cases 는 --src <분석 루트> 가 필요하다(백엔드 원문을 읽는다)
+= gateway-cases needs --src <analysis root> (it reads the backend source)
+channel-upgrade 는 --module <채널 모듈> 과 --out <새 폴더> 가 필요하다
+= channel-upgrade needs --module <channel module> and --out <new folder>
+assemble --replace 는 --into <모은 프로젝트> --from <산출물> 과 쓴다
+= assemble --replace goes with --into <assembled project> --from <outputs>
+assemble --drop 은 --into <모은 프로젝트> 와만 쓴다
+= assemble --drop goes only with --into <assembled project>
+asis-record 는 --src <원본> 과 --out <기록 폴더> 가 필요하다
+= asis-record needs --src <original> and --out <record folder>
+asis-openapi 는 --out <폴더> 가 필요하다
+= asis-openapi needs --out <folder>
+세트 만들기의 --out 은 .json 이어야 한다(사람이 고쳐 다시 읽는 파일): {0}
+= --out when building a set must be .json (a file people edit and read back): {0}
+트레이스에서 사용자 입력이 담긴 실행을 못 찾았다(루트 런 inputs·OTel input.value 가 비었는지 본다)
+= No run with user input found in the traces (check whether root run inputs or OTel input.value are empty)
+저장: {0}
+= Saved: {0}
+
+# 점검 명령 요약 한 줄(표준 오류, D-150)
+점검 파일 {0}개 {1} · 소견 {2}건 {3}
+= {0} files checked {1} · {2} findings {3}
+도구별 {0} · {1}
+= by tool {0} · {1}
+코드 보안 점검(D-119) 전 스냅샷이라 매퍼 ${} 만 봤다
+= snapshot predates the code security check (D-119), so only mapper ${} was seen
+{0} {1}(겹침 {2}·도구만 {3}{4})
+= {0} {1} (overlap {2}, tool only {3}{4})
+·경로 못 찾음 {0}
+= , path not found {0}
+개인정보 컬럼 {0}개 · 읽는 곳 {1}곳 · 소견 {2}건 {3}
+= {0} personal-data columns · {1} reading places · {2} findings {3}
+개인정보 흐름 점검(D-120) 전 스냅샷이라 SQL·DDL 컬럼 흐름만 봤다
+= snapshot predates the personal-data flow check (D-120), so only SQL/DDL column flows were seen
+배치 작업 {0}개(시각 앎 {1}) · 선후 관계 {2}쌍 · 소견 {3}건 {4}
+= {0} batch jobs ({1} with known times) · {2} ordering pairs · {3} findings {4}
+실행 이력 {0}건
+= {0} run-history records
+이력에만 있는 작업 {0}
+= jobs only in history {0}
+인프라 사실 {0}개(컨테이너 {1} · 커넥션 풀 {2}) · 소견 {3}건 {4}
+= {0} infra facts (containers {1} · connection pools {2}) · {3} findings {4}
+뺀 프로필·시험 설정 {0}개
+= {0} profile/test settings excluded
+소스 파일 {0}개(시험 {1}) · 거래 처리 메서드 {2}개 중 시험 닿음 {3} · 중복 {4}곳 · 소견 {5}건 {6}
+= {0} source files ({1} tests) · {3} of {2} transaction handlers reached by tests · {4} duplicates · {5} findings {6}
+커버리지 {0}
+= coverage {0}
+코드 품질 분석(D-123) 전 스냅샷이라 사실이 없다
+= snapshot predates the code quality analysis (D-123), so there are no facts
+업무 파일 {0}개 · 코드 {1}줄 · 주석 {2}줄 · 처리 단위 {3} · 테이블 {4} · 약 {5} FP(추정) · {6}
+= {0} business files · {1} code lines · {2} comment lines · {3} handlers · {4} tables · about {5} FP (estimated) · {6}
+규모 측정(D-128) 전 스냅샷이라 줄 수가 없다
+= snapshot predates size measurement (D-128), so there are no line counts
+커밋 {0}개(뺀 대량 {1}) · 사람 {2}명(활동 {3}) · 버스 팩터 {4} · 업무 묶음 {5} · 소견 {6}건 {7}
+= {0} commits ({1} bulk excluded) · {2} people ({3} active) · bus factor {4} · {5} business groups · {6} findings {7}
+얕은 복제라 이력이 잘렸다
+= shallow clone, so history is cut
+{0} 에 스냅샷 {1} 이 없다. 있는 것: {2}
+= {0} has no snapshot {1}. Available: {2}
+스냅샷 {0} 이 없다. 있는 것: {1}
+= No snapshot {0}. Available: {1}
+시스템 {0}: 스냅샷 {1} 이 없다. 있는 것: {2}
+= System {0}: no snapshot {1}. Available: {2}
+저장소에 없는 스냅샷: {0} (있는 것: {1})
+= Snapshot not in the store: {0} (available: {1})
+취약점 번들이 없다: --vuln <번들> 또는 환경 변수 SYSMRI_VULN (만들기는 sysmri vuln-bundle)
+= No vulnerability bundle: --vuln <bundle> or environment variable SYSMRI_VULN (build one with sysmri vuln-bundle)
+
+# 글로 찍는 명령(patterns·review-queue·stack·difficulty·impact·sql-tuning) 줄(D-150)
+거래 {0}개 · 비정형 {1}% · 검토 대기 {2}건 (임계값 {3}%)
+= {0} transactions · {1}% irregular · {2} awaiting review (threshold {3}%)
+{0} — 거래 {1} (완전 {2})
+= {0} — {1} transactions ({2} complete)
+평균 {0}%
+= average {0}%
+미분류 {0} — {1}
+= Unclassified {0} — {1}
+검토 대기 {0}건 / 거래 {1}
+= {0} awaiting review / {1} transactions
+{0} 검토 [{1}]
+= {0} review [{1}]
+규칙 {0}
+= Rules {0}
+모듈 {0}
+= Modules {0}
+기술 스택 {0}개
+= {0} technologies
+EOL 목록 기준 {0}
+= EOL lists as of {0}
+… 근거 {0}개 더
+= … {0} more evidence
+Java 문법 수준 {0}
+= Java language level {0}
+⚠ {0} {1} ({2}) {3}
+= ⚠ {0} {1} ({2}) {3}
+순서 총점  복잡 비정 의존 부채  진입점
+= Rank Totl  Cplx Irrg Deps Debt  Entry point
+{0}  ★빠른 성과
+= {0}  ★quick win
+근거: sysmri difficulty <진입점> · 모듈: --scope module · 표: --format md|html|xlsx
+= Evidence: sysmri difficulty <entry point> · Modules: --scope module · Tables: --format md|html|xlsx
+영향: {0} — {1}개
+= Impact: {0} — {1}
+SQL 튜닝 규칙
+= SQL tuning rules
+소견 {0}건 {1}
+= {0} findings {1}
+실측 {0}행 맞춤
+= measured {0} rows matched
+{0}행 못 맞춤
+= {0} rows unmatched
+{0} — 거래 {1} (완전 {2}) · 평균 {3}%
+= {0} — {1} transactions ({2} complete) · average {3}%
+취약점 데이터 기준일 {0}
+= vulnerability data as of {0}

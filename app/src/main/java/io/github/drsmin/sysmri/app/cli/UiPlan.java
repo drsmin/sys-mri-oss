@@ -51,6 +51,20 @@ record UiPlan(
       boolean optional,
       Map<String, String> env) {}
 
+  /** 영어 화면에서 맡기면 단계마다 SYSMRI_LANG=en — 결과 파일·진행 줄이 영어(D-151). */
+  private static List<Step> lang(Map<String, Object> req, List<Step> steps) {
+    if (!"en".equals(text(req, "lang"))) {
+      return steps;
+    }
+    List<Step> out = new ArrayList<>();
+    for (Step s : steps) {
+      Map<String, String> env = new LinkedHashMap<>(s.env());
+      env.put("SYSMRI_LANG", "en");
+      out.add(new Step(s.key(), s.label(), s.argv(), s.stdout(), s.optional(), Map.copyOf(env)));
+    }
+    return out;
+  }
+
   /** 결과서 형식. */
   static final List<String> FORMATS = List.of("pdf", "xlsx", "html", "md");
 
@@ -177,7 +191,7 @@ record UiPlan(
       steps.add(new Step(set, file, a, toStdout ? out.resolve(file) : null, true, Map.of()));
     }
     llm(req, at, ctx, out, steps);
-    return new UiPlan(id, name == null ? id : name, src, snapshot, ctx, steps, choice);
+    return new UiPlan(id, name == null ? id : name, src, snapshot, ctx, lang(req, steps), choice);
   }
 
   /** 기여도 단계의 작성자 별칭 표·커밋 작성자 표(D-140). */
@@ -236,8 +250,13 @@ record UiPlan(
       if (detail != null) {
         a.addAll(List.of("--detail", detail));
       }
+      boolean en = "en".equals(text(req, "lang"));
+      if (en) {
+        a.addAll(List.of("--lang", "en"));
+      }
       if (name != null) {
-        a.addAll(List.of("--title", name + " 시스템 분석(MRI) 결과서"));
+        a.addAll(
+            List.of("--title", name + (en ? " System Analysis (MRI) Report" : " 시스템 분석(MRI) 결과서")));
       }
       String org = text(req, "org");
       if (org != null) {

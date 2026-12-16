@@ -163,7 +163,7 @@ public final class InfraMaps {
       if (has(level)) {
         int max = Infra.rank(level.trim());
         if (max >= Infra.LEVELS.size()) {
-          throw new IllegalArgumentException("level 은 높음·중간·참고 중 하나다: " + level);
+          throw new IllegalArgumentException("level 은 높음·중간·참고(high·medium·info) 중 하나다: " + level);
         }
         keep = keep.and(f -> Infra.rank(f.level()) <= max);
       }

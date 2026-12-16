@@ -252,7 +252,7 @@ public final class ContribMaps {
       if (has(level)) {
         int max = Contrib.rank(level.trim());
         if (max >= Contrib.LEVELS.size()) {
-          throw new IllegalArgumentException("level 은 높음·중간·참고 중 하나다: " + level);
+          throw new IllegalArgumentException("level 은 높음·중간·참고(high·medium·info) 중 하나다: " + level);
         }
         keep = keep.and(f -> Contrib.rank(f.level()) <= max);
       }

@@ -9,6 +9,7 @@ import io.github.drsmin.sysmri.core.contrib.GitHistory;
 import io.github.drsmin.sysmri.core.contrib.GitRunner;
 import io.github.drsmin.sysmri.core.model.CodeGraph;
 import io.github.drsmin.sysmri.core.mri.MriContrib;
+import io.github.drsmin.sysmri.core.text.Tr;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -188,22 +189,16 @@ final class ContribCommand {
         ContribMaps.sheets(c),
         c.byLevel(),
         "담당자·지식 분포",
-        "커밋 "
-            + s.commits()
-            + "개(뺀 대량 "
-            + s.bulk()
-            + ") · 사람 "
-            + s.people()
-            + "명(활동 "
-            + s.active()
-            + ") · 버스 팩터 "
-            + s.busFactor()
-            + " · 업무 묶음 "
-            + c.groups().size()
-            + " · 소견 "
-            + c.findings().size()
-            + "건 "
-            + c.byLevel()
-            + (s.shallow() ? " · 얕은 복제라 이력이 잘렸다" : ""));
+        Tr.f(
+                "커밋 {0}개(뺀 대량 {1}) · 사람 {2}명(활동 {3}) · 버스 팩터 {4} · 업무 묶음 {5} · 소견 {6}건 {7}",
+                s.commits(),
+                s.bulk(),
+                s.people(),
+                s.active(),
+                s.busFactor(),
+                c.groups().size(),
+                c.findings().size(),
+                SastCommand.lv(c.byLevel()))
+            + (s.shallow() ? " · " + Tr.t("얕은 복제라 이력이 잘렸다") : ""));
   }
 }

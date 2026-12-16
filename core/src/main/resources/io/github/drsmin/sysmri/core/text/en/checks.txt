@@ -1,0 +1,528 @@
+(기본)
+= (default)
+(루트)
+= (root)
+(보정 전)
+= (before adjustment)
+(뺌)
+= (excluded)
+(작업 트리)
+= (working tree)
+0시 ··· 23시
+= 0h ··· 23h
+FP 는 트랜잭션 기능만
+= FP counts transaction functions only
+FP(트랜잭션)
+= FP (transactions)
+HTTP 클라이언트
+= HTTP client
+JVM 힙
+= JVM heap
+LLM 에이전트 그래프(기능점수에서 뺌)
+= LLM agent graph (excluded from function points)
+REST·HTTP 라우트 진입점
+= REST·HTTP route entry points
+SQL 문
+= SQL statements
+SQL 파일·코드 안 SQL 문
+= SQL files·SQL statements in code
+SQL·DDL 이 가리키는 테이블
+= Tables referenced by SQL·DDL
+Spring Batch 잡
+= Spring Batch jobs
+src/test·test_*.py·*.test.ts 등
+= src/test·test_*.py·*.test.ts etc.
+가중치
+= Weight
+간이법(평균 복잡도) 근사
+= Simplified method (average complexity) approximation
+같은 코드 덩어리(의미 줄 = 주석·공백·괄호 줄 뺀 줄)
+= Duplicate code blocks (meaningful lines = excluding comment·blank·brace lines)
+개인정보 규칙
+= Privacy rules
+거래 시험
+= Transaction tests
+거래 처리 메서드
+= Transaction handler method
+거래 처리 메서드마다 시험이 닿는가
+= Whether tests reach each transaction handler method
+검증
+= Verification
+구성 요소 = min(Σ 항목, 100), 항목 = min(개수 × 단위, 상한)
+= Component = min(Σ items, 100), item = min(count × unit, cap)
+구현
+= Implementation
+그래프 노드로 셈
+= Counted as graph nodes
+기능
+= Function
+기능점수(간이법 근사)
+= Function points (simplified approximation)
+닿은 시험
+= Tests reached
+대기
+= Wait
+대상
+= Target
+뒤(읽는) 작업
+= Downstream (reading) job
+매개변수
+= Parameters
+메모리 한도
+= Memory limit
+메서드·함수
+= Methods·functions
+메서드·함수(시험 코드 뺌)
+= Methods·functions (excluding test code)
+묶음
+= Group
+묶임
+= Bundled
+배치 규칙
+= Batch rules
+배치 소견
+= Batch findings
+배치 진입점
+= Batch entry points
+백엔드 거래 식별자(tx.code·mci.id 로 이은 라우팅)
+= Backend transaction ids (routing joined by tx.code·mci.id)
+복잡도
+= Complexity
+부르는 곳
+= Callers
+비교
+= Comparison
+빈 줄
+= Blank lines
+사용자
+= User
+서버
+= Server
+서버·시간 제한·설정·HTTP 클라이언트
+= Server·timeouts·settings·HTTP client
+설정
+= Settings
+센 방법
+= Counting method
+수
+= Count
+수명
+= Lifetime
+순환 복잡도 상위
+= Top cyclomatic complexity
+스냅샷
+= Snapshot
+스케줄러·배치 프레임워크·crontab 등(배치 분석)
+= Schedulers·batch frameworks·crontab etc. (batch analysis)
+시작 차이
+= Start gap
+시험
+= Tests
+시험 줄
+= Test lines
+시험 코드
+= Test code
+시험 코드 줄
+= Test code lines
+시험 파일
+= Test files
+시험/업무
+= Test/business
+쓰는 배치
+= Writing batches
+쓰는 처리
+= Writing handlers
+앞 작업(명시)
+= Preceding job (explicit)
+앞(쓰는) 작업
+= Upstream (writing) job
+언제
+= When
+업무 줄
+= Business lines
+업무 코드 줄 대비 시험 코드 줄
+= Test code lines relative to business code lines
+업무 코드(시험·생성·들여온 코드 뺌)
+= Business code (excluding test·generated·vendored code)
+업무 파일
+= Business files
+에이전트
+= Agent
+온라인
+= Online
+온라인 예
+= Online example
+원문 루트
+= Source root
+유형
+= Type
+의미 줄
+= Meaningful lines
+이미지
+= Image
+인프라 규칙
+= Infra rules
+인프라 소견
+= Infra findings
+읽는 배치
+= Reading batches
+읽는 처리
+= Reading handlers
+읽는 테이블
+= Reading tables
+있음
+= Present
+자리
+= Slot
+작성일
+= Date
+작업
+= Job
+전체 줄
+= Total lines
+점수
+= Score
+주석 비율
+= Comment ratio
+주석 줄
+= Comment lines
+준비
+= Ready
+줄
+= Lines
+지난 분석이 붙지 않았다 — 띄울 때 --prev <지난 스냅샷.db | 지난 원문 폴더 | 지난 결과서 요지 파일> 를 준다
+= No previous analysis attached — pass --prev <previous snapshot.db | previous source folder | previous report digest file> when starting
+진입점이 닿는 처리 메서드(같은 메서드는 하나) + 배치
+= Handler methods reached from entry points (same method counted once) + batches
+처리
+= Handler
+첫 줄
+= First line
+최대
+= Max
+최소 유휴
+= Min idle
+추이 회차가 붙지 않았다 — 띄울 때 --trend <지난 결과서 요지 파일들(쉼표) | 요지 폴더> 를 준다(이번 포함 3회차 이상)
+= No trend rounds attached — pass --trend <previous report digest files (comma) | digest folder> when starting (3 or more rounds including this one)
+클래스·인터페이스(시험 코드 뺌)
+= Classes·interfaces (excluding test code)
+테이블에 닿지 않는 처리
+= Handlers not touching tables
+트랜잭션 기능 근거
+= Transaction function evidence
+풀 설정(대기 (기본) = 설정 없음)
+= Pool settings (wait (default) = not set)
+품질 규칙
+= Quality rules
+품질 소견
+= Quality findings
+프로브
+= Probe
+현대화 순서 = 총점 낮은 순 → 의존성 낮은 순 → 진입점 id 순
+= Modernization order = lowest total first → lowest dependency → entry point id
+화면 파일·페이지 진입점
+= Screen files·page entry points
+화면·API·거래
+= Screens·APIs·transactions
+화면·거래
+= Screens·transactions
+확정(문장) = 원문에서 센 줄 수·노드 수 · 추정 = 기능점수(간이법 근사: 물리 테이블을 논리 파일로, 처리 메서드를 단위 프로세스로 봄)·개발원가 참고값
+= Confirmed (statement) = lines and nodes counted from the source · Estimated = function points (simplified approximation: physical tables as logical files, handler methods as elementary processes)·development cost reference
+의존성
+= Dependency
+기술 부채
+= Technical debt
+시각
+= Time
+내부 논리 파일
+= Internal logical file
+외부 연계 파일
+= External interface file
+외부 입력
+= External input
+외부 출력
+= External output
+외부 조회
+= External inquiry
+데이터 없음
+= No data
+테이블 쓰기 {0}
+= Writes {0} tables
+집계 SQL
+= Aggregate SQL
+출력 낱말
+= Output words
+읽기만
+= Read only
+테이블 없음(fp.nodata=eq)
+= No tables (fp.nodata=eq)
+테이블에 닿지 않음
+= Does not touch tables
+배치 테이블 쓰기 {0}
+= Batch writes {0} tables
+배치 읽기만(출력으로 봄)
+= Batch read only (treated as output)
+이 시스템 SQL 이 씀
+= Written by this system's SQL
+읽기만(다른 시스템이 관리한다고 봄)
+= Read only (assumed managed by another system)
+정의만(DDL·매핑)
+= Definition only (DDL·mapping)
+분석 대상
+= Analysis target
+분석 도구
+= Analysis tool
+원문 {0}
+= Source {0}
+스냅샷 {0} ({1})
+= Snapshot {0} ({1})
+REST API
+= REST API
+채널
+= Channel
+JSP 폼
+= JSP form
+채널 MVC
+= Channel MVC
+채널 JSON
+= Channel JSON
+거래코드 직행
+= Direct transaction code
+서비스(SqlSession 직접)
+= Service (direct SqlSession)
+서비스?
+= Service?
+(서비스)
+= (Service)
+단일 앱 Spring MVC 3계층
+= Single app Spring MVC 3-tier
+웹 핸들러에서 SQL 직접
+= SQL directly in web handler
+배치 스크립트에서 SQL 직접
+= SQL directly in batch script
+연계(게이트웨이)
+= Integration (gateway)
+없음(거래 흐름)
+= None (transaction flow)
+조회 거래
+= Read transaction
+테이블을 쓰는 거래
+= Transaction that writes tables
+{0}분
+= {0} min
+{0}시간
+= {0} h
+{0}초
+= {0} s
+세션 {0}분
+= Session {0} min
+시작 차이 {0}분
+= Start gap {0} min
+매일 {0}
+= Daily {0}
+평일 {0}
+= Weekdays {0}
+매일 {0}분마다
+= Every {0} min daily
+{0} 매일 {1}
+= {0} daily {1}
+전문 레이아웃 {0}
+= Message layout {0}
+평일 {0} (온라인 {1})
+= Weekdays {0} (online {1})
+모름(외부 스케줄러)
+= Unknown (external scheduler)
+무한(-1)
+= Unlimited (-1)
+겹침
+= Overlap
+역순
+= Reverse order
+셸
+= Shell
+생존
+= Liveness
+준비 생존
+= Readiness liveness
+커넥션 풀 {0}
+= Connection pool {0}
+코드 {0}
+= Code {0}
+설정 {0}
+= Setting {0}
+서버 {0}
+= Server {0}
+프로필 {0}
+= Profile {0}
+기본 프로필(모든 환경)
+= Default profile (all environments)
+시간 제한({0})
+= Timeout ({0})
+{0} 없음
+= {0} missing
+INSERT 만
+= INSERT only
+조건 없는 UPDATE·DELETE
+= UPDATE·DELETE without condition
+온라인 {0}
+= Online {0}
+WAS 스레드 {0}
+= WAS threads {0}
+풀 최대 {0}
+= Pool max {0}
+스레드 {0}
+= Threads {0}
+세션 {0}
+= Session {0}
+{0} 최대 {1} > 기준 {2}
+= {0} max {1} > threshold {2}
+{0} 대기 {1}
+= {0} wait {1}
+{0} 대기 -1 (무한)
+= {0} wait -1 (unlimited)
+{0} 검증 쿼리·대여 검사 없음
+= {0} has no validation query·borrow check
+{0} 대기 시간 설정 없음 → 기본 무한 대기
+= {0} has no wait timeout → waits forever by default
+{0} 유휴 연결 정리(timeBetweenEvictionRunsMillis)·testWhileIdle·최대 수명 없음
+= {0} has no idle eviction (timeBetweenEvictionRunsMillis)·testWhileIdle·max lifetime
+세션 시간 {0}분 > 기준 {1}분
+= Session timeout {0} min > threshold {1} min
+세션 시간 -1 (만료 없음)
+= Session timeout -1 (never expires)
+연결 수명 {0} ≥ 방화벽 유휴 {1}
+= Connection lifetime {0} ≥ firewall idle {1}
+USER 없음
+= No USER
+{0} (태그 없음 = latest)
+= {0} (no tag = latest)
+{0}=(값 가림)
+= {0}=(value hidden)
+{0} = {1}({2}자)
+= {0} = {1} ({2} chars)
+{0}=0 (무한)
+= {0}=0 (unlimited)
+0 = 0(무한)
+= 0 = 0 (unlimited)
+{0} = {1}초
+= {0} = {1} s
+-Xmx{0} · 메모리 한도 {1}
+= -Xmx{0} · memory limit {1}
+힙은 {0} 의 JVM 옵션
+= Heap is the JVM option in {0}
+이미지에 USER 가 있으면 root 가 아니다
+= If the image has USER it is not root
+K8s securityContext.runAsNonRoot 로 막았으면 닫는다
+= Close it if K8s securityContext.runAsNonRoot prevents it
+JVM 시스템 속성·WAS 설정으로 따로 주면 닫는다
+= Close it if set separately via JVM system properties·WAS settings
+코드의 @Transactional(timeout)·setQueryTimeout 으로 주면 닫는다
+= Close it if set in code via @Transactional(timeout)·setQueryTimeout
+이 파일에 시간 제한 설정이 없다 — 다른 곳(빈 설정·팩토리)에서 감싸면 닫는다
+= No timeout in this file — close it if wrapped elsewhere (bean config·factory)
+defaultStatementTimeout·spring.transaction.default-timeout·쿼리 시간 제한 설정 없음
+= No defaultStatementTimeout·spring.transaction.default-timeout·query timeout setting
+스레드와 풀이 같은 서버(인스턴스)에 뜬다고 봤다
+= Assumed threads and pool run on the same server (instance)
+서버(인스턴스)가 한 대면 해당 없다
+= Not applicable with a single server (instance)
+이 서버 안 겹침 막기(disallow)만 있다
+= Only in-server overlap prevention (disallow) exists
+잡 {0} 은 실패 뒤 재시작을 막았다 — 처음부터 다시 돌려도 되는지 확인
+= Job {0} prevents restart after failure — check it is safe to rerun from the start
+스텝 {0} 은 청크 없는 태스클릿 — 쓰기가 한 트랜잭션
+= Step {0} is a tasklet without chunks — all writes in one transaction
+스텝 {0} 청크 {1} — 건마다 커밋
+= Step {0} chunk {1} — commit per item
+{0} 가 {1}분 먼저 돈다 — 전 회차 자료를 읽는다
+= {0} runs {1} min earlier — reads the previous run's data
+둘 다 {0} 무렵 실행 중(한 번 {1}분으로 봄)
+= Both running around {0} (one run assumed {1} min)
+시작 차이 {0}분 < 한 번 실행으로 보는 {1}분(batch.window.minutes)
+= Start gap {0} min < {1} min treated as one run (batch.window.minutes)
+같은 작업에 MERGE·UPSERT·삭제 후 적재·NOT EXISTS 가 보이지 않는다 — 다시 돌리면 중복될 수 있다(유일 키가 막으면 해당 없음)
+= No MERGE·UPSERT·delete-then-load·NOT EXISTS in the same job — reruns may duplicate (not applicable if a unique key prevents it)
+시험 호출·AS-IS 회귀 테스트·URL·이름 어디에도 이어지지 않음
+= Not linked by any test call·AS-IS regression test·URL·name
+시험 없음
+= No tests
+시험 코드가 없다
+= No test code
+업무 코드 {0}줄
+= Business code {0} lines
+시험 파일 {0}
+= Test files {0}
+검색 조건에 평문 값을 그대로 견준다 — 평문 저장으로 보인다
+= Search conditions compare plain values directly — looks stored in plain text
+SQL·호출 경로·타입 핸들러에 암호화 흔적이 없다
+= No sign of encryption in SQL·call path·type handlers
+값 자리를 짝짓지 못했다 — SQL 전체에 암호화 함수가 없다
+= Could not pair the value slot — no encryption function anywhere in the SQL
+암호문으로 보는 최소 길이 {0} 보다 짧다
+= Shorter than the minimum ciphertext length {0}
+계좌번호
+= Account number
+전화번호
+= Phone number
+성명
+= Name
+주민등록번호
+= Resident registration number
+금융정보
+= Financial information
+일반 개인정보
+= General personal information
+고유식별정보
+= Unique identifier
+민감정보
+= Sensitive information
+취약 버전 {0}
+= Vulnerable version {0}
+지원 종료 {0}
+= End of support {0}
+필수 단계 누락·순서 {0}
+= Missing or misordered required step {0}
+구식 {0}
+= Outdated {0}
+거래 파일에 직접 {0}
+= Direct in transaction file {0}
+MCI 인터페이스 {0}
+= MCI interface {0}
+가장 긴 경로(홉) {0}
+= Longest path (hops) {0}
+패턴 불일치(100-일치율) {0}
+= Pattern mismatch (100 - match rate) {0}
+쓰는 테이블 {0}
+= Writing tables {0}
+공유 테이블 {0}
+= Shared tables {0}
+SQL 수 {0}
+= SQL count {0}
+메서드 수 {0}
+= Method count {0}
+전문 레이아웃 Depends {0}
+= Message layout Depends {0}
+API {0}
+= API {0}
+배치 {0}
+= Batch {0}
+거래코드 {0}
+= Transaction code {0}
+SQL 매퍼(XML)
+= SQL mapper (XML)
+MCI (TCP 고정길이 전문)
+= MCI (TCP fixed-length message)
+MCI (HTTP 허브)
+= MCI (HTTP hub)
+JDBC (JSP 스크립틀릿 직접)
+= JDBC (direct in JSP scriptlet)
+Java 문법 수준
+= Java language level
+가상 RIA XML
+= Virtual RIA XML
+가상 XML 화면 B형
+= Virtual XML screen type B
+(전체)
+= (all)
+0~100 · 보통
+= 0~100 · Normal

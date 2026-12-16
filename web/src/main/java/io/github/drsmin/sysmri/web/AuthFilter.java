@@ -40,7 +40,7 @@ final class AuthFilter extends OncePerRequestFilter {
     res.setStatus(r.refused() != null ? 403 : 401);
     res.setContentType("application/json;charset=UTF-8");
     res.setHeader("Cache-Control", "no-store");
-    String msg = r.refused() != null ? r.refused() : "로그인이 필요하다";
+    String msg = EnglishAnswers.say(req, r.refused() != null ? r.refused() : "로그인이 필요하다");
     res.getOutputStream()
         .write(
             ("{\"error\":\""

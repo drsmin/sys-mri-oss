@@ -1,5 +1,8 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.batch.Batch;
 import io.github.drsmin.sysmri.core.batch.BatchFinding;
 import io.github.drsmin.sysmri.core.batch.BatchMaps;
@@ -59,7 +62,7 @@ final class MriBatchChapter {
             .limit(max)
             .map(e -> e.getKey().title() + " " + e.getValue())
             .collect(Collectors.joining(", "));
-    return n.size() > max ? out + " 외 " + (n.size() - max) + "종" : out;
+    return n.size() > max ? f("{0} 외 {1}종", out, n.size() - max) : out;
   }
 
   static Chapter chapter(Batch b, int limit, MriCriteria k, int top) {
@@ -73,9 +76,9 @@ final class MriBatchChapter {
     blocks.add(
         MriChapters.table(
             "배치 실행 시각표",
-            "0시 ··· 23시 = 그 시(時)에 시작하는 때가 있으면 ■. 붐비는 시간: "
-                + (b.scheduled() == 0 ? "없음" : BatchMaps.busyHours(b, 6))
-                + ". 시각 모름 = 원문에 스케줄이 없어 운영 스케줄러에 등록된 것으로 본다.",
+            f(
+                "0시 ··· 23시 = 그 시(時)에 시작하는 때가 있으면 ■. 붐비는 시간: {0}. 시각 모름 = 원문에 스케줄이 없어 운영 스케줄러에 등록된 것으로 본다.",
+                b.scheduled() == 0 ? t("없음") : BatchMaps.busyHours(b, 6)),
             BatchMaps.JOB_HEADER,
             BatchMaps.jobRows(b, 3),
             limit,
@@ -96,7 +99,7 @@ final class MriBatchChapter {
       blocks.add(
           MriChapters.table(
               "배치 테이블",
-              "온라인 = 같은 테이블을 쓰거나 읽는 " + k.voice().term("screen") + "·API·거래 수(배치 진입점 제외).",
+              f("온라인 = 같은 테이블을 쓰거나 읽는 {0}·API·거래 수(배치 진입점 제외).", t(k.voice().term("screen"))),
               BatchMaps.TABLE_HEADER,
               BatchMaps.tableRows(b),
               limit,
@@ -162,23 +165,26 @@ final class MriBatchChapter {
             .count();
     return new Cards(
         List.of(
-            new Metric("배치 작업", b.jobs().size() + "개", "시각 앎 " + b.scheduled() + "개", "base"),
+            new Metric("배치 작업", f("{0}개", b.jobs().size()), f("시각 앎 {0}개", b.scheduled()), "base"),
             new Metric(
                 "선후 관계",
-                b.links().size() + "쌍",
-                "시각에만 기댐 " + implicit + "쌍",
+                f("{0}쌍", b.links().size()),
+                f("시각에만 기댐 {0}쌍", implicit),
                 implicit > 0 ? "mid" : "low"),
             new Metric(
-                "온라인과 같이 쓰는 테이블", online + "개", "배치가 쓰고 온라인도 닿음", online > 0 ? "mid" : "low"),
+                "온라인과 같이 쓰는 테이블", f("{0}개", online), "배치가 쓰고 온라인도 닿음", online > 0 ? "mid" : "low"),
             new Metric(
                 "소견",
-                b.findings().size() + "건",
-                "높음 " + lv.get("높음") + "건",
+                f("{0}건", b.findings().size()),
+                f("높음 {0}건", lv.get("높음")),
                 lv.get("높음") > 0 ? "high" : "base"),
             new Metric(
-                Certainty.MEASURED.label(), cs.get(Certainty.MEASURED) + "건", "실행 이력", "base"),
+                Certainty.MEASURED.label(), f("{0}건", cs.get(Certainty.MEASURED)), "실행 이력", "base"),
             new Metric(
-                Certainty.INFERRED.label(), cs.get(Certainty.INFERRED) + "건", "대조 필요", "base")));
+                Certainty.INFERRED.label(),
+                f("{0}건", cs.get(Certainty.INFERRED)),
+                "대조 필요",
+                "base")));
   }
 
   private static List<List<String>> ruleRows(Batch b) {
@@ -204,7 +210,7 @@ final class MriBatchChapter {
                       fs.get(0).level(),
                       String.valueOf(fs.size()),
                       by.entrySet().stream()
-                          .map(e -> e.getKey().label() + " " + e.getValue())
+                          .map(e -> t(e.getKey().label()) + " " + e.getValue())
                           .collect(Collectors.joining("·")),
                       r.why(),
                       r.advice()));

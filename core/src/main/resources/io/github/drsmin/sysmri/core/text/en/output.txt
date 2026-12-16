@@ -1,0 +1,2263 @@
+# 글 출력·작업 지시서·웹 오류 영어 판(D-151): 명령줄 글 출력·진행 줄, fix-plan 본문, 영향도 근거·시나리오, 웹 /api 오류 문장.
+
+ (상한까지만 보임, --limit 로 늘린다)
+=  (only up to the limit; raise it with --limit)
+
+추적: {0} — 경로 {1}개
+= Trace: {0} — {1} paths
+
+ (상한까지만)
+=  (up to the limit only)
+
+끝점:
+= Endpoints:
+
+경로:
+= Paths:
+
+테이블 없는 SQL:
+= SQL without tables:
+
+변경: {0}
+= Changes: {0}
+
+⚠ 그래프에 없어 추적하지 못한 변경: {0}
+= ⚠ Changes not in the graph and not traced: {0}
+
+함께 고칠 코드
+= Code to change together
+
+영향 화면
+= Affected screens
+
+영향 거래
+= Affected transactions
+
+데이터(테이블·CRUD)
+= Data (tables, CRUD)
+
+[후보 — 주입 근거 없이 이은 구현, 확인 필요]
+= [candidate — implementation linked without injection evidence, check it]
+
+(대상 자신)
+= (the target itself)
+
+시퀀스 {0}
+= Sequence {0}
+
+프로시저 호출
+= Procedure call
+
+동적 SQL(테이블을 정하지 못함)
+= Dynamic SQL (table could not be determined)
+
+  관측  {0}  (경로 {1}, {2})
+=   Observed  {0}  ({1} paths, {2})
+
+  기대  {0} {1}
+=   Expected  {0} {1}
+
+{0} 누락
+= {0} missing
+
+{0} 추가
+= {0} extra
+
+{0} 순서 다름
+= {0} out of order
+
+검토 대기 {0}건 / 거래 {1} · 규칙 {2}
+= {0} awaiting review / {1} transactions · rules {2}
+
+승인 변형 {0}
+= Approved variant {0}
+
+예외 표시 {0}
+= Marked as exception {0}
+
+정식 패턴 등록 {0}: {1}
+= Registered pattern {0}: {1}
+
+기록: {0} — 다음 분류부터 반영된다(다시 분석할 필요 없음)
+= Written: {0} — applies from the next classification (no need to analyze again)
+
+ 검토 {0}
+=  review {0}
+
+ 예외
+=  exception
+
+(테이블까지 경로 없음)
+= (no path to a table)
+
+  미분류 {0} — {1}
+=   Unclassified {0} — {1}
+
+경고(규칙): {0}
+= Warning (rules): {0}
+
+영향 화면 {0}개 (+{1})
+= Affected screens {0} (+{1})
+
+데이터 변경 {0} (+40)
+= Data change {0} (+40)
+
+비정형 거래 {0}개 (+20)
+= Irregular transactions {0} (+20)
+
+외부 연동 MCI {0} (+10)
+= External MCI {0} (+10)
+
+근거가 후보(낮음) — 원문으로 먼저 확인
+= Evidence is a candidate (low) — check the source first
+
+{0} 확인
+= check {0}
+
+{0} 에서 {1} 실행
+= run {1} from {0}
+
+등록
+= Create
+
+추적 불가: {0} — {1}
+= Not traceable: {0} — {1}
+
+추적 불가: {0} — 그래프에 없다
+= Not traceable: {0} — not in the graph
+
+후보 {0}건: 근거가 약한(낮음) 경로로만 이어졌다 — 원문으로 확인한다
+= {0} candidates: linked only through weak (low) paths — check the source
+
+비정형 거래 {0}건: 표준 패턴과 다른 흐름이라 숨은 경로가 있을 수 있다
+= {0} irregular transactions: flows differ from standard patterns, so hidden paths are possible
+
+영향 화면이 없다: 배치·외부 호출만 있거나 그래프에서 흐름이 끊겼을 수 있다
+= No affected screens: only batch or external calls, or the flow breaks in the graph
+
+그래프에 없는 테이블: {0}
+= Table not in the graph: {0}
+
+컬럼을 쓰는 SQL 에서 시작
+= Starts from SQL that uses the column
+
+그 URL 을 받는 코드·화면을 그래프에서 못 찾았다
+= No code or screen handling that URL was found in the graph
+
+URL 을 받는 코드 {0}개
+= {0} code nodes handle the URL
+
+그 거래코드로 이어진 코드가 그래프에 없다
+= No code linked to that transaction code in the graph
+
+거래를 받는 코드 {0}개
+= {0} code nodes handle the transaction
+
+분석 대상에 없는 파일: {0}
+= File not in the analysis: {0}
+
+그 파일에 노드가 없다: {0}
+= No nodes in that file: {0}
+
+{0} (안의 노드 {1}개)
+= {0} ({1} nodes inside)
+
+이름이 맞는 메서드 {0}개
+= {0} methods with a matching name
+
+테이블 전체
+= Whole table
+
+그래프에 없는 노드: {0}
+= Node not in the graph: {0}
+
+변경 {0}건
+= {0} changes
+
+추적 불가
+= not traceable
+
+영향: 화면 {0} · 거래 {1} · 테이블 {2} · 함께 고칠 코드 {3}
+= Impact: screens {0} · transactions {1} · tables {2} · code to change together {3}
+
+테스트 대상 (위험도 순)
+= Test targets (by risk)
+
+상세: --format md|html|xlsx [--out 파일]
+= Details: --format md|html|xlsx [--out file]
+
+컬럼
+= Column
+
+총점 {0} · 순서 {1}/{2}
+= Total {0} · order {1}/{2}
+
+ · 빠른 성과 후보
+=  · quick-win candidate
+
+  %-24s %3d개 → %3d점
+=   %-24s %3d → %3d pts
+
+가중치 {0}
+= Weights {0}
+
+바뀌는 데이터와 그 변경을 거쳐 하는 일
+= Data that changes and what goes through that change
+
+같은 전문 레이아웃·필드 이름을 코드에 박아 둔 곳(DEPENDS_ON change.together)
+= Places that hard-code the same message layout or field names (DEPENDS_ON change.together)
+
+추적 불가·후보·비정형 — 사람이 확인할 것
+= Not traceable, candidates, irregular — for a person to check
+
+변경요청
+= Change requests
+
+{0}건 (추적 불가 {1})
+= {0} ({1} not traceable)
+
+외부 연동(MCI)
+= External integration (MCI)
+
+{0}건 (위험 높음 {1})
+= {0} ({1} high risk)
+
+변경 영향도 리포트 — SYS-MRI
+= Change impact report — SYS-MRI
+
+변경 영향도 리포트
+= Change impact report
+
+풀림
+= Resolved
+
+입력한 변경요청과 그래프에서 찾은 변경 지점
+= Change requests entered and the change points found in the graph
+
+변경 지점
+= Change point
+
+(그래프에 없음)
+= (Not in graph)
+
+위험도 순. 점수 = 영향 화면 수×10(최대 30) + 데이터 변경 40 + 비정형 20 + MCI 10. 50↑ 높음·30↑ 중간
+= By risk. Score = affected screens ×10 (max 30) + data change 40 + irregular 20 + MCI 10. 50+ high, 30+ medium
+
+확인 시나리오
+= Check scenario
+
+기존 테스트
+= Existing tests
+
+거래·화면
+= Transactions, Screen
+
+(미분류)
+= (unclassified)
+
+예
+= Yes
+
+이 변경을 거치는 화면과 그 화면이 하는 일
+= Screens that go through this change and what they do
+
+CRUD 근거
+= CRUD evidence
+
+근거 경로
+= Evidence path
+
+거래코드·MCI 인터페이스 ID 단위
+= Per transaction code and MCI interface ID
+
+받는 코드
+= Handling code
+
+쓰는 화면
+= Screens using it
+
+채널 ↔ 계정계 MCI 전문(프로토콜/레이아웃) — 상대 시스템과 일정 협의
+= Channel ↔ core MCI messages (protocol/layout) — schedule with the other system
+
+인터페이스 ID
+= Interface ID
+
+프로토콜/레이아웃
+= Protocol/layout
+
+화면 × 테이블 (? = 후보)
+= Screens × tables (? = candidate)
+
+거래코드 × 테이블 (? = 후보)
+= Transaction codes × tables (? = candidate)
+
+행 × 테이블 × 컬럼 (* = 전체 컬럼)
+= Rows × tables × columns (* = all columns)
+
+(모름)
+= (unknown)
+
+{0} (후보)
+= {0} (candidate)
+
+(변경 지점 자체)
+= (the change point itself)
+
+CRUD 매트릭스
+= CRUD matrix
+
+화면 CRUD
+= Screen CRUD
+
+거래 CRUD
+= Transaction CRUD
+
+컬럼 CRUD
+= Column CRUD
+
+에이전트 {0}개 · 소견 {1}건
+= {0} agents · {1} findings
+
+에이전트 {0}개 · 도구 {1} · 모델 설정 {2} · 프롬프트 {3}
+= {0} agents · tools {1} · model settings {2} · prompts {3}
+
+ · RAG 부품 {0}
+=  · RAG parts {0}
+
+ · 소견 {0}건 {1}
+=  · {0} findings {1}
+
+ · 트레이스 실행 {0}번 겹침(못 맞춤 {1})
+=  · {0} trace runs overlaid ({1} unmatched)
+
+비용 어림: {0}
+= Cost estimate: {0}
+
+sysmri jar 해시 목록(D-069) — 인터넷 PC 에서 sysmri jarhash-bundle --central --hashes <이 파일>
+= sysmri jar hash list (D-069) — on an internet PC run sysmri jarhash-bundle --central --hashes <this file>
+
+칸: sha1 파일이름 지금추정. 소스·경로는 담지 않는다
+= Columns: sha1 file-name current-guess. No source or paths are included
+
+생성
+= Generated
+
+번호
+= No.
+
+순위
+= Rank
+
+에이전트 규칙
+= Agent rules
+
+코드 에이전트 작업 지시서
+= Work order for code agents
+
+SYS-MRI 정적 분석 소견을 코드 에이전트(Claude Code 등)가 읽고 판단·수정·재확인하도록 쓴 문서다.
+= This document lets a code agent (Claude Code and the like) read SYS-MRI static analysis findings, judge them, fix them and re-check.
+
+사람용 결과서는 `sysmri mri-report`. 소견 {0}건{1}, 고칠 일 {2}건
+= The human report is `sysmri mri-report`. {0} findings{1}, {2} to fix
+
+ · 판단 끝남 {0}건
+=  · {0} decided
+
+ · 사람 확인 대기 {0}건
+=  · {0} waiting for a person
+
+0. 작업 규칙
+= 0. Working rules
+
+**대상 판: {0}** — 고칠 때는 이 판에서 컴파일되는 API 만 쓴다(수정 방향에 더 새 판 API 가 적혀 있어도 이 판에 맞는 같은 효과의 방법으로).
+= **Target versions: {0}** — when fixing, use only APIs that compile on these versions (if the fix direction names an API from a newer version, use an equivalent that fits these versions).
+
+규칙이 부딪히면 4(약속·업무 동작 지키기) → 5(비밀값) → 2(확정은 고친다) 순으로 앞선다.
+= When rules conflict, 4 (keep contracts and business behavior) wins over 5 (secrets), which wins over 2 (fix confirmed findings).
+
+작업 하나 = 소견 하나(ID). §1 순서(중요도 → 확인 수준 → 분야)대로 한 ID 씩 고치고 확인한다.
+= One task = one finding (ID). Fix and check one ID at a time in §1 order (severity → certainty → area).
+
+**확정(실측)·확정(문장)** 은 근거가 코드·운영 실측에 그대로 있다 — 수정 방향대로 고친다. **추정** 은 이름·흐름으로 짐작한 것이다 — 먼저 입력이 어디서 오는지 코드를 따라가 맞는지 판단하고, 오탐이면 고치지 말고 `ID: 오탐 — 이유` 로 보고한다.
+= **Confirmed (measured)** and **Confirmed (statement)** findings have their evidence right in the code or production measurements — fix them as the fix direction says. **Estimated** findings are guesses from names and flows — first follow the code to where the input comes from and judge whether it holds; if it is a false positive, do not fix it and report `ID: false positive — reason`.
+
+줄 번호는 분석 시점이다. 앞선 수정으로 밀렸으면 카드의 "찾을 줄" 글자로 찾는다.
+= Line numbers are from analysis time. If earlier fixes moved them, search for the card's "Line to find" text.
+
+카드가 가리키는 곳과 수정 방향만 고친다. 업무 동작(입출력·SQL 결과·화면)이나 다른 시스템과의 약속(전문·API·테이블·직렬화 형식)이 바뀌어야 하면 약속을 지키는 방법(예: 형식은 두고 허용 목록으로 거르기)을 찾고, 없으면 고치지 말고 `ID: 사람 확인 필요 — 이유` 로 남긴다.
+= Change only the place the card points to, in the fix direction. If business behavior (inputs and outputs, SQL results, screens) or a contract with another system (messages, APIs, tables, serialization formats) would have to change, find a way that keeps the contract (for example keep the format and filter with an allow list); if there is none, do not fix it and leave `ID: needs human review — reason`.
+
+비밀값 소견은 값을 저장소 밖(환경 변수·비밀 저장소)으로 옮기는 데까지 한다. 이미 노출된 값의 폐기·재발급은 사람 몫으로 보고한다. 실제 값을 코드·커밋 메시지·보고에 쓰지 않는다.
+= For secret findings, go as far as moving the value out of the repository (environment variables, a secret store). Revoking and reissuing values that were already exposed is for a person — report it. Never write the actual value in code, commit messages or reports.
+
+시험이 있으면 고친 뒤 돌린다. 시험 없는 거래 처리 코드를 바꿀 때는 먼저 지금 동작을 고정하는 시험을 만든다(`sysmri asis-tests`). 빌드·시험 환경이 없으면 그렇다고 보고에 적는다.
+= If there are tests, run them after fixing. Before changing transaction code without tests, first write tests that pin the current behavior (`sysmri asis-tests`). If there is no build or test environment, say so in the report.
+
+해소는 다시 분석에서 그 규칙에 더 걸리지 않는다는 뜻이다. 분석기를 피하려는 이름 바꾸기·우회는 해소가 아니다 — 카드의 "왜 문제" 가 없어져야 한다.
+= Resolved means the rule no longer fires when analyzed again. Renaming or workarounds meant to dodge the analyzer are not a fix — the card's "Why it matters" has to go away.
+
+다 고치면 §3 명령으로 다시 분석한다. 고친 ID 가 "해소" 에 있어야 끝이다. "새로" 가 생겼으면 이번 수정 탓인지 보고 되돌리거나 같이 고친다.
+= When everything is fixed, analyze again with the §3 command. You are done only when the fixed IDs are under "resolved". If something "new" appears, check whether this fix caused it and revert or fix it too.
+
+끝나면 ID 마다 한 줄로 보고한다: `ID: 해소 — 한 일 · 확인한 법(컴파일·시험·없음)` 또는 `ID: 오탐|받아들임|사람 확인 필요|못 고침 — 이유`. 이 줄들을 그대로 판단 파일로 저장해 §3 명령의 `--decisions` 로 준다(해소 줄은 다시 분석이 판정하므로 무시된다, 대시는 —·–·- 아무것이나). 오탐·받아들임은 "판단 끝남", 사람 확인 필요·못 고침은 "사람 확인 대기" 로 목록에 남는다.
+= When finished, report one line per ID: `ID: resolved — what you did · how you checked (compile, test, none)` or `ID: false positive|accepted|needs human review|cannot fix — reason`. Save these lines as they are in a decisions file and pass it to the §3 command with `--decisions` (resolved lines are ignored because the new analysis decides; any dash —, – or - works). False positive and accepted stay in the list as "decided"; needs human review and cannot fix as "waiting for a person".
+
+지금 고칠 소견이 없다.
+= No findings to fix right now.
+
+1. 작업 목록 ({0}건)
+= 1. Task list ({0})
+
+사람 확인 대기
+= Waiting for a person
+
+사람이 정할 때까지 에이전트는 손대지 않는다
+= agents leave these alone until a person decides
+
+판단 끝난 소견
+= Decided findings
+
+고칠 일에서 뺐다
+= removed from the tasks to fix
+
+ ({0}건 — {1})
+=  ({0} — {1})
+
+2. 작업 카드
+= 2. Task cards
+
+나머지 {0}건은 카드를 줄였다(--cards). 같은 내용이 JSON `tasks` 에 전부 있다.
+= Cards for the remaining {0} were left out (--cards). The JSON `tasks` has all of them.
+
+<이 지시서의 JSON>
+= <this work order's JSON>
+
+3. 다시 분석해 확인
+= 3. Analyze again to check
+
+고친 뒤 같은 원문·같은 거르기로 다시 분석해 이 판과 견준다(새 판은 다른 이름으로 — 이 판 JSON 을 덮지 않게):
+= After fixing, analyze again with the same source and the same filters and compare with this edition (give the new edition another name so this JSON is not overwritten):
+
+종료 코드: 0 = 새 소견 없음, 3 = 새 소견 있음(`--fail-on-new`). 파이프(`| grep`)로 넘기면 종료 코드가 가려지니 그대로 돌린다.
+= Exit code: 0 = no new findings, 3 = new findings (`--fail-on-new`). Piping (`| grep`) hides the exit code, so run it as is.
+
+**해소**: 이 판에 있고 다시 분석한 판에 없는 ID — 고친 것.
+= **Resolved**: IDs in this edition and not in the new analysis — fixed.
+
+**남음**: 같은 ID 가 그대로 있다. **근거 바뀜**: 같은 자리(분야·규칙·파일·대상)인데 근거가 달라졌다(덜 고침).
+= **Remaining**: the same ID is still there. **Evidence changed**: same spot (area, rule, file, target) but different evidence (partly fixed).
+
+**새로**: 이 판에 없던 소견. `--fail-on-new` 면 하나라도 있을 때 종료 코드 3(파이프로 넘기면 종료 코드가 가려지니 그대로 돌린다).
+= **New**: findings not in this edition. With `--fail-on-new`, exit code 3 if there is any (piping hides the exit code, so run it as is).
+
+**판단 끝남**: `--decisions <판단 파일>` 에 `ID: 오탐 — 이유` 가 있는 것. 소견은 남고 고칠 일에서만 빠진다.
+= **Decided**: IDs with `ID: false positive — reason` in `--decisions <decisions file>`. The finding stays and only leaves the tasks to fix.
+
+소견 하나만 빨리 볼 때는 카드의 "확인" 명령(분야 명령을 규칙·파일로 좁힌 것)이나 같은 인자의 MCP 도구를 쓴다.
+= To check one finding quickly, use the card's "Check" command (the area command narrowed to the rule and file) or the MCP tool with the same arguments.
+
+4. 지난 판 대비 — {0}
+= 4. Since the previous edition — {0}
+
+해소 {0} · 남음 {1} · 근거 바뀜 {2} · 새로 {3} · 판단 끝남 {4} · 사람 확인 대기 {5}
+= Resolved {0} · remaining {1} · evidence changed {2} · new {3} · decided {4} · waiting for a person {5}
+
+| 해소된 ID | 분야 | 소견 | 위치(지난 판) |
+= | Resolved ID | Area | Finding | Location (previous edition) |
+
+[남음]
+= [remaining]
+
+[근거 바뀜]
+= [evidence changed]
+
+[새로]
+= [new]
+
+[판단 끝남]
+= [decided]
+
+[사람 확인 대기]
+= [waiting for a person]
+
+(없음)
+= (none)
+
+- **분야·규칙**: 
+= - **Area, rule**: 
+
+ · 갈래 `{0}`
+=  · variant `{0}`
+
+- **중요도·확인**: 
+= - **Severity, certainty**: 
+
+ — 고치기 전에 맞는지 먼저 판단
+=  — judge whether it holds before fixing
+
+- **지난 판 대비**: 
+= - **Since previous edition**: 
+
+ (지난 ID {0})
+=  (previous ID {0})
+
+- **위치**: 
+= - **Location**: 
+
+ · 대상 {0}
+=  · target {0}
+
+- **근거**: 
+= - **Evidence**: 
+
+- **덧붙임**: 
+= - **Note**: 
+
+- **찾을 줄**: 
+= - **Line to find**: 
+
+- **왜 문제**: 
+= - **Why it matters**: 
+
+- **수정 방향**: 
+= - **Fix direction**: 
+
+- **닿는 진입점·테이블**: 
+= - **Entry points and tables reached**: 
+
+ 외 {0}
+=  and {0} more
+
+- **확인**: 
+= - **Check**: 
+
+ 의 findings 에 이 위치·근거가 없으면 해소(정확한 판정은 §3) · MCP `
+=  — resolved if its findings no longer have this location and evidence (§3 decides exactly) · MCP `
+
+- 원문: 비밀값 소견이라 싣지 않는다(위치로 연다).
+= - Source: not included because this is a secret finding (open it by location).
+
+오탐
+= False positive
+
+받아들임
+= Accepted
+
+사람 확인 필요
+= Needs human review
+
+못 고침
+= Cannot fix
+
+JSON: {0} — 고친 뒤 --prev {0} 로 다시 분석해 해소를 본다
+= JSON: {0} — after fixing, analyze again with --prev {0} to see what is resolved
+
+고칠 일 {0}건 / 소견 {1}건 {2}
+= {0} to fix / {1} findings {2}
+
+ · 지난 판 대비 해소 {0} · 남음 {1} · 근거 바뀜 {2} · 새로 {3}
+=  · since previous edition: resolved {0} · remaining {1} · evidence changed {2} · new {3}
+
+ · 판단 끝남 {0} · 사람 확인 대기 {1}
+=  · decided {0} · waiting for a person {1}
+
+ · 원문 폴더가 없어 찾을 줄·원문 조각은 뺐다(--root <원문>)
+=  · no source folder, so lines to find and source snippets were left out (--root <source>)
+
+SQL 튜닝
+= SQL tuning
+
+라이브러리 취약점
+= Library vulnerabilities
+
+  {0} — 관리 {1} · 끌어옴 {2}
+=   {0} — managed {1} · pulled in {2}
+
+  건너뜀 {0} — HTTP {1}
+=   Skipped {0} — HTTP {1}
+
+  건너뜀 {0} — 응답을 읽지 못함: {1}
+=   Skipped {0} — could not read the response: {1}
+
+  못 찾음: {0}
+=   Not found: {0}
+
+'키 = 값' 이 아니다: {0}
+= Not 'key = value': {0}
+
+({0}명)
+= ({0} people)
+
+--auth-proxy-header 와 --auth-proxy-from 은 함께 준다(믿는 프록시 주소에서 온 머리만 믿는다)
+= --auth-proxy-header and --auth-proxy-from go together (headers are trusted only from the trusted proxy address)
+
+--branch-keep 은 0 이상이다: {0}
+= --branch-keep must be 0 or more: {0}
+
+--branch-workdir·--branch-keep 은 --branch-analysis 와 함께 준다
+= --branch-workdir and --branch-keep go with --branch-analysis
+
+--build-cmd 는 --build-check 와 함께 쓴다
+= --build-cmd goes with --build-check
+
+--cache 는 0 이상이다: {0}
+= --cache must be 0 or more: {0}
+
+--cases 는 견줄 트레이스 --agent-trace 와 함께 쓴다
+= --cases goes with --agent-trace, the traces to compare
+
+--cases 로 견주려면 튜닝 뒤 다시 돌린 트레이스 --agent-trace 가 필요하다
+= Comparing with --cases needs --agent-trace with traces re-run after tuning
+
+--central 에는 --hashes <해시 목록>(sysmri jar-hashes 로 뽑은 것)이 필요하다
+= --central needs --hashes <hash list> (made with sysmri jar-hashes)
+
+--date 는 yyyy-MM-dd: {0}
+= --date is yyyy-MM-dd: {0}
+
+--db <스냅샷 파일>, --store <URL>, --src <소스 경로> 중 하나가 필요하다
+= One of --db <snapshot file>, --store <URL> or --src <source path> is required
+
+--ext-port 는 인터페이스=port|logic(쉼표로 여럿): {0}
+= --ext-port is interface=port|logic (several separated by commas): {0}
+
+--generated 와 --llm 중 하나만 준다
+= Give only one of --generated and --llm
+
+--generated·--llm 은 --check <판정 명령> 과 함께 쓴다 — 차이가 있어야 고친다
+= --generated and --llm go with --check <check command> — there must be a difference to fix
+
+--head 는 --base 와 함께 쓴다
+= --head goes with --base
+
+--id <아이디> 가 필요하다
+= --id <id> is required
+
+--id 는 영문·숫자·._@- 64자까지: {0}
+= --id is up to 64 letters, digits and ._@-: {0}
+
+--in <AWR·실행 계획·CSV·슬로우 로그 파일>[,…] 이 필요하다
+= --in <AWR, execution plan, CSV or slow log file>[,…] is required
+
+--junit 은 4 또는 5 다
+= --junit is 4 or 5
+
+--legacy-prop 은 이름=값(쉼표로 여럿): {0}
+= --legacy-prop is name=value (several separated by commas): {0}
+
+--llm-model 은 --llm 과 함께 쓴다
+= --llm-model goes with --llm
+
+--order 는 easy·hard 중 하나: {0}
+= --order must be easy or hard: {0}
+
+--out <산출물 폴더> 와, --generated <생성 코드 폴더> 또는 --llm <어댑터> 중 하나가 필요하다
+= --out <output folder> and one of --generated <generated code folder> or --llm <adapter> are required
+
+--prev 가 {0}면 --prev-snapshot 을 쓰지 않는다
+= --prev-snapshot is not used when --prev is {0}
+
+--prev 는 지난 스냅샷 .db 파일·지난 원문 폴더·지난 결과서 요지 파일(*.mri-digest.txt)이다: {0}
+= --prev is a previous snapshot .db file, previous source folder or previous report digest file (*.mri-digest.txt): {0}
+
+--prev-date 는 --prev 와 함께 준다
+= --prev-date goes with --prev
+
+--prev-snapshot 은 --db(같은 파일의 다른 스냅샷) 또는 --prev <지난 스냅샷.db> 와 함께 준다
+= --prev-snapshot goes with --db (another snapshot in the same file) or --prev <previous snapshot.db>
+
+--record <AS-IS 기록 폴더>[,…] 가 필요하다(sysmri asis-record 결과)
+= --record <AS-IS record folder>[,…] is required (output of sysmri asis-record)
+
+--rules-out <규칙 파일> 이 필요하다 — 검토 결정을 쓸 시스템 규칙 파일
+= --rules-out <rules file> is required — the system rules file to write review decisions to
+
+--run 은 --junit-cp(JUnit 콘솔 런처, JUnit 4 면 junit 4 jar 도)가 필요하다
+= --run needs --junit-cp (JUnit console launcher, plus the junit 4 jar for JUnit 4)
+
+--run 은 --tobe-cp(TO-BE 클래스·라이브러리 + spring-boot-starter-test)·--junit-cp·--out 이 필요하다
+= --run needs --tobe-cp (TO-BE classes and libraries + spring-boot-starter-test), --junit-cp and --out
+
+--sarif 에서 읽을 파일(.sarif·.json·.csv)이 없다: {0}
+= No files to read (.sarif, .json, .csv) in --sarif: {0}
+
+--sarif 파일이 없다: {0}
+= --sarif file not found: {0}
+
+--scope 는 transaction·module 중 하나: {0}
+= --scope must be transaction or module: {0}
+
+--session-idle 은 1분 이상이다: {0}
+= --session-idle must be at least 1 minute: {0}
+
+--spotbugs 클래스 경로가 없다: {0}
+= --spotbugs class path not found: {0}
+
+--spotbugs: 컴파일된 클래스가 없다{0} — mvn compile·gradle classes 뒤 다시 하거나 --spotbugs <클래스 폴더·jar> 로 준다
+= --spotbugs: no compiled classes{0} — run again after mvn compile or gradle classes, or pass --spotbugs <class folder or jar>
+
+--stages "A > B > C" 가 필요하다
+= --stages "A > B > C" is required
+
+--trend 는 {0}{1}회차 이상이어야 한다(지금 {2}회차). 지난 요지가 하나면 --prev 로 "지난 분석 대비"를 본다
+= --trend needs at least {0}{1} rounds (now {2}). With only one previous digest, use --prev for "changes since last analysis"
+
+--trend 는 결과서 요지 파일(*{0})·그 폴더다: {1}
+= --trend takes report digest files (*{0}) or their folder: {1}
+
+--vuln-exceptions-writable 은 --vuln-exceptions <파일> 과 함께 준다 — 새로 시작하면 첫 줄이 "# format = {0}" 인 파일을 만든다
+= --vuln-exceptions-writable goes with --vuln-exceptions <file> — to start fresh, make a file whose first line is "# format = {0}"
+
+--{0} 가 필요하다(./gradlew :agent:harnessClasspath → @agent/build/harness/*.cp)
+= --{0} is required (./gradlew :agent:harnessClasspath → @agent/build/harness/*.cp)
+
+--{0} 는 --llm 과 함께 쓴다
+= --{0} goes with --llm
+
+--{0} 는 정수: {1}
+= --{0} must be an integer: {1}
+
+0~100 이어야 한다: {0}
+= Must be 0–100: {0}
+
+AS-IS 기록: [{0}] {1} — {2}
+= AS-IS record: [{0}] {1} — {2}
+
+AS-IS 회귀 테스트(JUnit {0}) {1}개 클래스 · 케이스 {2}개 → {3}
+= AS-IS regression tests (JUnit {0}) {1} classes · {2} cases → {3}
+
+BOM 은 group:artifact:version: {0}
+= A BOM is group:artifact:version: {0}
+
+BOM 을 못 찾았다 — --bom group:artifact:version 으로 주거나 Boot 부모·BOM 을 쓰는 --src 를 준다
+= No BOM found — pass --bom group:artifact:version or a --src that uses a Boot parent or BOM
+
+BOM 표 {0} — BOM {1}개, 관리 {2}줄, 끌어옴 {3}줄{4}
+= BOM table {0} — {1} BOMs, {2} managed lines, {3} pulled-in lines{4}
+
+CVSS 값: {0}
+= CVSS value: {0}
+
+DDL 을 읽지 못했다: {0}
+= Could not read DDL: {0}
+
+DDL 파일을 못 읽었다: {0}
+= Could not read DDL file: {0}
+
+DDL 폴더를 못 읽었다: {0}
+= Could not read DDL folder: {0}
+
+DispatcherServlet 매핑: {0}
+= DispatcherServlet mappings: {0}
+
+FindSecBugs 플러그인이 없다: {0}/findsecbugs-plugin-*.jar
+= FindSecBugs plugin not found: {0}/findsecbugs-plugin-*.jar
+
+GitLab {0} ({1}) — 주소·프로젝트·토큰 권한(read_api)을 본다
+= GitLab {0} ({1}) — check the URL, project and token permission (read_api)
+
+JNDI 데이터소스: {0}
+= JNDI data sources: {0}
+
+JSON charset 보정: {0}
+= JSON charset fix: {0}
+
+JSON 오류({0}번째 문자): {1}
+= JSON error (character {0}): {1}
+
+LLM 모델 이름이 필요하다(예: baidu/ernie-5.5-flash-preview:free)
+= An LLM model name is required (e.g. baidu/ernie-5.5-flash-preview:free)
+
+LLM 은 {0} 중 하나: {1}
+= LLM must be one of {0}: {1}
+
+PDF 렌더러(report-pdf 모듈)가 클래스패스에 없다. --format html 로 받아 브라우저에서 인쇄한다
+= The PDF renderer (report-pdf module) is not on the classpath. Use --format html and print from a browser
+
+SQL 실측 파일을 못 읽었다: {0}
+= Could not read the SQL measurement file: {0}
+
+SpotBugs + FindSecBugs: 클래스 {0}곳 · 보조 클래스패스 {1}개 — 큰 시스템은 몇 분 걸린다
+= SpotBugs + FindSecBugs: {0} class locations · {1} auxiliary classpath entries — big systems take a few minutes
+
+SpotBugs SARIF 저장: {0}
+= SpotBugs SARIF saved: {0}
+
+SpotBugs 가 SARIF 를 내지 못했다(종료 {0}): {1} — 로그 {2}
+= SpotBugs produced no SARIF (exit {0}): {1} — log {2}
+
+SpotBugs 가 {0}분 안에 끝나지 않았다 — 로그 {1}
+= SpotBugs did not finish within {0} minutes — log {1}
+
+SpotBugs 엔진 위치를 모른다 — {0} 로 lib/spotbugs 폴더를 준다
+= SpotBugs engine location unknown — give the lib/spotbugs folder with {0}
+
+SpotBugs 엔진이 없다: {0} (spotbugs-*.jar). 반입본·installDist 의 lib/spotbugs 를 쓰거나 {1} 로 폴더를 준다
+= SpotBugs engine not found: {0} (spotbugs-*.jar). Use lib/spotbugs of the offline bundle or installDist, or give the folder with {1}
+
+TO-BE 검증 테스트 {0}개 클래스 · 케이스 {1}개 → {2}
+= TO-BE verification tests {0} classes · {1} cases → {2}
+
+[{0} {1}] 에 {2} 가 없다
+= [{0} {1}] has no {2}
+
+adapt 는 <포트 이름> --project <모은 프로젝트> --src <원본 루트> --out <산출물> 와, --generated <폴더> 또는 --llm <어댑터> 가 필요하다
+= adapt needs <port name> --project <assembled project> --src <original root> --out <output> and --generated <folder> or --llm <adapter>
+
+agent-eval 은 --agent-trace(세트 만들기) 또는 --cases 와 --agent-trace(견주기)가 필요하다
+= agent-eval needs --agent-trace (build a set) or --cases with --agent-trace (compare)
+
+agent.cost.assume 의 모델 단가를 못 찾았다: {0} (단가표나 agent.price.<모델> 에 있어야 한다)
+= No price for the agent.cost.assume model: {0} (it must be in the price table or agent.price.<model>)
+
+area 는 {0} 중 하나: {1}
+= area must be one of {0}: {1}
+
+asis-tests 는 --src <원본>·--project <테스트를 넣을 지금 모듈>·--out <기록·보고서 폴더> 가 필요하다
+= asis-tests needs --src <original>, --project <current module to put tests in> and --out <record and report folder>
+
+assemble 은 --from <산출물1>,<산출물2>,… 와, --out <새 폴더> 또는 --into <모은 프로젝트> 중 하나가 필요하다
+= assemble needs --from <output1>,<output2>,… and one of --out <new folder> or --into <assembled project>
+
+base·head 비교는 원문 루트(--root 또는 --src)가 git 저장소 안에 있어야 한다
+= base/head comparison needs the source root (--root or --src) inside a git repository
+
+batch.online.hours 는 08:00-18:00 꼴(쉼표로 여럿): {0}
+= batch.online.hours looks like 08:00-18:00 (several separated by commas): {0}
+
+batch.online.hours 시각이 24:00 을 넘는다: {0}
+= batch.online.hours time is past 24:00: {0}
+
+bom-bundle 에는 --out <표> 와 --repo <Maven 저장소 폴더> 또는 --central(인터넷 PC) 이 필요하다
+= bom-bundle needs --out <table> and --repo <Maven repository folder> or --central (internet PC)
+
+detail 은 auto·summary·standard·full 중 하나: {0}
+= detail must be auto, summary, standard or full: {0}
+
+direction 은 in·out·both 중 하나: {0}
+= direction must be in, out or both: {0}
+
+evidence 는 {0} 중 하나다: {1}
+= evidence must be one of {0}: {1}
+
+git diff 가 60초 안에 끝나지 않았다
+= git diff did not finish within 60 seconds
+
+git diff 실패: {0}
+= git diff failed: {0}
+
+git {0} 가 시간 안에 끝나지 않았다
+= git {0} did not finish in time
+
+git {0} 실패(종료 코드 {1}){2}
+= git {0} failed (exit code {1}){2}
+
+git {0} 실패(종료 코드 {1}{2})
+= git {0} failed (exit code {1}{2})
+
+git 저장소가 아니다: {0}
+= Not a git repository: {0}
+
+gitlab-authors --gitlab <https://gitlab.사내> --project <그룹/프로젝트|번호> --src <git 저장소> --out <작성자표.txt> [--token-env GITLAB_TOKEN] [--since 2024-01-01]
+= gitlab-authors --gitlab <https://gitlab.internal> --project <group/project|number> --src <git repository> --out <authors.txt> [--token-env GITLAB_TOKEN] [--since 2024-01-01]
+
+head 는 base 와 함께 쓴다
+= head goes with base
+
+jar 해시 {0}개 → {1}{2}
+= {0} jar hashes → {1}{2}
+
+jar 해시 표 {0} — 해시 {1}개, 줄 {2} · {3}{4}
+= jar hash table {0} — {1} hashes, {2} lines · {3}{4}
+
+jarhash-bundle 에는 --out <표> 와 --repo <Maven 저장소 폴더> 또는 --central(인터넷 PC) 이 필요하다
+= jarhash-bundle needs --out <table> and --repo <Maven repository folder> or --central (internet PC)
+
+level 은 높음·중간·참고(high·medium·info) 중 하나다: {0}
+= level must be high, medium or info: {0}
+
+limit 은 1 이상: {0}
+= limit must be 1 or more: {0}
+
+maxDepth·limit 는 1 이상: {0}, {1}
+= maxDepth and limit must be 1 or more: {0}, {1}
+
+order 는 easy_first·hard_first 중 하나: {0}
+= order must be easy_first or hard_first: {0}
+
+pom 받기가 끊겼다: {0}
+= pom download was interrupted: {0}
+
+pom 을 읽지 못함 {0}: {1}
+= Could not read pom {0}: {1}
+
+privacy.column.<테이블>.<컬럼> 꼴이어야 한다: privacy.{0}
+= Must look like privacy.column.<table>.<column>: privacy.{0}
+
+scope 는 transaction·module 중 하나: {0}
+= scope must be transaction or module: {0}
+
+series 는 {0} 중 하나: {1}
+= series must be one of {0}: {1}
+
+serve 는 지금 --web(시각화) 하나다: sysmri serve --web --db <파일.db> (웹과 MCP 를 한 프로세스로는 sysmri server)
+= serve currently has only --web (visualization): sysmri serve --web --db <file.db> (for web and MCP in one process use sysmri server)
+
+sysmri mcp: 스냅샷 {0} — Streamable HTTP {1}{2}. Ctrl+C 로 끝낸다
+= sysmri mcp: snapshot {0} — Streamable HTTP {1}{2}. Stop with Ctrl+C
+
+sysmri mcp: 스냅샷 {0}{1} — stdin 에서 JSON-RPC 를 기다린다
+= sysmri mcp: snapshot {0}{1} — waiting for JSON-RPC on stdin
+
+sysmri ui 가 이미 떠 있다 — 브라우저로 연다: {0}
+= sysmri ui is already running — opening it in the browser: {0}
+
+sysmri ui: {0} — 작업 폴더 {1}{2}. 이 창을 닫거나 Ctrl+C 로 끝낸다
+= sysmri ui: {0} — work folder {1}{2}. Close this window or press Ctrl+C to stop
+
+sysmri: 예외 만료 임박 {0}줄({1}일 안) · 이미 만료 {2}줄 · 기준일 {3} — 종료 코드 {4}
+= sysmri: {0} exception lines expiring soon (within {1} days) · {2} already expired · as of {3} — exit code {4}
+
+term.flowmap.columns 는 이름 {0}개: {1}
+= term.flowmap.columns takes {0} names: {1}
+
+transaction 은 거래 이름이나 화면 열쇠여야 한다(예: {0}): {1}
+= transaction must be a transaction name or screen key (e.g. {0}): {1}
+
+users 는 add·remove·list 중 하나다: sysmri users add --users <파일> --id <아이디> --role editor
+= users takes add, remove or list: sysmri users add --users <file> --id <id> --role editor
+
+version 이 비었다
+= version is empty
+
+vuln-diff 에는 --vuln <이번 번들> 과 --vuln-prev <지난 번들> 이 필요하다(환경 변수 SYSMRI_VULN·SYSMRI_VULN_PREV)
+= vuln-diff needs --vuln <current bundle> and --vuln-prev <previous bundle> (or the environment variables SYSMRI_VULN and SYSMRI_VULN_PREV)
+
+weight.{0} 가 없다
+= weight.{0} is missing
+
+{0} → {1}행(문장 id 있는 행 {2})
+= {0} → {1} rows ({2} with statement ids)
+
+{0} 가 비었다
+= {0} is empty
+
+{0} 가 없다
+= {0} not found
+
+{0} 끝: 영어 줄이 없다: {1}
+= {0} end: no English line: {1}
+
+{0} 는 '입력, 출력, 캐시 읽기, 캐시 쓰기[, 대안 모델]'(1백만 토큰당 USD) 이어야 한다: {1}
+= {0} must be 'input, output, cache read, cache write[, alternative model]' (USD per million tokens): {1}
+
+{0} 는 0 이상이어야 한다: {1}
+= {0} must be 0 or more: {1}
+
+{0} 는 0~100 이어야 한다: {1}
+= {0} must be 0–100: {1}
+
+{0} 는 0~366 일이어야 한다: {1}
+= {0} must be 0–366 days: {1}
+
+{0} 는 `단위, 상한` 이어야 한다: {1}
+= {0} must be `unit, cap`: {1}
+
+{0} 는 true 또는 false: {1}
+= {0} must be true or false: {1}
+
+{0} 는 {1} 중 하나여야 한다: {2}
+= {0} must be one of {1}: {2}
+
+{0} 는 숫자여야 한다: {1}
+= {0} must be a number: {1}
+
+{0} 는 쉼표로 가른 이름 세 개여야 한다: {1}
+= {0} must be three names separated by commas: {1}
+
+{0} 는 영숫자로 시작하고 영숫자·._- 만 쓴다(최대 128자): '{1}'
+= {0} starts with a letter or digit and uses only letters, digits and ._- (up to 128 characters): '{1}'
+
+{0} 는 정수(일)여야 한다: {1}
+= {0} must be an integer (days): {1}
+
+{0} 는 정수여야 한다: {1}
+= {0} must be an integer: {1}
+
+{0} 다섯 칸(공지 대상 만료일 승인자 사유)이 모두 있어야 한다 — 탭으로 나눈다
+= {0} needs all five columns (advisory, target, expiry, approver, reason) — separated by tabs
+
+{0} 만료일은 yyyy-MM-dd: {1}
+= {0} expiry date is yyyy-MM-dd: {1}
+
+{0} 머리 행에 sql 이나 text 열이 있어야 한다: {1}
+= {0} header row needs an sql or text column: {1}
+
+{0} 숫자가 아니다: {1}
+= {0} is not a number: {1}
+
+{0} 에 format = {1} 줄이 없다
+= {0} has no format = {1} line
+
+{0} 에 같은 공지·대상의 유효한 예외가 이미 있다 — 그 줄을 연장한다
+= {0} already has a valid exception for the same advisory and target — extend that line
+
+{0} 에 지난 스냅샷 {1} 이 없다. 있는 것: {2}
+= {0} has no previous snapshot {1}. Available: {2}
+
+{0} 의 {{1}} 는 모르는 자리다(쓸 수 있는 것: {2})
+= {{1}} in {0} is an unknown slot (available: {2})
+
+{0} 의 단가가 숫자가 아니다: {1}
+= Price of {0} is not a number: {1}
+
+{0} 의 단가는 0 이상: {1}
+= Price of {0} must be 0 or more: {1}
+
+{0} 의 이름이 겹친다: {1}
+= Duplicate names in {0}: {1}
+
+{0} 첫 줄은 format = {1} 이거나 MySQL 슬로우 로그·Oracle AWR·실행 계획 출력·성능 뷰 CSV 여야 한다
+= The first line of {0} must be format = {1}, or the file must be a MySQL slow log, Oracle AWR, execution plan output or performance view CSV
+
+{0} 형식을 모른다: {1}·MySQL 슬로우 로그·Oracle AWR(텍스트·HTML)·실행 계획 출력(EXPLAIN)·성능 뷰 CSV(V$SQL·pg_stat_statements·events_statements_summary_by_digest) 중 하나여야 한다
+= Unknown format of {0}: it must be {1}, a MySQL slow log, Oracle AWR (text or HTML), execution plan output (EXPLAIN) or performance view CSV (V$SQL, pg_stat_statements, events_statements_summary_by_digest)
+
+{0} 형식이 {1} 이 아니다: {2}
+= {0} is not in format {1}: {2}
+
+{0}: "아이디 저장소" 두 칸이 먼저다
+= {0}: the two columns "id store" come first
+
+{0}: CSV 머리에 tool,file,line,rule,cwe,level,message 가 있어야 한다(sysmri-ext/1)
+= {0}: the CSV header must have tool,file,line,rule,cwe,level,message (sysmri-ext/1)
+
+{0}: JSON 이 아니다 — {1}
+= {0}: not JSON — {1}
+
+{0}: SARIF(runs)·SonarQube(issues·hotspots) JSON 이 아니다
+= {0}: not SARIF (runs) or SonarQube (issues, hotspots) JSON
+
+{0}: [{1}] 에 when 이 없다
+= {0}: [{1}] has no when
+
+{0}: `format = {1}` 줄이 없다
+= {0}: no `format = {1}` line
+
+{0}: `키 = 값` 이 아니다: {1}
+= {0}: not `key = value`: {1}
+
+{0}: `폴더 = 업무명` 꼴이 아니다: {1}
+= {0}: not `folder = business name`: {1}
+
+{0}: format 은 {1} 이어야 한다: {2}
+= {0}: format must be {1}: {2}
+
+{0}: grade.low({1}) 는 grade.high({2}) 보다 작아야 한다 (grade.low {3}, grade.high {4})
+= {0}: grade.low ({1}) must be lower than grade.high ({2}) (grade.low {3}, grade.high {4})
+
+{0}: status 는 초안·확정(draft·confirmed): {1}
+= {0}: status is draft or confirmed: {1}
+
+{0}: {1} 줄은 칸이 {2}개여야 한다(지금 {3}개)
+= {0}: {1} lines need {2} columns (now {3})
+
+{0}: 값이 비었다: {1}
+= {0}: empty value: {1}
+
+{0}: 같은 절에서 {1} 를 두 번 정했다
+= {0}: {1} is set twice in the same section
+
+{0}: 같은 키가 두 번: {1}
+= {0}: same key twice: {1}
+
+{0}: 같은 파일에서 {1} 를 두 번 정했다
+= {0}: {1} is set twice in the same file
+
+{0}: 같음 {1} · 다름 {2}{3}{4}
+= {0}: same {1} · different {2}{3}{4}
+
+{0}: 모르는 분야 {1}
+= {0}: unknown area {1}
+
+{0}: 모르는 줄 종류 {1}
+= {0}: unknown line kind {1}
+
+{0}: 모르는 칸 {1} (root=·snapshot=·name= 만)
+= {0}: unknown column {1} (only root=, snapshot=, name=)
+
+{0}: 모르는 형식 {1}({2} 이어야)
+= {0}: unknown format {1} (must be {2})
+
+{0}: 바탕 프로필 하나(when 없음)만 둔다
+= {0}: keep only one base profile (without when)
+
+{0}: 바탕에 없는 용어 키 {1}
+= {0}: term key not in the base {1}
+
+{0}: 숫자가 아니다: {1}
+= {0}: not a number: {1}
+
+{0}: 스냅샷 파일이 없다: {1}
+= {0}: snapshot file not found: {1}
+
+{0}: 시스템이 한 줄도 없다
+= {0}: no systems listed
+
+{0}: 실행 이력 CSV 머리 줄에 작업(job_name)·시작(start_time)·끝(end_time) 또는 소요(duration 초) 열이 있어야 한다: {1}
+= {0}: the run history CSV header needs job (job_name), start (start_time) and end (end_time) or duration (duration seconds) columns: {1}
+
+{0}: 요지 파일이 아니다(format\t{1} 줄이 없다)
+= {0}: not a digest file (no format\t{1} line)
+
+{0}: 요지 형식 {1} 은 읽지 못한다(이 판은 {2})
+= {0}: cannot read digest format {1} (this version reads {2})
+
+{0}: 첫 줄은 `format = {1}`
+= {0}: the first line is `format = {1}`
+
+{0}: 케이스 id 가 겹친다
+= {0}: duplicate case ids
+
+{0}: 케이스에 id·input 이 없다 ({1}번째)
+= {0}: case has no id or input (#{1})
+
+{0}: 트레이스를 못 찾았다(LangSmith 런·OTLP resourceSpans·Jaeger data 중 하나여야 한다)
+= {0}: no traces found (must be LangSmith runs, OTLP resourceSpans or Jaeger data)
+
+{0}: 평가 세트 형식({1})이 아니다 — sysmri agent-eval --agent-trace … --out 으로 만든다
+= {0}: not an evaluation set ({1}) — make one with sysmri agent-eval --agent-trace … --out
+
+{0}: 폴더 키에 빈칸을 쓸 수 없다: {1}
+= {0}: folder keys cannot contain spaces: {1}
+
+{0}:1 별칭 표 머리가 '# {1}' 가 아니다
+= {0}:1 alias table header is not '# {1}'
+
+{0}:1 작성자 표 머리가 '# {1}' 가 아니다
+= {0}:1 author table header is not '# {1}'
+
+{0}:1 형상 이력 파일 머리가 '# {1}' 가 아니다
+= {0}:1 version history file header is not '# {1}'
+
+{0}:{1} '<커밋 해시> = 이름 <메일>' 꼴이 아니다: {2}
+= {0}:{1} not '<commit hash> = name <email>': {2}
+
+{0}:{1} '별칭 = 대표 이름' 꼴이 아니다: {2}
+= {0}:{1} not 'alias = main name': {2}
+
+{0}:{1} 모르는 형식 {2}({3} 이어야)
+= {0}:{1} unknown format {2} (must be {3})
+
+{0}:{1} 연장은 만료일·승인자·사유만 바꾼다(공지·대상은 그대로) — 다르게 하려면 수정을 쓴다
+= {0}:{1} extending changes only expiry, approver and reason (advisory and target stay) — use edit for other changes
+
+{0}:{1} 칸이 모자라거나 숫자가 아니다: {2}
+= {0}:{1} missing columns or not a number: {2}
+
+{0}:{1} 칸이 모자란다(생태계 패키지 id 별칭 심각도 범위 버전 요약)
+= {0}:{1} missing columns (ecosystem package id aliases severity ranges versions summary)
+
+{0}:{1} 칸이 모자란다(이름 버전 상태 시점 [메모])
+= {0}:{1} missing columns (name version status date [note])
+
+{0}:{1} 형식이 다르다(manage BOM좌표 BOM버전 좌표 버전 · pull BOM좌표 BOM버전 끌어오는좌표 좌표 버전)
+= {0}:{1} wrong format (manage BOM-coordinate BOM-version coordinate version · pull BOM-coordinate BOM-version pulling-coordinate coordinate version)
+
+{0}:{1} 형식이 다르다(sha1 Maven:group:artifact 버전 [출처])
+= {0}:{1} wrong format (sha1 Maven:group:artifact version [source])
+
+{0}:{1}: 시스템이 두 번 나온다: {2}
+= {0}:{1}: system listed twice: {2}
+
+{0}{1} ({2}{3}{4}) → {5} — 띄운 서버는 다음 로그인 때 다시 읽는다
+= {0}{1} ({2}{3}{4}) → {5} — a running server re-reads it at the next login
+
+{0}{1} (모두 {2})
+= {0}{1} ({2} in all)
+
+{0}번째 줄은 예외 줄이 아니다(주석·빈 줄)
+= Line {0} is not an exception line (comment or blank)
+
+{0}번째 줄이 없다
+= Line {0} does not exist
+
+{0}에 탭·줄바꿈을 넣을 수 없다(칸 구분이 깨진다)
+= {0} cannot contain tabs or line breaks (they break the columns)
+
+{0}은(는) 꼭 적는다(감사 때 누가 왜 언제까지 받아들였는지가 남아야 한다)
+= {0} is required (audits need who accepted it, why and until when)
+
+{0}이(가) 너무 길다({1}자 이하)
+= {0} is too long ({1} characters or fewer)
+
+→ {0} ({1}, mvn package 후 전후 응답 차등)
+= → {0} ({1}; after mvn package, diff responses before and after)
+
+가까운 패턴이 없다 — --pattern 으로 정하거나 새 패턴으로 등록한다: {0}
+= No close pattern — choose one with --pattern or register a new pattern: {0}
+
+가중치 파일을 못 읽었다: {0}
+= Could not read the weights file: {0}
+
+가중치 합이 0 이다
+= The weights add up to 0
+
+간격이 0: {0}
+= Interval is 0: {0}
+
+값이 없다: {0}
+= No value: {0}
+
+거래 {0}개 · 사례 {1}개 → {2}
+= {0} transactions · {1} cases → {2}
+
+검토자(by)가 필요하다
+= A reviewer (by) is required
+
+결과: {0} → {1}
+= Result: {0} → {1}
+
+결과서 기준 파일을 못 읽었다: {0}
+= Could not read the report criteria file: {0}
+
+결과서 말투 바탕이 없다: {0}
+= Report voice base not found: {0}
+
+결과서 말투 자원이 없다: {0}
+= Report voice resource not found: {0}
+
+결과서 분량은 {0} 중 하나: {1}
+= Report detail must be one of {0}: {1}
+
+결과서 형식은 {0} 중: {1}
+= Report format must be one of {0}: {1}
+
+경고: 버전 모르는 Maven 의존성 {0}곳 — BOM 표 없이 거르면 Boot·BOM 이 끌어오는 라이브러리 공지가 번들에서 빠진다. --boms <표> 를 함께 주거나 --src 없이 만든다
+= Warning: {0} Maven dependencies without versions — filtering without a BOM table drops advisories for libraries pulled in by Boot or BOMs from the bundle. Pass --boms <table> too, or build without --src
+
+경고: 지난 원문 해석 실패 {0}개 파일 — 결과가 빠질 수 있다
+= Warning: {0} previous source files failed to parse — results may be missing
+
+경고: 해석 실패 {0}개 파일 — 결과가 빠질 수 있다
+= Warning: {0} files failed to parse — results may be missing
+
+계정 파일이 없다: {0} — sysmri users add --users {1} --id <아이디> --role editor 로 만든다
+= Account file not found: {0} — create it with sysmri users add --users {1} --id <id> --role editor
+
+공지는 CVE-2021-44228·GHSA-… 모양이어야 한다: {0}
+= The advisory must look like CVE-2021-44228 or GHSA-…: {0}
+
+공통 타입: {0}
+= Common types: {0}
+
+공통 포트: {0}
+= Common ports: {0}
+
+규모 기준 size.fp.eo.words 정규식이 틀렸다: {0}
+= Size criteria size.fp.eo.words regex is invalid: {0}
+
+규모 기준 size.fp.nodata 는 skip·eq: {0}
+= Size criteria size.fp.nodata is skip or eq: {0}
+
+규모 기준 size.{0} 는 0 이상 수: {1}
+= Size criteria size.{0} must be a number of 0 or more: {1}
+
+규칙: {0}
+= Rules: {0}
+
+그 진입점의 거래가 없다: {0} (sysmri difficulty 로 목록을 본다)
+= No transaction for that entry point: {0} (list them with sysmri difficulty)
+
+그 진입점의 거래가 없다: {0} — entry 없이 불러 목록을 본다
+= No transaction for that entry point: {0} — call without entry to list them
+
+그런 시스템이 없다: {0}
+= No such system: {0}
+
+기간은 '시작~끝' 꼴이다(예 2026-01-01~2026-06-30): {0}
+= A period looks like 'start~end' (e.g. 2026-01-01~2026-06-30): {0}
+
+기간의 끝({0})이 시작({1})보다 앞이다
+= The end of the period ({0}) is before the start ({1})
+
+기다리는 분석이 {0}개다 — 끝난 뒤 다시 맡긴다
+= {0} analyses are waiting — submit again after they finish
+
+기록: [{0}] {1} — 케이스 {2}개 → {3}
+= Recorded: [{0}] {1} — {2} cases → {3}
+
+기본 가중치 자원이 없다: {0}
+= Default weights resource not found: {0}
+
+기본 결과서 기준 자원이 없다: {0}
+= Default report criteria resource not found: {0}
+
+기본 시스템 {0} 이 목록에 없다: {1}
+= Default system {0} is not in the list: {1}
+
+기준에 SQL 규칙 중요도가 없다: sql.{0}.level
+= Criteria have no SQL rule severity: sql.{0}.level
+
+기준에 개인정보 규칙 중요도가 없다: privacy.{0}
+= Criteria have no personal data rule severity: privacy.{0}
+
+기준에 담당자·지식 분포 규칙 중요도가 없다: contrib.{0}
+= Criteria have no ownership rule severity: contrib.{0}
+
+기준에 배치 규칙 중요도가 없다: batch.{0}
+= Criteria have no batch rule severity: batch.{0}
+
+기준에 보안 규칙 중요도가 없다: sast.{0}.level
+= Criteria have no security rule severity: sast.{0}.level
+
+기준에 에이전트 규칙 중요도가 없다: agent.{0}.level
+= Criteria have no agent rule severity: agent.{0}.level
+
+기준에 인프라 규칙 중요도가 없다: infra.{0}
+= Criteria have no infrastructure rule severity: infra.{0}
+
+기준에 코드 품질 규칙 중요도가 없다: quality.{0}
+= Criteria have no code quality rule severity: quality.{0}
+
+날짜는 yyyy-MM-dd 꼴이다: {0}
+= Dates are yyyy-MM-dd: {0}
+
+다시 돌리는 틀: {0} (python {1} --help)
+= Re-run template: {0} (python {1} --help)
+
+다음: sysmri server|contrib|mri-report … --commit-authors {0}
+= Next: sysmri server|contrib|mri-report … --commit-authors {0}
+
+단가 기본표가 없다: {0}
+= Default price table not found: {0}
+
+대상에 빈칸이 있으면 안 된다: {0}
+= The target must not contain spaces: {0}
+
+대상은 * 또는 좌표(Maven:group:artifact·npm:이름[@버전]), 뒤에 [모듈] 이면 그 모듈만: {0}
+= The target is * or a coordinate (Maven:group:artifact, npm:name[@version]); with [module] after it, only that module: {0}
+
+돌리기: TO-BE 프로젝트에서 mvn test (결과 줄: -Dsysmri.asis.results=<파일>)
+= Run: mvn test in the TO-BE project (result lines: -Dsysmri.asis.results=<file>)
+
+돌리기: 그 모듈에서 mvn test (결과 줄: -Dsysmri.asis.results=<파일>)
+= Run: mvn test in that module (result lines: -Dsysmri.asis.results=<file>)
+
+두 플러그인이 같은 id 에 다른 노드를 냈다: {0}
+= Two plugins produced different nodes for the same id: {0}
+
+따로 둔 테스트 지원: {0} — {1}
+= Separate test support: {0} — {1}
+
+띄운 뒤 시스템을 더할 수 없는 목록이다
+= Systems cannot be added to this list after start
+
+만료 임박 날수는 0 이상: {0}
+= Expiring-soon days must be 0 or more: {0}
+
+만료일 {0} 이 기준일 {1} 보다 앞이다 — 이미 만료된 예외는 넣지 않는다
+= Expiry {0} is before the reference date {1} — expired exceptions are not added
+
+만료일은 yyyy-MM-dd: {0}
+= Expiry is yyyy-MM-dd: {0}
+
+말투로 바꿀 수 없는 키: {0}
+= Key that cannot be changed by voice: {0}
+
+매트릭스에 없는 테이블: {0}. 있는 것: {1}
+= Table not in the matrix: {0}. Available: {1}
+
+머지된 MR {0}건 · 스쿼시 {1}건 · 작성자 표 {2}줄 → {3}{4}
+= {0} merged MRs · {1} squashed · {2} author table lines → {3}{4}
+
+모듈 범위는 대상 맨 뒤에 [모듈,모듈] 하나로 적는다: {0}
+= Write the module scope once at the end of the target as [module,module]: {0}
+
+모듈 범위에 빈 이름이 있다: {0}
+= The module scope has an empty name: {0}
+
+모듈 빌드 파일에 더할 테스트 의존성:
+= Test dependencies to add to the module build file:
+
+모듈 이름에 빈칸·괄호를 넣을 수 없다: {0}
+= Module names cannot contain spaces or brackets: {0}
+
+모르는 SQL 튜닝 규칙: {0}. 있는 것: {1}
+= Unknown SQL tuning rule: {0}. Available: {1}
+
+모르는 {0} 규칙: {1} (있는 것: {2})
+= Unknown {0} rule: {1} (available: {2})
+
+모르는 갈래: {0} — {1}
+= Unknown variant: {0} — {1}
+
+모르는 개인정보 규칙: {0} (있는 것: {1})
+= Unknown personal data rule: {0} (available: {1})
+
+모르는 개인정보 종류: {0} (있는 것: {1})
+= Unknown personal data kind: {0} (available: {1})
+
+모르는 결과서 용어: term.{0}
+= Unknown report term: term.{0}
+
+모르는 구성 요소: weight.{0}
+= Unknown component: weight.{0}
+
+모르는 규모 기준 키: size.{0}
+= Unknown size criteria key: size.{0}
+
+모르는 근거 세기: match.{0} (strong·name·package)
+= Unknown evidence strength: match.{0} (strong, name, package)
+
+모르는 노드·엣지 종류: {0}
+= Unknown node or edge kind: {0}
+
+모르는 담당자·지식 분포 규칙: {0} (있는 것: {1})
+= Unknown ownership rule: {0} (available: {1})
+
+모르는 배치 규칙: {0} (있는 것: {1})
+= Unknown batch rule: {0} (available: {1})
+
+모르는 보안 규칙: {0} (있는 것: {1})
+= Unknown security rule: {0} (available: {1})
+
+모르는 분석 세트: {0} ({1})
+= Unknown analysis set: {0} ({1})
+
+모르는 분야: {0}
+= Unknown area: {0}
+
+모르는 분야: {0} ({1})
+= Unknown area: {0} ({1})
+
+모르는 소견 규칙: {0}
+= Unknown finding rule: {0}
+
+모르는 소견 규칙: {0} (있는 것: {1})
+= Unknown finding rule: {0} (available: {1})
+
+모르는 시스템: {0}
+= Unknown system: {0}
+
+모르는 시스템: {0}. 있는 것: {1}
+= Unknown system: {0}. Available: {1}
+
+모르는 에이전트 규칙: {0} (있는 것: {1})
+= Unknown agent rule: {0} (available: {1})
+
+모르는 엣지 종류: {0}
+= Unknown edge kind: {0}
+
+모르는 연산: {0}
+= Unknown operator: {0}
+
+모르는 인프라 규칙: {0} (있는 것: {1})
+= Unknown infrastructure rule: {0} (available: {1})
+
+모르는 장 문장 키: {0}
+= Unknown chapter text key: {0}
+
+모르는 장 문장: text.{0}
+= Unknown chapter text: text.{0}
+
+모르는 절: [{0}]
+= Unknown section: [{0}]
+
+모르는 줄 종류 {0}
+= Unknown line kind {0}
+
+모르는 중요도 갈래: {0}.{1}
+= Unknown severity variant: {0}.{1}
+
+모르는 지표 카드 키: {0} (metric.<카드>.note, 카드: {1})
+= Unknown metric card key: {0} (metric.<card>.note, cards: {1})
+
+모르는 지표 카드: {0}
+= Unknown metric card: {0}
+
+모르는 코드 품질 규칙: {0} (있는 것: {1})
+= Unknown code quality rule: {0} (available: {1})
+
+모르는 키: {0}
+= Unknown key: {0}
+
+모르는 키: {0} ({1}.<규칙>.level·.level.<갈래>·.off)
+= Unknown key: {0} ({1}.<rule>.level, .level.<variant>, .off)
+
+모르는 키: {0}{1}
+= Unknown key: {0}{1}
+
+모르는 항목: {0}
+= Unknown item: {0}
+
+모르는 형식 {0} ({1} 만 읽는다)
+= Unknown format {0} (only {1} is read)
+
+모르는 형식: {0}
+= Unknown format: {0}
+
+모르는 확인 수준: {0} (measured·statement·inferred)
+= Unknown certainty: {0} (measured, statement, inferred)
+
+모은 거래: {0}
+= Assembled transactions: {0}
+
+목록에 없는 브랜치·태그다(커밋은 16진 해시 7자 이상으로): {0}
+= Branch or tag not in the list (give commits as hex hashes of 7 or more characters): {0}
+
+문장 id 채움: {0}행(원문이 같은 것만)
+= Statement ids filled: {0} rows (only where the text matches)
+
+바꾼 사람(변경자)을 적는다 — 변경 이력에 남는다
+= Enter who made the change — it stays in the change history
+
+번들 {0} — 공지 {1}건 읽음(철회 {2}건 뺌), {3}줄 담음 · 데이터 기준일 {4} · {5}{6}
+= Bundle {0} — read {1} advisories ({2} withdrawn left out), {3} lines written · data as of {4} · {5}{6}
+
+범위 밖: {0} ({1}~{2})
+= Out of range: {0} ({1}~{2})
+
+범위 형식(시작..끝): {0}
+= Range format (start..end): {0}
+
+변경이 없다: changes 또는 base(·head)를 넣는다
+= No changes: give changes or base (and head)
+
+보기: 그 폴더에서 python3 -m http.server 후 /swagger.html
+= View: run python3 -m http.server in that folder, then open /swagger.html
+
+분석 루트 밖 경로는 열지 않는다: {0}
+= Paths outside the analysis root are not opened: {0}
+
+불러온 예외 목록 파일이 아니다: {0}
+= Not the loaded exception list file: {0}
+
+브라우저를 열지 못했다 — 주소를 직접 연다: {0}
+= Could not open the browser — open the address yourself: {0}
+
+브랜치·태그·커밋을 고른다
+= Choose a branch, tag or commit
+
+비밀번호는 {0}자 이상이다(표준 입력 첫 줄 또는 터미널에서 입력)
+= The password needs at least {0} characters (first line of standard input or typed in the terminal)
+
+빈 단계: {0}
+= Empty stage: {0}
+
+빈 칸
+= Empty column
+
+뺀 거래: {0} (남은 거래 {1})
+= Removed transactions: {0} (remaining {1})
+
+뺀 실행 클래스: {0}
+= Removed main class: {0}
+
+뺌: {0} — 이미 로그인한 세션은 유휴 만료나 서버를 다시 띄울 때 끝난다
+= Removed: {0} — sessions already signed in end at idle expiry or server restart
+
+사람이 볼 것: {0}
+= For a person to check: {0}
+
+사유(why)가 필요하다
+= A reason (why) is required
+
+산출물: {0}
+= Output: {0}
+
+산출물: {0} · JUnit 로그 {1}
+= Output: {0} · JUnit log {1}
+
+산출물: {0}, 매핑 초안 {1}
+= Output: {0}, draft mapping {1}
+
+소스 폴더를 고른다
+= Choose a source folder
+
+손으로 고친 예외 목록에 오류가 있다 — 먼저 고친다: {0}
+= The hand-edited exception list has errors — fix them first: {0}
+
+숫자가 아니다: {0}
+= Not a number: {0}
+
+스냅샷 {0} 이 없다: {1}
+= Snapshot {0} not found: {1}
+
+스냅샷 캐시 크기는 0 이상이다: {0}
+= Snapshot cache size must be 0 or more: {0}
+
+스냅샷이 없다: {0}
+= Snapshot not found: {0}
+
+스키마·시드 폴더가 없다: {0} (--db-dir)
+= Schema and seed folder not found: {0} (--db-dir)
+
+승인할 어긋난 흐름이 없다: {0} ({1})
+= No deviating flow to approve: {0} ({1})
+
+시스템 id 는 영문·숫자로 시작하고 영문·숫자·._- 만 쓴다(최대 64자): {0}
+= A system id starts with a letter or digit and uses only letters, digits and ._- (up to 64 characters): {0}
+
+시스템 {0} 을 열지 못했다: {1}
+= Could not open system {0}: {1}
+
+시스템 {0}: 저장소에 이 시스템 스냅샷이 없다 — {1}
+= System {0}: the store has no snapshot of this system — {1}
+
+시스템 목록 파일이 없다: {0} — 첫 줄 "# format = {1}", 그다음 줄마다 "아이디 스냅샷.db [root=원문 루트] [name=이름]"
+= System list file not found: {0} — first line "# format = {1}", then one "id snapshot.db [root=source root] [name=name]" per line
+
+시스템 저장소를 닫지 못했다: {0}
+= Could not close the system store: {0}
+
+시스템이 두 번 나온다: {0}
+= System listed twice: {0}
+
+시스템이 하나도 없다
+= No systems
+
+시험 DB 스크립트 폴더를 못 읽었다: {0}
+= Could not read the test DB script folder: {0}
+
+실행 클래스 패키지: {0} · Spring Boot {1}
+= Main class package: {0} · Spring Boot {1}
+
+실행 클래스: {0}
+= Main class: {0}
+
+썼다: {0}
+= Written: {0}
+
+쓴 파일 {0}개 → {1} (mvn test 로 거래별 특성 테스트)
+= {0} files written → {1} (mvn test runs per-transaction characterization tests)
+
+쓴 파일 {0}개 → {1} (mvn test 로 남은 거래 특성 테스트)
+= {0} files written → {1} (mvn test runs characterization tests of the remaining transactions)
+
+아직 분석한 시스템이 없다
+= No systems analyzed yet
+
+알림: {0}
+= Note: {0}
+
+업무명 대응표를 못 읽었다: {0}
+= Could not read the business name table: {0}
+
+없는 노드를 가리키는 엣지: {0}
+= Edge pointing to a missing node: {0}
+
+없는 아이디: {0} ({1})
+= No such id: {0} ({1})
+
+없는 패턴: {0}
+= No such pattern: {0}
+
+예외 목록 쓰기 켜짐(D-078): {0}{1} — 이력은 {2}{3}
+= Exception list writing on (D-078): {0}{1} — history in {2}{3}
+
+예외 목록 파일이 하나는 있어야 한다
+= There must be at least one exception list file
+
+예외 목록은 읽기 전용이다 — 쓰려면 serve 를 --vuln-exceptions-writable 로 띄운다
+= The exception list is read-only — start serve with --vuln-exceptions-writable to write it
+
+외부 도구 {0}{1}: 결과 {2} → 보안 소견 {3}{4}{5} ({6})
+= External tool {0}{1}: {2} results → {3} security findings{4}{5} ({6})
+
+요지: {0} — 다음 분석에서 --prev {1} 로 견준다
+= Digest: {0} — compare in the next analysis with --prev {1}
+
+요청 {0}개 → {1}
+= {0} requests → {1}
+
+원문 루트가 git 저장소가 아니다: {0} ({1}{2}
+= The source root is not a git repository: {0} ({1}{2}
+
+원문 루트가 없어 브랜치를 꺼낼 저장소를 모른다 — serve 를 --root <원문 폴더> 로 띄운다
+= No source root, so the repository to check out branches from is unknown — start serve with --root <source folder>
+
+원문 루트가 폴더가 아니다: {0}
+= The source root is not a folder: {0}
+
+원문 루트를 모른다 — --src <분석 루트> 또는 --root <분석 루트> 로 띄워야 원문을 볼 수 있다
+= Source root unknown — start with --src <analysis root> or --root <analysis root> to view sources
+
+이 리비전에는 원문 루트 폴더 {0} 가 없다
+= This revision has no source root folder {0}
+
+이미 {0} 분석이 돌고 있다 — 끝나거나 멈춘 뒤 다시 맡긴다
+= An analysis of {0} is already running — submit again after it finishes or stops
+
+입력 파일이 없다(--{0}): {1}
+= Input file not found (--{0}): {1}
+
+자리 값이 없다: {{0}}
+= No slot value: {{0}}
+
+작업 지시서 JSON 이 아니다: {0}
+= Not a work order JSON: {0}
+
+작업 지시서 JSON 형식이 아니다(format={0}, 기대 {1})
+= Not the work order JSON format (format={0}, expected {1})
+
+저장: {0} (초안 — 확인·고친 뒤 status 줄을 지우고 --group-names 로 준다)
+= Saved: {0} (draft — after checking and fixing, delete the status line and pass it with --group-names)
+
+저장: {0}{1}
+= Saved: {0}{1}
+
+저장소를 닫지 못했다: {0}
+= Could not close the store: {0}
+
+저장소에 그런 커밋이 없다: {0}
+= No such commit in the repository: {0}
+
+절 머리는 '[종류 이름]': {0}
+= Section headers are '[kind name]': {0}
+
+절 이름이 없다: {0}
+= Section name missing: {0}
+
+정수가 아니다: {0}
+= Not an integer: {0}
+
+조건은 '<필드> <연산> <값>': {0}
+= Conditions are '<field> <operator> <value>': {0}
+
+주의: --src 또는 --root 가 없어 원문 단서(주석·Swagger·화면 제목) 없이 사전·폴더 이름만 썼다
+= Note: without --src or --root, only the dictionary and folder names were used, without source clues (comments, Swagger, screen titles)
+
+주의: {0} 에 묶었다 — {1} 믿을 수 있는 망에서만 쓴다(로그인은 --users <계정 파일>)
+= Note: bound to {0} — {1} use only on a trusted network (sign-in with --users <account file>)
+
+주의: 업무명 대응표가 확인 전 초안(status = 초안)이다 — 결과서 부록에 그렇게 밝힌다
+= Note: the business name table is an unchecked draft (status = draft) — the report appendix says so
+
+중복 노드 id: {0}
+= Duplicate node id: {0}
+
+중복 엣지(from·kind·to): {0}
+= Duplicate edge (from, kind, to): {0}
+
+중요도는 높음·중간·참고(high·medium·info) 중 하나: {0}
+= Severity must be high, medium or info: {0}
+
+지난 분석: {0} — 결과서·요약 화면·MCP mri_diff 에 "지난 분석 대비"를 싣는다
+= Previous analysis: {0} — "changes since last analysis" goes into the report, summary screen and MCP mri_diff
+
+지난 분석과 지난 요지는 하나만 준다
+= Give only one of the previous analysis and the previous digest
+
+지운 파일: {0}
+= Deleted files: {0}
+
+진입점 후보가 여럿이다 — 하나를 id 로 준다: {0}
+= Several entry point candidates — give one by id: {0}
+
+진입점을 못 찾았다: {0} — find_nodes(kind=ENTRYPOINT) 로 목록을 본다
+= Entry point not found: {0} — list them with find_nodes(kind=ENTRYPOINT)
+
+참고: --db 스냅샷이 {0} 시점 분석이어야 줄 → 노드가 맞는다
+= Note: the --db snapshot must be an analysis at {0} for lines to map to nodes
+
+추이는 {0}회차 이상이어야 한다(지금 {1}회차). 지난 요지가 하나면 --prev 로 "지난 분석 대비"를 본다
+= A trend needs at least {0} rounds (now {1}). With only one previous digest, use --prev for "changes since last analysis"
+
+커밋 해시가 아니다: {0}
+= Not a commit hash: {0}
+
+커밋(C) 줄 앞의 파일(F) 줄
+= File (F) line before a commit (C) line
+
+커밋·브랜치 이름이 아니다: {0}
+= Not a commit or branch name: {0}
+
+커버리지 보고서 형식을 모른다(JaCoCo XML·Cobertura XML·lcov 만 받는다)
+= Unknown coverage report format (only JaCoCo XML, Cobertura XML and lcov are accepted)
+
+컬럼은 column:<테이블>.<컬럼> 형식: {0}
+= Columns are column:<table>.<column>: {0}
+
+케이스 {0}개 · 입력 키 {1} · 오류 코드 {2}{3}{4}
+= {0} cases · input keys {1} · error codes {2}{3}{4}
+
+테스트 지원 파일: {0} ← {1}
+= Test support files: {0} ← {1}
+
+틀 자원이 없다: {0}
+= Template resource not found: {0}
+
+파일 {0}개 → {1} (mvn test 로 거래별 특성 테스트)
+= {0} files → {1} (mvn test runs per-transaction characterization tests)
+
+파일(B) 줄 앞의 주인(O) 줄
+= Owner (O) line before a file (B) line
+
+파일을 열 수 없다: {0} ({1}{2}
+= Cannot open file: {0} ({1}{2}
+
+파일을 읽을 수 없다: {0}
+= Cannot read file: {0}
+
+파일이 없다(sarif): {0}
+= File not found (sarif): {0}
+
+파일이 없다({0}): {1}
+= File not found ({0}): {1}
+
+판정 JSON 을 못 읽었다: {0}
+= Could not read the verdict JSON: {0}
+
+판정 JSON 이 없다: {0}
+= Verdict JSON not found: {0}
+
+판정이 same·better·worse 가 아니다: {0}
+= Verdict is not same, better or worse: {0}
+
+평가 세트: {0}
+= Evaluation set: {0}
+
+평가 회귀: {0}
+= Evaluation regression: {0}
+
+폴더가 아니다: {0}
+= Not a folder: {0}
+
+폴더가 없다: {0}
+= Folder not found: {0}
+
+폴더를 열지 못했다({0}): {1}
+= Could not open the folder ({0}): {1}
+
+한글 글꼴은 있는 .ttf 파일이어야 한다: {0}
+= The Korean font must be an existing .ttf file: {0}
+
+합치지 않은 타입: {0} — {1}
+= Types not merged: {0} — {1}
+
+합치지 않은 포트: {0} — {1}
+= Ports not merged: {0} — {1}
+
+형상 이력을 모으지 못했다({0}): {1}
+= Could not collect version history ({0}): {1}
+
+형상 이력이 없다: --src 가 git 작업 트리가 아니면 --git <저장소 안 원문 폴더> 또는 --git-history <이력.txt> 를 준다
+= No version history: if --src is not a git working tree, pass --git <source folder inside the repository> or --git-history <history.txt>
+
+환경 변수 {0} 에 GitLab 토큰(read_api)을 넣는다
+= Put a GitLab token (read_api) in the environment variable {0}
+
+SYS-MRI 업무명 대응표 초안(D-101) — 사람이 확인·고친 뒤 쓴다.
+= SYS-MRI business name table draft (D-101) — a person checks and fixes it before use.
+
+줄마다 `폴더 = 업무명`. 표에 없는 묶음은 결과서에 폴더 이름 그대로 나온다. 같은 업무명을 여러 폴더에 주면 한 묶음으로 합친다.
+= One `folder = business name` per line. Groups not in the table appear in the report with their folder name. Giving the same business name to several folders merges them into one group.
+
+값은 단서에서 고른 후보일 뿐이다(추정). 확인했으면 아래 status 줄을 지우거나 `확정` 으로 바꾼다 —
+= Values are only candidates picked from clues (estimated). Once checked, delete the status line below or change it to `confirmed` —
+
+그대로 두면 결과서 부록에 "확인 전 초안" 으로 밝힌다. 쓰는 법: sysmri mri-report … --group-names <이 파일>
+= if left as is, the report appendix says "draft, not yet checked". Use: sysmri mri-report … --group-names <this file>
+
+{0} · 거래 {1} · {2}
+= {0} · {1} transactions · {2}
+
+(폴더 없음)
+= (no folder)
+
+후보 근거: {0}
+= Candidate evidence: {0}
+
+Swagger 태그: {0}
+= Swagger tags: {0}
+
+약어 사전: {0}
+= Abbreviation dictionary: {0}
+
+클래스: {0}
+= Classes: {0}
+
+설명: {0}
+= Description: {0}
+
+API 설명: {0}
+= API description: {0}
+
+주소: {0}
+= Addresses: {0}
+
+화면 제목: {0}
+= Screen titles: {0}
+
+자주 나온 낱말: {0}
+= Frequent words: {0}
+
+package-info 설명
+= package-info description
+
+Swagger 태그
+= Swagger tag
+
+약어 사전
+= Abbreviation dictionary
+
+화면 제목
+= Screen title
+
+자주 나온 낱말({0}번)
+= Frequent word ({0} times)
+
+단서 없음 — 업무명을 직접 적는다
+= No clues — write the business name yourself
+
+없음(폴더 이름 그대로)
+= None (folder name as is)
+
+Swagger 태그: 
+= Swagger tags: 
+
+약어 사전: 
+= Abbreviation dictionary: 
+
+클래스: 
+= Classes: 
+
+설명: 
+= Description: 
+
+API 설명: 
+= API description: 
+
+주소: 
+= Addresses: 
+
+화면 제목: 
+= Screen titles: 
+
+자주 나온 낱말: 
+= Frequent words: 
+
+  예외 목록 {0}줄 · 만료 판정 기준일 {1} · 예외 처리됨 {2}건은 아래에 따로
+=   Exception list {0} lines · expiry checked against {1} · {2} excepted shown separately below
+
+  jar 해시 대응표로 좌표 확인 {0}곳 · groupId 추정으로 남은 jar {1}곳
+=   Coordinates confirmed by the jar hash table: {0} · jars left with a guessed groupId: {1}
+
+ (sysmri jar-hashes 로 목록을 뽑아 표를 만든다)
+=  (list them with sysmri jar-hashes and build the table)
+
+  BOM 관리 버전 표(D-094) 
+=   BOM-managed version table (D-094) 
+
+ · 버전 채움 {0}곳 · 끌려온 라이브러리 {1}개
+=  · versions filled {0} · libraries pulled in {1}
+
+ · 버전 모르는 Maven 의존성 {0}곳
+=  · Maven dependencies without versions {0}
+
+ (sysmri bom-bundle 로 표를 만들어 --boms 로 싣는다)
+=  (build a table with sysmri bom-bundle and load it with --boms)
+
+ (artifactId 로 추정)
+=  (guessed from artifactId)
+
+[예외 만료 {0} · {1} — 다시 검토]
+= [exception expired {0} · {1} — review again]
+
+[예외 처리됨 {0}건]
+= [{0} excepted]
+
+만료 {0}
+= expires {0}
+
+({0}일 남음)
+= ({0} days left)
+
+ · 승인 {0}
+=  · approved by {0}
+
+사유: {0}
+= Reason: {0}
+
+[만료 임박 예외 {0}줄 — {1}일 안, 기준일 {2}]
+= [{0} exception lines expiring soon — within {1} days, as of {2}]
+
+만료 {0}({1}일 남음) · 승인 {2} · 가리는 근거 {3}곳
+= expires {0} ({1} days left) · approved by {2} · hides {3} evidence locations
+
+[쓰이지 않은 예외 {0}줄 — 이미 고쳤거나 번호·대상 오타]
+= [{0} unused exception lines — already fixed, or a typo in the id or target]
+
+알려진 취약점 {0}건 · 데이터 기준일 {1} · {2}
+= {0} known vulnerabilities · data as of {1} · {2}
+
+취약점 번들 비교 · 지난 기준일 {0} → 이번 {1}
+= Vulnerability bundle comparison · previous as of {0} → current {1}
+
+  주의: 지난 번들의 기준일이 이번 것보다 늦다 — --vuln 과 --vuln-prev 를 바꿔 준 것 아닌가
+=   Note: the previous bundle is newer than the current one — were --vuln and --vuln-prev swapped?
+
+  새로 걸림 {0}곳(공지 {1}건) · 바뀜 {2}곳 · 해소 {3}곳 · 그대로 {4}곳
+=   Newly hit {0} ({1} advisories) · changed {2} · resolved {3} · unchanged {4}
+
+바뀐 것이 없다
+= Nothing changed
+
+영향 범위 넓어짐(공지 수정)
+= Affected range widened (advisory revised)
+
+새 공지
+= New advisory
+
+영향 범위 좁아짐(공지 수정)
+= Affected range narrowed (advisory revised)
+
+공지 빠짐(철회·삭제)
+= Advisory gone (withdrawn or deleted)
+
+심각도 {0}
+= Severity {0}
+
+고친 버전 나옴 {0}
+= Fixed version available {0}
+
+고친 버전 없어짐(지난 {0})
+= Fixed version gone (previously {0})
+
+고친 버전 {0}
+= Fixed version {0}
+
+(더 올려야 한다)
+= (needs a higher upgrade)
+
+ · 시스템 패키지 {0}개만
+=  · only {0} system packages
+
+알려진 취약점 {0}건(최고 {1}) {2}
+= {0} known vulnerabilities (highest {1}) {2}
+
+ · 모두 고친 버전 {0} 이상
+=  · fixed in all at {0} or later
+
+ · groupId 없이 artifactId 로 추정
+=  · guessed by artifactId without groupId
+
+ · 예외 처리 {0}건 뺌
+=  · {0} excepted, left out
+
+ · 취약점 데이터 기준일 {0}
+=  · vulnerability data as of {0}
+
+URL 을 받는 메서드가 {0}개라 하나로 정하지 못함
+= {0} methods take this URL, could not pick one
+
+URL 을 받는 메서드가 {0}개라 하나로 정하지 못함 ({1})
+= {0} methods take this URL, could not pick one ({1})
+
+같은 이름 메서드(오버로드) {0}개 중 하나로 정하지 못함
+= could not pick one of {0} same-name (overloaded) methods
+
+주입 설정 ref '{0}' 를 소스에서 못 찾아 구현 {1}개를 후보로 이음
+= injection ref '{0}' not found in source, linked {1} implementations as candidates
+
+주입 설정 ref '{0}' 를 소스에서 못 찾아 구현 {1}개를 후보로 이음 ({2})
+= injection ref '{0}' not found in source, linked {1} implementations as candidates ({2})
+
+주입 근거가 없어 구현 {0}개를 후보로 이음
+= no injection evidence, linked {0} implementations as candidates
+
+주입 근거가 없어 구현 {0}개를 후보로 이음 ({1})
+= no injection evidence, linked {0} implementations as candidates ({1})
+
+근거가 약한 연결(낮음) {0}개
+= {0} weakly supported links (low)
+
+나가는 흐름이 없음 — 호출 URL·거래코드를 못 찾았거나 정적 화면
+= no outgoing flow: no called URL or transaction code found, or a static screen
+
+전문 길이가 레이아웃과 다름: {0}
+= message length differs from the layout: {0}
+
+이 스냅샷은 배치·스케줄 분석(D-121) 전에 분석해 배치 진입점만 있다(실행 시각 없음). 다시 분석하면 스케줄 정의도 걸린다. {0}
+= This snapshot was analyzed before batch and schedule analysis (D-121), so it has batch entry points only (no run times). Analyze again to pick up schedule definitions. {0}
+
+취약점 번들이 없다: 인터넷 되는 곳에서 sysmri vuln-bundle 로 만들고, serve --vuln <번들>(또는 SYSMRI_VULN)로 띄운다
+= No vulnerability bundle: build one with sysmri vuln-bundle where the internet is reachable, then start with serve --vuln <bundle> (or SYSMRI_VULN)
+
+인자가 필요하다: {0}
+= Argument required: {0}
+
+column 은 table 과 함께 쓴다(id 와는 쓰지 않는다)
+= column goes with table (not with id)
+
+id 또는 table 이 필요하다
+= id or table is required
+
+location 또는 id 가 필요하다
+= location or id is required
+
+minConfidence 는 low·medium·high 중 하나: {0}
+= minConfidence must be low, medium or high: {0}
+
+검색 낱말이 비었다
+= The search word is empty
+
+모르는 노드 종류: {0}. 있는 것: {1}
+= Unknown node kind: {0}. Known: {1}
+
+그런 작업이 없다: {0}
+= No such job: {0}
+
+format 은 pdf·html·xlsx·md 중 하나: {0}
+= format must be pdf, html, xlsx or md: {0}
+
+name 은 modules·flows·trend 중 하나: {0}
+= name must be modules, flows or trend: {0}
+
+PDF 렌더러(report-pdf 모듈)가 없다. format=html 로 받아 브라우저에서 인쇄한다
+= The PDF renderer (report-pdf module) is missing. Download with format=html and print from the browser
+
+format 은 md·html·xlsx·csv 중 하나: {0}
+= format must be md, html, xlsx or csv: {0}
+
+SSO 사용자 아이디 모양이 아니다(영문·숫자·._@- 64자까지)
+= Not a valid SSO user ID (letters, digits and ._@-, up to 64 characters)
+
+계정 파일에 없는 SSO 사용자다: {0}
+= SSO user not in the account file: {0}
+
+비밀번호 로그인을 켜지 않았다(SSO 로만 들어온다)
+= Password login is off (sign in through SSO only)
+
+여러 번 틀려 잠갔다 — {0}분 뒤에 다시
+= Locked after too many failed attempts. Try again in {0} minutes
+
+아이디나 비밀번호가 틀렸다
+= Wrong ID or password
+
+로그인이 필요하다
+= Sign-in required
+
+예외 목록은 편집(editor) 역할만 고친다 — {0} 은 보기 전용(viewer)
+= Only the editor role can change the exception list. {0} is view-only (viewer)
+
+읽기 전용 — 웹에서 고치려면 serve 를 --vuln-exceptions-writable 로 띄운다(파일을 손으로 고쳐도 바로 반영된다)
+= Read-only. To edit on the web, start serve with --vuln-exceptions-writable (editing the file by hand also takes effect right away)
+
+예외 목록 없이 띄웠다: serve --vuln-exceptions <은행.tsv>(쓰기는 --vuln-exceptions-writable 도) — 빈 파일은 첫 줄 "# format = {0}" 만 두면 된다
+= Started without an exception list: serve --vuln-exceptions <bank.tsv> (add --vuln-exceptions-writable to edit). An empty file only needs the first line "# format = {0}"
+
+예외 목록 없이 띄웠다 — serve --vuln-exceptions <파일> --vuln-exceptions-writable
+= Started without an exception list: serve --vuln-exceptions <file> --vuln-exceptions-writable
+
+동작은 add·extend·edit·delete 중 하나: {0}
+= action must be add, extend, edit or delete: {0}
+
+쓰기 요청은 sysmri 화면에서만 받는다({0} 머리가 없다)
+= Write requests are accepted from the sysmri screens only (no {0} header)
+
+다른 사이트에서 온 쓰기 요청이다(Sec-Fetch-Site {0})
+= Write request from another site (Sec-Fetch-Site {0})
+
+출처를 알 수 없는 쓰기 요청이다(Origin null)
+= Write request from an unknown origin (Origin null)
+
+다른 출처에서 온 쓰기 요청이다(Origin {0}, Host {1})
+= Write request from another origin (Origin {0}, Host {1})
+
+아직 분석한 시스템이 없다 — 실행 화면(#/run)에서 소스 폴더를 골라 분석한다
+= No system analyzed yet. Pick a source folder on the run screen (#/run) to analyze it
+
+볼 수 있는 시스템이 없다 — 계정 파일의 시스템 칸을 확인한다
+= No system you can view. Check the systems column in the account file
+
+시스템 {0} 을 볼 권한이 없다
+= No permission to view system {0}
+
+실행 화면은 sysmri ui(반입본은 start.cmd 를 인자 없이)로 띄웠을 때만 쓴다
+= The run screen works only when started with sysmri ui (start.cmd with no arguments in the offline bundle)
+
+실행 화면이 꺼져 있다 — sysmri ui 로 띄운다
+= The run screen is off. Start with sysmri ui
+
+실행 화면은 이 컴퓨터(127.0.0.1)에서만 쓴다
+= The run screen works on this computer (127.0.0.1) only
+
+실행 화면은 http://127.0.0.1:<포트>/ 주소로 연다(Host {0})
+= Open the run screen at http://127.0.0.1:<port>/ (Host {0})
+
+로그인을 켜지 않았다(serve --users <계정 파일>)
+= Login is not on (serve --users <account file>)
+
+원문 루트가 없어 저장소를 모른다 — serve 를 --root <git 원문 폴더> 로 띄운다
+= No source root, so the repository is unknown. Start serve with --root <git source folder>
+
+브랜치 분석이 꺼져 있다 — serve 를 --branch-analysis 로 띄운다
+= Branch analysis is off. Start serve with --branch-analysis
+
+브랜치 분석이 꺼져 있다 — serve(또는 server)를 --branch-analysis 로 띄우면 이 화면에서 브랜치를 골라 분석한다. 지금은 CLI 로 그 브랜치를 체크아웃해 analyze --out <같은 .db> --snapshot <id> 로 저장하면 스냅샷 비교에서 고를 수 있다
+= Branch analysis is off. Start serve (or server) with --branch-analysis to pick and analyze a branch on this screen. For now, check out that branch on the command line and save it with analyze --out <same .db> --snapshot <id> to pick it in snapshot comparison
+
+브랜치 분석은 편집(editor) 역할만 맡긴다 — {0} 은 보기 전용(viewer)
+= Only the editor role can start branch analysis. {0} is view-only (viewer)
+
+JS·TS 서버(Next.js API·Express·Koa·Fastify·NestJS)
+= JS/TS server (Next.js API, Express, Koa, Fastify, NestJS)
+
+JS·TS 화면(React·Next.js)
+= JS/TS screens (React, Next.js)
+
+PHP 웹(Laravel·Symfony·순수 PHP)
+= PHP web (Laravel, Symfony, plain PHP)
+
+Python 웹(Flask·FastAPI·Django)
+= Python web (Flask, FastAPI, Django)
+
+REST API 백엔드(화면 분리)
+= REST API backend (separate screens)
+
+RIA XML → 채널 → MCI → 백엔드 (채널 Java 없는 변형)
+= RIA XML → Channel → MCI → Backend (variant without channel Java)
+
+작업 폴더를 읽지 못했다: {0}
+= Could not read the work folder: {0}
+
+── 끝 ──
+= ── done ──
+
+한 번 더 시도: {0}
+= Trying once more: {0}
+
+형상 이력을 모으지 못해 남은 단계는 기여도 없이(--no-git) 만든다 — 까닭은 위 기여도 단계 로그
+= Could not collect git history, so the remaining steps run without ownership (--no-git). See the ownership step log above for why
+
+실패: {0}
+= Failed: {0}
+
+{0} 실패 — 아래 로그를 본다
+= {0} failed. See the log below
+
+웹에 올리지 못했다: {0}
+= Could not load into the web: {0}
+
+분석 결과를 열지 못했다: {0}
+= Could not open the analysis result: {0}
+
+작업 폴더의 {0} 를 올리지 못했다: {1}
+= Could not load {0} from the work folder: {1}
+
+소스 분석·스냅샷 저장
+= Analyze source and save snapshot
+
+형상(git) 이력 모으기·기여도
+= Collect git history and ownership
+
+SQL 개선 제안(LLM, 검증 전)
+= SQL rewrite suggestions (LLM, unverified)
+
+sysmri ui: {0} — 작업 폴더 {1}. 이 창을 닫거나 Ctrl+C 로 끝낸다
+= sysmri ui: {0} (work folder {1}). Close this window or press Ctrl+C to stop
+
+sysmri ui: {0} — 작업 폴더 {1} · 분석해 둔 시스템 {2}. 이 창을 닫거나 Ctrl+C 로 끝낸다
+= sysmri ui: {0} (work folder {1} · analyzed systems {2}). Close this window or press Ctrl+C to stop

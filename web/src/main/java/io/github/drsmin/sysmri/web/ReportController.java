@@ -1,6 +1,7 @@
 package io.github.drsmin.sysmri.web;
 
 import io.github.drsmin.sysmri.core.difficulty.DifficultySheets;
+import io.github.drsmin.sysmri.core.mri.MriEnglish;
 import io.github.drsmin.sysmri.core.query.Confidence;
 import io.github.drsmin.sysmri.core.query.CrudMatrix;
 import io.github.drsmin.sysmri.core.query.QueryOptions;
@@ -12,7 +13,9 @@ import io.github.drsmin.sysmri.core.report.Sheet;
 import io.github.drsmin.sysmri.core.report.SheetWriters;
 import io.github.drsmin.sysmri.core.snapshot.SnapshotContext;
 import io.github.drsmin.sysmri.core.snapshot.SnapshotReports;
+import io.github.drsmin.sysmri.core.text.EnglishTexts;
 import io.github.drsmin.sysmri.core.tuning.SqlTuningMaps;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -30,6 +33,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
  * 변경 영향도 리포트·CRUD 매트릭스·현대화 난이도 API(FR-36·103·104·114, D-024·D-025). 계산은 core {@link
@@ -367,6 +372,23 @@ class ReportController {
   }
 
   private static ResponseEntity<byte[]> file(
+      String name, String ko, List<Sheet> koSheets, String format, int csvSheet) {
+    boolean en = english();
+    String title = en ? MriEnglish.exported(ko) : ko;
+    List<Sheet> sheets = en ? MriEnglish.exported(koSheets) : koSheets;
+    return MriEnglish.render(en, () -> write(name, title, sheets, format, csvSheet));
+  }
+
+  /** 이 요청이 영어 판을 원하나({@code ?lang=en}, 없으면 Accept-Language) — 웹 화면은 늘 lang 을 붙인다. */
+  private static boolean english() {
+    if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a) {
+      HttpServletRequest r = a.getRequest();
+      return EnglishTexts.wantsEnglish(r.getParameter("lang"), r.getHeader("Accept-Language"));
+    }
+    return false;
+  }
+
+  private static ResponseEntity<byte[]> write(
       String name, String title, List<Sheet> sheets, String format, int csvSheet) {
     byte[] body;
     MediaType type;

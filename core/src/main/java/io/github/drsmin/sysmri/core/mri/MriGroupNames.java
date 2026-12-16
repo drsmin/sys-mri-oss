@@ -161,10 +161,12 @@ public final class MriGroupNames {
       }
       case "version" -> file[1] = value;
       default -> {
-        if (!value.equals(DRAFT) && !value.equals("확정")) {
-          throw new IllegalArgumentException(at + ": status 는 초안 또는 확정: " + value);
+        // 영어 판 초안(D-151)은 draft·confirmed
+        boolean draft = value.equals(DRAFT) || value.equalsIgnoreCase("draft");
+        if (!draft && !value.equals("확정") && !value.equalsIgnoreCase("confirmed")) {
+          throw new IllegalArgumentException(at + ": status 는 초안·확정(draft·confirmed): " + value);
         }
-        head[1] = value.equals(DRAFT) ? DRAFT : "";
+        head[1] = draft ? DRAFT : "";
       }
     }
   }

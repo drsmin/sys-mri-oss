@@ -5,7 +5,7 @@ import { ko, LOCALE, tr } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, apiUrl } from "../api";
 import { go } from "../router";
-import { Card, Status, useLoad } from "../ui";
+import { Card, EmptyState, Status, useLoad } from "../ui";
 import { Tile } from "./Size";
 import { ContribPeople, type Review } from "./ContribPeople";
 
@@ -141,7 +141,7 @@ export function ContribView({ level, q, units, tab, from, to }: { level?: string
         </span>
         <span className="spacer" />
         {!people && (
-          <a className="button" href={apiUrl("contrib/export", { format: "xlsx" })} download>
+          <a className="button export-btn" href={apiUrl("contrib/export", { format: "xlsx" })} download>
             {tr("엑셀")}
           </a>
         )}
@@ -168,16 +168,24 @@ function Knowledge({ level, q, units }: { level?: string; q?: string; units?: st
     <div className="stack-v">
       <Status state={data} />
       {d && s && noHistory(d) && (
-        <div className="notice">
-          {tr("형상 이력이 붙지 않았다. 서버를 띄울 때")} <span className="mono">--src</span> {tr("가 git 저장소이거나")}{" "}
-          <span className="mono">{tr("--git <저장소>")}</span>·<span className="mono">{tr("--git-history <이력.txt>")}</span> {tr("를 주면 이 화면이 채워진다. 이름을 가리려면")} <span className="mono">--anonymize</span>.
-          {d.notes.map((x) => (
-            <div key={x} className="small warn-text">
-              {x}
-            </div>
-          ))}
-          <div className="muted small">{d.limits}</div>
-        </div>
+        <EmptyState
+          icon="⎇"
+          title={tr("형상(git) 이력이 없어 담당·지식 분포를 낼 수 없습니다")}
+          hint={tr("git 저장소를 분석하거나 형상 이력 파일을 붙이면 이 화면이 채워집니다.")}
+          runHint={tr("새 분석에서 \"형상 이력\" 켜고 다시 분석 →")}
+          detail={
+            <>
+              {tr("형상 이력이 붙지 않았다. 서버를 띄울 때")} <span className="mono">--src</span> {tr("가 git 저장소이거나")}{" "}
+              <span className="mono">{tr("--git <저장소>")}</span>·<span className="mono">{tr("--git-history <이력.txt>")}</span> {tr("를 주면 이 화면이 채워진다. 이름을 가리려면")} <span className="mono">--anonymize</span>.
+              {d.notes.map((x) => (
+                <div key={x} className="small warn-text">
+                  {x}
+                </div>
+              ))}
+              <div className="muted small">{d.limits}</div>
+            </>
+          }
+        />
       )}
       {d && s && !noHistory(d) && (
         <>

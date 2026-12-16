@@ -1,5 +1,7 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.mri.MriReport.Bar;
 import io.github.drsmin.sysmri.core.mri.MriReport.Bars;
 import io.github.drsmin.sysmri.core.mri.MriReport.Block;
@@ -13,6 +15,7 @@ import io.github.drsmin.sysmri.core.mri.MriReport.Metric;
 import io.github.drsmin.sysmri.core.mri.MriReport.Table;
 import io.github.drsmin.sysmri.core.mri.MriReport.Text;
 import io.github.drsmin.sysmri.core.report.Sheet;
+import io.github.drsmin.sysmri.core.text.Tr;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -40,7 +43,9 @@ public final class MriHtml {
    */
   public static String render(MriReport r, boolean pdf) {
     StringBuilder sb = new StringBuilder(64 * 1024);
-    sb.append("<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" lang=\"ko\"><head>")
+    sb.append("<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" lang=\"")
+        .append(Tr.active() ? "en" : "ko")
+        .append("\"><head>")
         .append("<meta charset=\"utf-8\"/><title>")
         .append(esc(r.title()))
         .append("</title>");
@@ -67,15 +72,17 @@ public final class MriHtml {
   }
 
   private static void meta(StringBuilder sb, String k, String v) {
-    if (k.equals("작성 기관")) {
+    if (k.equals(t("작성 기관"))) {
       sb.append("<meta name=\"author\" content=\"").append(esc(v)).append("\"/>");
     }
   }
 
   private static void cover(StringBuilder sb, MriReport r) {
-    String system = r.meta().getOrDefault("시스템", "");
+    String system = r.meta().getOrDefault(t("시스템"), "");
     sb.append("<div class=\"cover\"><div class=\"cover-band\"></div>")
-        .append("<p class=\"cover-kicker\">SYSTEM MRI · 정적 분석 결과서</p>")
+        .append("<p class=\"cover-kicker\">SYSTEM MRI · ")
+        .append(t("정적 분석 결과서"))
+        .append("</p>")
         .append("<h1 class=\"cover-title\">")
         .append(esc(r.title()))
         .append("</h1>");
@@ -91,13 +98,16 @@ public final class MriHtml {
           .append("</td></tr>");
     }
     sb.append("</tbody></table>")
-        .append("<p class=\"cover-foot\">이 문서는 SYS-MRI 가 원문을 정적 분석해 자동으로 만들었다. ")
-        .append("같은 원문·규칙이면 같은 결과가 나온다.</p></div>");
+        .append("<p class=\"cover-foot\">")
+        .append(t("이 문서는 SYS-MRI 가 원문을 정적 분석해 자동으로 만들었다. 같은 원문·규칙이면 같은 결과가 나온다."))
+        .append("</p></div>");
   }
 
   private static void toc(StringBuilder sb, MriReport r) {
     sb.append(
-        "<div class=\"toc\"><h1 class=\"toc-title\">목차</h1><table class=\"toc-list\"><tbody>");
+        "<div class=\"toc\"><h1 class=\"toc-title\">"
+            + t("목차")
+            + "</h1><table class=\"toc-list\"><tbody>");
     for (int i = 0; i < r.chapters().size(); i++) {
       sb.append("<tr><td class=\"toc-no\">")
           .append(i + 1)
@@ -155,7 +165,7 @@ public final class MriHtml {
       sb.append("<p class=\"note\">").append(esc(s.note())).append("</p>");
     }
     if (s.rows().isEmpty()) {
-      sb.append("<p class=\"empty\">해당 없음</p>");
+      sb.append("<p class=\"empty\">").append(t("해당 없음")).append("</p>");
       return;
     }
     boolean[] narrow = narrow(s);
@@ -193,7 +203,8 @@ public final class MriHtml {
   }
 
   /** 칸 값의 색: 등급·상태 낱말 또는 점수(0~100). */
-  static String toneOf(String v, MriCriteria k) {
+  static String toneOf(String shown, MriCriteria k) {
+    String v = Tr.korean(shown); // 영어 판(D-148)은 칸이 영어라 사전을 거꾸로 본다
     String grade = k.gradeTone(v);
     if (grade != null) {
       return grade;
@@ -297,7 +308,7 @@ public final class MriHtml {
 
   private static String css(MriReport r) {
     String header = cssString(r.title());
-    String system = cssString(r.meta().getOrDefault("시스템", ""));
+    String system = cssString(r.meta().getOrDefault(t("시스템"), ""));
     return MriCss.PAGE
             .replace("$HEADER", header)
             .replace("$SYSTEM", system)

@@ -1,5 +1,8 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.mri.MriReport.Block;
 import io.github.drsmin.sysmri.core.mri.MriReport.Heading;
 import io.github.drsmin.sysmri.core.mri.MriReport.Text;
@@ -27,15 +30,11 @@ final class MriGroupNamesSection {
     b.add(new Heading("업무명 대응표"));
     b.add(
         new Text(
-            "업무 묶음 이름은 폴더 이름을 대응표("
-                + String.join(", ", files)
-                + ")의 업무명으로 바꿔 끼운 것이다. 판 "
-                + n.version()
-                + " · 해시 "
-                + n.hash()
-                + ". 추정이 아니라 표 그대로이고, 표에 없는 묶음은 폴더 이름을 쓴다."
+            f(
+                    "업무 묶음 이름은 폴더 이름을 대응표({0})의 업무명으로 바꿔 끼운 것이다. 판 {1} · 해시 {2}. 추정이 아니라 표 그대로이고, 표에 없는 묶음은 폴더 이름을 쓴다.",
+                    String.join(", ", files), n.version(), n.hash())
                 + (n.draft()
-                    ? " 이 대응표는 확인 전 초안(status = 초안)이다 — 사람이 확인·고친 뒤 status 줄을 지우거나 확정으로 바꾼다."
+                    ? t(" 이 대응표는 확인 전 초안(status = 초안)이다 — 사람이 확인·고친 뒤 status 줄을 지우거나 확정으로 바꾼다.")
                     : "")));
     List<List<String>> rows = new ArrayList<>();
     g.applied()
@@ -53,7 +52,7 @@ final class MriGroupNamesSection {
     if (!unused.isEmpty()) {
       MriChapters.text(
           b,
-          "대응표에 있지만 이번 분석의 묶음과 맞지 않은 키: " + String.join(", ", unused) + ". 폴더 이름이 바뀌었거나 오타일 수 있다.");
+          f("대응표에 있지만 이번 분석의 묶음과 맞지 않은 키: {0}. 폴더 이름이 바뀌었거나 오타일 수 있다.", String.join(", ", unused)));
     }
   }
 }

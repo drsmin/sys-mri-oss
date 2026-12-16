@@ -12,6 +12,7 @@ import io.github.drsmin.sysmri.core.pattern.RulesWriter;
 import io.github.drsmin.sysmri.core.pattern.Stage;
 import io.github.drsmin.sysmri.core.pattern.Transaction;
 import io.github.drsmin.sysmri.core.query.GraphQuery;
+import io.github.drsmin.sysmri.core.text.Tr;
 import io.github.drsmin.sysmri.mcp.Json;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -72,6 +73,10 @@ final class PatternCommands {
   }
 
   int run(Args a) throws IOException {
+    return CliLang.in(CliLang.english(a), () -> go(a));
+  }
+
+  private int go(Args a) throws IOException {
     return switch (a.command) {
       case "patterns" -> patterns(a);
       case "transaction" -> transaction(a);
@@ -83,7 +88,7 @@ final class PatternCommands {
 
   private PatternClassifier classifier(Args a) throws IOException {
     PatternRules r = rules(a);
-    r.problems().forEach(p -> err.println("경고(규칙): " + p));
+    r.problems().forEach(p -> err.println(Tr.f("경고(규칙): {0}", p)));
     return new PatternClassifier(new GraphQuery(loader.load(a)), r);
   }
 
@@ -111,7 +116,7 @@ final class PatternCommands {
           s.averageRate(),
           Stage.format(s.pattern().stages()));
     }
-    c.unclassified().forEach(t -> out.println("  미분류 " + t.entry() + " — " + signatures(t)));
+    c.unclassified().forEach(t -> out.println(Tr.f("  미분류 {0} — {1}", t.entry(), signatures(t))));
     return 0;
   }
 
@@ -125,16 +130,20 @@ final class PatternCommands {
     }
     out.println(line(t, threshold));
     for (Flow f : t.flows()) {
-      out.println("  관측  " + f.signature() + "  (경로 " + f.paths() + ", " + f.codes() + ")");
+      out.println(Tr.f("  관측  {0}  (경로 {1}, {2})", f.signature(), f.paths(), f.codes()));
       if (f.match() != null) {
         out.println(
-            "  기대  " + f.match().pattern().id() + " " + Stage.format(f.match().pattern().stages()));
+            Tr.f(
+                "  기대  {0} {1}",
+                f.match().pattern().id(), Stage.format(f.match().pattern().stages())));
         f.match()
             .deviations()
             .forEach(
                 d ->
                     out.println(
-                        "  ✗ " + d.label() + (d.location().isEmpty() ? "" : "  " + d.location())));
+                        "  ✗ "
+                            + CliLang.v(d.label())
+                            + (d.location().isEmpty() ? "" : "  " + d.location())));
       }
       f.steps()
           .forEach(s -> out.println("    " + s.stage() + "  " + s.ref() + "  " + s.location()));
@@ -157,7 +166,9 @@ final class PatternCommands {
       return 0;
     }
     out.println(
-        "검토 대기 " + q.size() + "건 / 거래 " + c.transactions().size() + " · 규칙 " + c.rules().version());
+        Tr.f(
+            "검토 대기 {0}건 / 거래 {1} · 규칙 {2}",
+            q.size(), c.transactions().size(), c.rules().version()));
     q.forEach(t -> out.println("  " + line(t, threshold)));
     return 0;
   }
@@ -175,10 +186,10 @@ final class PatternCommands {
       case "approve" ->
           review
               .approveVariant(target, a.get("pattern"), p)
-              .forEach(w -> out.println("승인 변형 " + w));
+              .forEach(w -> out.println(Tr.f("승인 변형 {0}", w)));
       case "except" -> {
         review.except(target, p);
-        out.println("예외 표시 " + target);
+        out.println(Tr.f("예외 표시 {0}", target));
       }
       case "register" -> {
         String stages = a.get("stages");
@@ -186,19 +197,19 @@ final class PatternCommands {
           throw new CliException("--stages \"A > B > C\" 가 필요하다");
         }
         review.register(target, a.get("name", target), a.get("group", ""), stages, p);
-        out.println("정식 패턴 등록 " + target + ": " + stages);
+        out.println(Tr.f("정식 패턴 등록 {0}: {1}", target, stages));
       }
       default -> throw new CliException("모르는 검토 동작: " + action + " (approve|register|except)");
     }
-    out.println("기록: " + file + " — 다음 분류부터 반영된다(다시 분석할 필요 없음)");
+    out.println(Tr.f("기록: {0} — 다음 분류부터 반영된다(다시 분석할 필요 없음)", file.toString()));
     return 0;
   }
 
   private static String line(Transaction t, int threshold) {
     String review =
         t.needsReview(threshold)
-            ? " 검토 " + t.reasons(threshold)
-            : t.exemption() != null ? " 예외" : "";
+            ? Tr.f(" 검토 {0}", t.reasons(threshold).toString())
+            : t.exemption() != null ? Tr.t(" 예외") : "";
     return t.entry()
         + "  "
         + (t.patternId() == null ? "-" : t.patternId())
@@ -212,7 +223,7 @@ final class PatternCommands {
 
   private static String signatures(Transaction t) {
     return t.flows().isEmpty()
-        ? "(테이블까지 경로 없음)"
+        ? Tr.t("(테이블까지 경로 없음)")
         : String.join(" | ", t.flows().stream().map(Flow::signature).toList());
   }
 

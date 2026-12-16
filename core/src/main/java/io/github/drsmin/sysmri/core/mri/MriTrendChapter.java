@@ -1,5 +1,8 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.mri.MriReport.Block;
 import io.github.drsmin.sysmri.core.mri.MriReport.Chapter;
 import io.github.drsmin.sysmri.core.mri.MriReport.Heading;
@@ -7,6 +10,7 @@ import io.github.drsmin.sysmri.core.mri.MriReport.Text;
 import io.github.drsmin.sysmri.core.mri.MriTrend.Round;
 import io.github.drsmin.sysmri.core.mri.MriTrend.Series;
 import io.github.drsmin.sysmri.core.mri.MriTrend.Step;
+import io.github.drsmin.sysmri.core.text.Tr;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -198,13 +202,8 @@ final class MriTrendChapter {
    * finding.trend.*}, 꺼 두었으면 null.
    */
   static MriReport.Finding finding(MriTrend t, MriCriteria k) {
-    List<String> moved = new ArrayList<>();
-    for (Series s : t.series()) {
-      String d = s.delta();
-      if (!d.equals("-") && !d.equals("같음")) {
-        moved.add(s.name() + " " + d);
-      }
-    }
+    List<Series> movedSeries =
+        t.series().stream().filter(s -> !s.delta().equals("-") && !s.delta().equals("같음")).toList();
     List<MriTrend.Transaction> up =
         t.transactions().stream()
             .filter(x -> x.rise() != null && x.rise() > 0)
@@ -213,27 +212,46 @@ final class MriTrendChapter {
                         (MriTrend.Transaction x) -> x.rise(), java.util.Comparator.reverseOrder())
                     .thenComparing(MriTrend.Transaction::key))
             .toList();
-    List<String> names =
-        up.stream().limit(RISING_SHOWN).map(x -> x.name() + " +" + x.rise() + "점").toList();
     String rising =
         up.isEmpty()
             ? ""
-            : " 난이도가 오른 거래 "
-                + up.size()
-                + "건: "
-                + String.join(", ", names)
-                + (up.size() > RISING_SHOWN ? " 외 " + (up.size() - RISING_SHOWN) + "건" : "")
-                + ".";
+            : Tr.both(
+                () ->
+                    " "
+                        + f(
+                            "난이도가 오른 거래 {0}건: {1}.",
+                            up.size(),
+                            String.join(
+                                    ", ",
+                                    up.stream()
+                                        .limit(RISING_SHOWN)
+                                        .map(x -> x.name() + " " + f("+{0}점", x.rise()))
+                                        .toList())
+                                + (up.size() > RISING_SHOWN
+                                    ? " " + f("외 {0}건", up.size() - RISING_SHOWN)
+                                    : "")));
     long breaks = t.steps().stream().filter(st -> !st.ruleGaps().isEmpty()).count();
     java.util.Map<String, String> vars = new java.util.HashMap<>();
     vars.put("rounds", String.valueOf(t.rounds().size()));
-    vars.put("period", period(t));
-    vars.put("metrics", moved.isEmpty() ? "지표 변화 없음" : String.join(", ", moved));
+    vars.put("period", Tr.both(() -> period(t)));
+    vars.put(
+        "metrics",
+        movedSeries.isEmpty()
+            ? t("지표 변화 없음")
+            : Tr.both(
+                () ->
+                    String.join(
+                        ", ",
+                        movedSeries.stream()
+                            .map(s -> t(s.name()) + " " + delta(s.delta()))
+                            .toList())));
     vars.put("up", String.valueOf(up.size()));
     vars.put("rising", rising);
     vars.put(
         "breaks",
-        breaks == 0 ? "" : " 앞 회차와 규칙 판이 다른 회차가 " + breaks + "곳이라 그 구간 변화에는 규칙 탓도 섞일 수 있다.");
+        breaks == 0
+            ? ""
+            : Tr.both(() -> " " + f("앞 회차와 규칙 판이 다른 회차가 {0}곳이라 그 구간 변화에는 규칙 탓도 섞일 수 있다.", breaks)));
     MriReport.Finding f = k.finding("trend", worse(t) ? "worse" : null, vars);
     return f == null
         ? null
@@ -263,7 +281,9 @@ final class MriTrendChapter {
   private static String period(MriTrend t) {
     String a = t.rounds().get(0).date();
     String b = t.rounds().get(t.rounds().size() - 1).date();
-    return (a.isEmpty() ? "1회차" : a) + " ~ " + (b.isEmpty() ? t.rounds().size() + "회차" : b);
+    return (a.isEmpty() ? f("{0}회차", 1) : a)
+        + " ~ "
+        + (b.isEmpty() ? f("{0}회차", t.rounds().size()) : b);
   }
 
   /** 표 머리: 첫 칸 · 회차들 · (처음 대비). */
@@ -292,6 +312,20 @@ final class MriTrendChapter {
         breaks == 0
             ? k.text("trend.intro.same")
             : k.text("trend.intro.breaks", Map.of("breaks", String.valueOf(breaks))));
+  }
+
+  /** 처음 대비 값("+3점"·"-7%p"·"같음")의 영어(단위만). */
+  static String delta(String d) {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("([+-]?\\d+)(.*)").matcher(d);
+    if (!m.matches()) {
+      return t(d);
+    }
+    return switch (m.group(2)) {
+      case "점" -> f("{0}점", m.group(1));
+      case "건" -> f("{0}건", m.group(1));
+      case "개" -> f("{0}개", m.group(1));
+      default -> d;
+    };
   }
 
   /** 두 문장을 빈칸 하나로 잇는다. 한쪽이 비면 다른 쪽만. */

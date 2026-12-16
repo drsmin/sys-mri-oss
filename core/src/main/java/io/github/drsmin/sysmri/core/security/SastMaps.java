@@ -62,7 +62,7 @@ public final class SastMaps {
       if (given(level)) {
         int max = Sast.rank(level.trim());
         if (max >= Sast.LEVELS.size()) {
-          throw new IllegalArgumentException("level 은 높음·중간·참고 중 하나다: " + level);
+          throw new IllegalArgumentException("level 은 높음·중간·참고(high·medium·info) 중 하나다: " + level);
         }
         keep = keep.and(f -> Sast.rank(f.level()) <= max);
       }

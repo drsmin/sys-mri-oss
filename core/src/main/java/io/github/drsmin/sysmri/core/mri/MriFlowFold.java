@@ -1,5 +1,8 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.mri.MriColumns.ColBox;
 import io.github.drsmin.sysmri.core.mri.MriColumns.ColLink;
 import io.github.drsmin.sysmri.core.mri.MriFlowMap.Cell;
@@ -66,29 +69,30 @@ final class MriFlowFold {
       return;
     }
     List<Key> rest = keys.subList(keep, keys.size());
-    Key other = new Key(col, (col == 3 ? "기타 테이블 " : "기타 ") + rest.size() + "개");
+    Key other = new Key(col, col == 3 ? f("기타 테이블 {0}개", rest.size()) : f("기타 {0}개", rest.size()));
     Cell sum = new Cell();
     for (Key k : rest) {
       to.put(k, other);
       sum.transactions.addAll(cells.get(k).transactions);
     }
     foldCount.put(col, new int[] {keys.size(), rest.size()});
-    boxes.add(new ColBox(col, id(other), other.name(), "거래 " + sum.transactions.size(), "more"));
+    boxes.add(
+        new ColBox(col, id(other), other.name(), f("거래 {0}", sum.transactions.size()), "more"));
   }
 
   private ColBox box(Key k, Cell c) {
     String sub;
     if (k.col() == 3) {
       sub =
-          (c.crud.isEmpty() ? "" : String.join("", c.crud) + " · ") + "거래 " + c.transactions.size();
+          (c.crud.isEmpty() ? "" : String.join("", c.crud) + " · ")
+              + f("거래 {0}", c.transactions.size());
     } else if (k.col() == 1) {
       sub =
           k.name().equals(MriFlowMap.DIRECT)
-              ? "연계 단계 없음 · 거래 " + c.transactions.size()
-              : "코드 "
-                  + c.parts.getOrDefault("코드", Set.of()).size()
-                  + "개 · 거래 "
-                  + c.transactions.size();
+              ? f("연계 단계 없음 · 거래 {0}", c.transactions.size())
+              : f(
+                  "코드 {0}개 · 거래 {1}",
+                  c.parts.getOrDefault("코드", Set.of()).size(), c.transactions.size());
     } else {
       List<String> ps = new ArrayList<>();
       for (String p : PARTS) {
@@ -132,7 +136,7 @@ final class MriFlowFold {
           new ColLink(
               id(g.get(0)),
               id(g.get(1)),
-              n <= MAX_GAP_LABELS ? txs + "건" : "",
+              n <= MAX_GAP_LABELS ? f("{0}건", txs) : "",
               MriModuleMap.weight(txs, max),
               !high.get(g)));
     }
@@ -157,24 +161,18 @@ final class MriFlowFold {
         .sorted(Map.Entry.comparingByKey())
         .forEach(
             e ->
-                sb.append(' ')
-                    .append(columns.get(e.getKey()))
-                    .append(" 상자 ")
-                    .append(e.getValue()[0])
-                    .append("개 가운데 거래가 적은 ")
-                    .append(e.getValue()[1])
-                    .append("개는 '기타' 하나로 접었다."));
+                sb.append(
+                    f(
+                        " {0} 상자 {1}개 가운데 거래가 적은 {2}개는 '기타' 하나로 접었다.",
+                        t(columns.get(e.getKey())), e.getValue()[0], e.getValue()[1])));
     if (omitted > 0) {
-      sb.append(" 열 사이마다 거래가 많은 선 ")
-          .append(MAX_GAP_LINKS)
-          .append("개만 그리고 ")
-          .append(omitted)
-          .append("개는 뺐다(숫자는 많은 ")
-          .append(MAX_GAP_LABELS)
-          .append("개에만).");
+      sb.append(
+          f(
+              " 열 사이마다 거래가 많은 선 {0}개만 그리고 {1}개는 뺐다(숫자는 많은 {2}개에만).",
+              MAX_GAP_LINKS, omitted, MAX_GAP_LABELS));
     }
     if (sb.length() > 0) {
-      sb.append(" 접기 전 전체 구간은 xlsx 의 '거래 흐름 구간' 표에 있다.");
+      sb.append(t(" 접기 전 전체 구간은 xlsx 의 '거래 흐름 구간' 표에 있다."));
     }
     return sb.toString();
   }

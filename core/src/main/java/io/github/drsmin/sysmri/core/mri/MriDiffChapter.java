@@ -1,5 +1,8 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.mri.MriDiff.Change;
 import io.github.drsmin.sysmri.core.mri.MriDiff.Kind;
 import io.github.drsmin.sysmri.core.mri.MriDiff.MetricChange;
@@ -8,6 +11,7 @@ import io.github.drsmin.sysmri.core.mri.MriReport.Chapter;
 import io.github.drsmin.sysmri.core.mri.MriReport.Finding;
 import io.github.drsmin.sysmri.core.mri.MriReport.Heading;
 import io.github.drsmin.sysmri.core.mri.MriReport.Text;
+import io.github.drsmin.sysmri.core.text.Tr;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -101,11 +105,16 @@ final class MriDiffChapter {
       b.add(new Heading(area));
       List<List<String>> rows = new ArrayList<>();
       for (Change c : cs) {
-        rows.add(List.of(c.kind().label(), c.item(), dash(c.before()), dash(c.after())));
+        rows.add(row(area, c));
       }
       b.addAll(changes(area, rows, limit, top));
     }
     return new Chapter(MriReports.DIFF_TITLE, b);
+  }
+
+  private static List<String> row(String area, Change c) {
+    String it = area.equals("주요 소견") ? Tr.both(() -> item(c.item())) : c.item();
+    return List.of(c.kind().label(), it, dash(c.before()), dash(c.after()));
   }
 
   private static List<Block> changes(String area, List<List<String>> rows, int limit, int top) {
@@ -133,28 +142,46 @@ final class MriDiffChapter {
       return rekey(k.finding("diff.same", null, Map.of("previous", d.previous())));
     }
     String counts =
-        MriDiff.AREAS.stream()
-            .filter(a -> !a.equals("주요 소견") && !d.in(a).isEmpty())
-            .map(a -> a + " " + counts(d, a))
-            .collect(Collectors.joining(", "));
+        Tr.both(
+            () ->
+                MriDiff.AREAS.stream()
+                    .filter(a -> !a.equals("주요 소견") && !d.in(a).isEmpty())
+                    .map(a -> t(a) + " " + counts(d, a))
+                    .collect(Collectors.joining(", ")));
+    List<Change> added = d.in("주요 소견").stream().filter(c -> c.kind() == Kind.ADDED).toList();
     List<String> fresh =
-        d.in("주요 소견").stream()
-            .filter(c -> c.kind() == Kind.ADDED)
-            .map(c -> c.after().replaceFirst(" · .*$", "") + " " + c.item())
-            .toList();
+        added.stream().map(c -> c.after().replaceFirst(" · .*$", "") + " " + c.item()).toList();
     long gone = d.count("주요 소견", Kind.REMOVED);
     String findings =
-        (fresh.isEmpty() ? "" : " 새 소견 " + fresh.size() + "건(" + String.join(", ", fresh) + ").")
-            + (gone == 0 ? "" : " 해소된 소견 " + gone + "건.");
+        Tr.both(
+            () ->
+                (added.isEmpty()
+                        ? ""
+                        : " "
+                            + f(
+                                "새 소견 {0}건({1}).",
+                                added.size(),
+                                added.stream()
+                                    .map(
+                                        c ->
+                                            t(c.after().replaceFirst(" · .*$", ""))
+                                                + " "
+                                                + item(c.item()))
+                                    .collect(Collectors.joining(", "))))
+                    + (gone == 0 ? "" : " " + f("해소된 소견 {0}건.", gone)));
     String rules =
         d.ruleGaps().isEmpty()
             ? ""
-            : " 규칙 판이 다른 요지와 견준 것이라("
-                + String.join("·", d.ruleGaps().stream().map(g -> g.get(0)).toList())
-                + ") 규칙 탓 변화를 가리려면 지난 스냅샷 .db 로 다시 비교한다.";
+            : Tr.both(
+                () ->
+                    " "
+                        + f(
+                            "규칙 판이 다른 요지와 견준 것이라({0}) 규칙 탓 변화를 가리려면 지난 스냅샷 .db 로 다시 비교한다.",
+                            String.join(
+                                "·", d.ruleGaps().stream().map(g -> t(g.get(0))).toList())));
     Map<String, String> vars = new HashMap<>();
     vars.put("previous", d.previous());
-    vars.put("counts", counts.isEmpty() ? "소견만 바뀌었다" : counts);
+    vars.put("counts", counts.isEmpty() ? t("소견만 바뀌었다") : counts);
     vars.put("findings", findings);
     vars.put("added", String.valueOf(fresh.size()));
     vars.put("resolved", String.valueOf(gone));
@@ -175,10 +202,16 @@ final class MriDiffChapter {
     for (Kind k : Kind.values()) {
       long n = d.count(area, k);
       if (n > 0) {
-        p.add(k.label() + " " + n);
+        p.add(t(k.label()) + " " + n);
       }
     }
     return String.join("·", p);
+  }
+
+  /** 소견 항목 "분야(열쇠)" — 분야 이름만 사전으로. */
+  static String item(String item) {
+    int i = item.lastIndexOf('(');
+    return i <= 0 || !item.endsWith(")") ? t(item) : t(item.substring(0, i)) + item.substring(i);
   }
 
   private static String dash(String s) {

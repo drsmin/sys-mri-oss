@@ -1,5 +1,8 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.infra.Infra;
 import io.github.drsmin.sysmri.core.infra.InfraFact;
 import io.github.drsmin.sysmri.core.infra.InfraFinding;
@@ -64,7 +67,7 @@ final class MriInfraChapter {
             .limit(max)
             .map(e -> e.getKey().title() + " " + e.getValue())
             .collect(Collectors.joining(", "));
-    return n.size() > max ? out + " 외 " + (n.size() - max) + "종" : out;
+    return n.size() > max ? f("{0} 외 {1}종", out, n.size() - max) : out;
   }
 
   static Chapter chapter(Infra i, int limit, MriCriteria k, int top) {
@@ -146,17 +149,23 @@ final class MriInfraChapter {
     return new Cards(
         List.of(
             new Metric(
-                "컨테이너", i.of(Infra.CONTAINERS).size() + "개", "Dockerfile·compose·K8s", "base"),
-            new Metric("커넥션 풀", i.of(InfraFact.K_POOL).size() + "개", "풀 설정", "base"),
+                "컨테이너", f("{0}개", i.of(Infra.CONTAINERS).size()), "Dockerfile·compose·K8s", "base"),
+            new Metric("커넥션 풀", f("{0}개", i.of(InfraFact.K_POOL).size()), "풀 설정", "base"),
             new Metric(
                 "소견",
-                i.findings().size() + "건",
-                "높음 " + lv.get("높음") + "건",
+                f("{0}건", i.findings().size()),
+                f("높음 {0}건", lv.get("높음")),
                 lv.get("높음") > 0 ? "high" : "base"),
             new Metric(
-                Certainty.STATEMENT.label(), cs.get(Certainty.STATEMENT) + "건", "원문 값", "base"),
+                Certainty.STATEMENT.label(),
+                f("{0}건", cs.get(Certainty.STATEMENT)),
+                "원문 값",
+                "base"),
             new Metric(
-                Certainty.INFERRED.label(), cs.get(Certainty.INFERRED) + "건", "대조 필요", "base")));
+                Certainty.INFERRED.label(),
+                f("{0}건", cs.get(Certainty.INFERRED)),
+                "대조 필요",
+                "base")));
   }
 
   private static List<List<String>> ruleRows(Infra i) {
@@ -182,7 +191,7 @@ final class MriInfraChapter {
                       fs.get(0).level(),
                       String.valueOf(fs.size()),
                       by.entrySet().stream()
-                          .map(e -> e.getKey().label() + " " + e.getValue())
+                          .map(e -> t(e.getKey().label()) + " " + e.getValue())
                           .collect(Collectors.joining("·")),
                       r.why(),
                       r.advice()));

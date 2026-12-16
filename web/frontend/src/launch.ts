@@ -1,6 +1,6 @@
 // 명령어 없이 쓰는 실행 화면(D-139) — /api/launch/*. 서버를 sysmri ui(반입본 start.cmd 인자 없이)로 띄웠을 때만 켜진다.
 // 화면의 체크 하나가 sysmri 명령줄 옵션 하나에 그대로 대응하고, 각 단계는 같은 명령을 터미널에서 친 것과 같다.
-import { tr } from "./i18n";
+import { LANG, tr } from "./i18n";
 
 export interface LaunchFile {
   name: string;
@@ -112,7 +112,8 @@ export interface Browse {
 const WRITE_HEADERS = { "Content-Type": "application/json", "X-Sysmri-Write": "1" };
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`api/launch/${path}`, init);
+  // 고른 말을 늘 붙인다 — 서버 오류·진행 문장이 그 말로 온다(D-151)
+  const res = await fetch(`api/launch/${path}${path.includes("?") ? "&" : "?"}lang=${LANG}`, init);
   const body = await res.json().catch(() => ({ error: res.statusText }));
   if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
   return body as T;
@@ -121,7 +122,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 export const launchState = () => call<LaunchState>("state");
 export const browse = (path?: string) => call<Browse>(`browse${path ? "?path=" + encodeURIComponent(path) : ""}`);
 export const launchJob = (id: string) => call<LaunchJob>(`runs/${encodeURIComponent(id)}`);
-export const submitRun = (c: Choice) => call<LaunchJob>("runs", { method: "POST", headers: WRITE_HEADERS, body: JSON.stringify(clean(c)) });
+export const submitRun = (c: Choice) => call<LaunchJob>("runs", { method: "POST", headers: WRITE_HEADERS, body: JSON.stringify({ ...clean(c), lang: LANG }) });
 export const cancelRun = (id: string) => call<LaunchJob>(`runs/${encodeURIComponent(id)}/cancel`, { method: "POST", headers: WRITE_HEADERS, body: "{}" });
 export const openFolder = (system?: string) =>
   call<{ ok: boolean }>("open-folder", { method: "POST", headers: WRITE_HEADERS, body: JSON.stringify({ system }) });

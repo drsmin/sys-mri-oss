@@ -1,5 +1,8 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.mri.MriReport.Block;
 import io.github.drsmin.sysmri.core.mri.MriReport.Cards;
 import io.github.drsmin.sysmri.core.mri.MriReport.Chapter;
@@ -52,7 +55,7 @@ final class MriSastChapter {
   static String certainty(Sast s) {
     return s.byCertainty().entrySet().stream()
         .filter(e -> e.getValue() > 0)
-        .map(e -> e.getKey().label() + " " + e.getValue())
+        .map(e -> t(e.getKey().label()) + " " + e.getValue())
         .collect(Collectors.joining("·"));
   }
 
@@ -67,7 +70,7 @@ final class MriSastChapter {
             .limit(max)
             .map(e -> e.getKey().title() + " " + e.getValue())
             .collect(Collectors.joining(", "));
-    return n.size() > max ? out + " 외 " + (n.size() - max) + "종" : out;
+    return n.size() > max ? f("{0} 외 {1}종", out, n.size() - max) : out;
   }
 
   /** 장. 점검 결과가 없으면 null. */
@@ -119,7 +122,7 @@ final class MriSastChapter {
               Math.min(limit, 20),
               -1));
       b.add(new Heading("코드 보안 소견"));
-      String who = k.voice().term("screen") + "·거래";
+      String who = f("{0}·거래", t(k.voice().term("screen")));
       List<String> header =
           s.hasTools()
               ? List.of("중요도", "확인 수준", "규칙", "위치", "근거", "입력·조합", "담은 곳", who, "도구")
@@ -168,9 +171,9 @@ final class MriSastChapter {
     b.add(
         MriChapters.table(
             "외부 도구 결과",
-            "겹침 = sys-mri 규칙과 같은 파일·같은 규칙·줄 차이 "
-                + Sast.NEAR_LINES
-                + " 안(또는 같은 메서드에 같은 규칙 소견이 하나)이라 한 소견으로 묶은 것. 도구만 = 그 도구 혼자 낸 것. 보안 아님·억제는 싣지 않았다.",
+            f(
+                "겹침 = sys-mri 규칙과 같은 파일·같은 규칙·줄 차이 {0} 안(또는 같은 메서드에 같은 규칙 소견이 하나)이라 한 소견으로 묶은 것. 도구만 = 그 도구 혼자 낸 것. 보안 아님·억제는 싣지 않았다.",
+                Sast.NEAR_LINES),
             List.of("도구", "파일", "결과", "보안 소견", "sys-mri 와 겹침", "도구만", "보안 아님 · 억제", "경로 못 찾음"),
             rows,
             Integer.MAX_VALUE,
@@ -183,13 +186,22 @@ final class MriSastChapter {
     return new Cards(
         List.of(
             new Metric(
-                "보안 소견", s.findings().size() + "건", "파일 " + s.filesWithFindings() + "개", "base"),
-            new Metric("높음", lv.get("높음") + "건", "먼저 고칠 것", lv.get("높음") > 0 ? "high" : "low"),
-            new Metric("중간", lv.get("중간") + "건", "현대화 때 함께", lv.get("중간") > 0 ? "mid" : "low"),
+                "보안 소견",
+                f("{0}건", s.findings().size()),
+                f("파일 {0}개", s.filesWithFindings()),
+                "base"),
+            new Metric("높음", f("{0}건", lv.get("높음")), "먼저 고칠 것", lv.get("높음") > 0 ? "high" : "low"),
+            new Metric("중간", f("{0}건", lv.get("중간")), "현대화 때 함께", lv.get("중간") > 0 ? "mid" : "low"),
             new Metric(
-                Certainty.STATEMENT.label(), cs.get(Certainty.STATEMENT) + "건", "원문에 있음", "base"),
+                Certainty.STATEMENT.label(),
+                f("{0}건", cs.get(Certainty.STATEMENT)),
+                "원문에 있음",
+                "base"),
             new Metric(
-                Certainty.INFERRED.label(), cs.get(Certainty.INFERRED) + "건", "확인 필요", "base")));
+                Certainty.INFERRED.label(),
+                f("{0}건", cs.get(Certainty.INFERRED)),
+                "확인 필요",
+                "base")));
   }
 
   private static List<List<String>> ruleRows(Sast s) {
@@ -212,7 +224,7 @@ final class MriSastChapter {
               String c =
                   by.entrySet().stream()
                       .sorted(Map.Entry.comparingByKey())
-                      .map(e -> e.getKey().label() + " " + e.getValue())
+                      .map(e -> t(e.getKey().label()) + " " + e.getValue())
                       .collect(Collectors.joining("·"));
               rows.add(
                   List.of(

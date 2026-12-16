@@ -1,5 +1,7 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+
 import io.github.drsmin.sysmri.core.mri.MriReport.Block;
 import io.github.drsmin.sysmri.core.mri.MriReport.Cards;
 import io.github.drsmin.sysmri.core.mri.MriReport.Chapter;
@@ -39,28 +41,19 @@ final class MriSizeChapter {
       rows.add(
           List.of(
               "소스 규모",
-              "업무 파일 "
-                  + SizeMaps.formatted(s.files(SizeFact.MAIN))
-                  + "개 · 코드 "
-                  + SizeMaps.formatted(c.code())
-                  + "줄 · 주석 "
-                  + SizeMaps.formatted(c.comment())
-                  + "줄 (시험 코드 "
-                  + SizeMaps.formatted(s.total(SizeFact.TEST).code())
-                  + "줄 별도)"));
+              f(
+                  "업무 파일 {0}개 · 코드 {1}줄 · 주석 {2}줄 (시험 코드 {3}줄 별도)",
+                  SizeMaps.formatted(s.files(SizeFact.MAIN)),
+                  SizeMaps.formatted(c.code()),
+                  SizeMaps.formatted(c.comment()),
+                  SizeMaps.formatted(s.total(SizeFact.TEST).code()))));
     }
     rows.add(
         List.of(
             "기능 규모(추정)",
-            "처리 단위 "
-                + s.units().size()
-                + "개 · 테이블 "
-                + s.data().size()
-                + "개 · 약 "
-                + SizeMaps.formatted(s.fp())
-                + " FP(간이법 근사, '"
-                + TITLE
-                + "' 장)"));
+            f(
+                "처리 단위 {0}개 · 테이블 {1}개 · 약 {2} FP(간이법 근사, '{3}' 장)",
+                s.units().size(), s.data().size(), SizeMaps.formatted(s.fp()), TITLE)));
   }
 
   /** 장을 더한다. 요약판(summary)은 개요 표 두 줄만 두고 장은 뺀다. */
@@ -155,7 +148,7 @@ final class MriSizeChapter {
         new Metric(
             "코드 줄",
             SizeMaps.formatted(c.code()),
-            "업무 파일 " + SizeMaps.formatted(s.files(SizeFact.MAIN)) + "개",
+            f("업무 파일 {0}개", SizeMaps.formatted(s.files(SizeFact.MAIN))),
             "base"));
     ms.add(
         new Metric(
@@ -178,8 +171,8 @@ final class MriSizeChapter {
     ms.add(
         new Metric(
             "개발원가 참고",
-            Math.round(s.cost() / 1_000_000.0) + "백만 원",
-            s.cfg().adjust() == 1.0 ? "보정 전" : "보정 " + s.cfg().adjust(),
+            f("{0}백만 원", Math.round(s.cost() / 1_000_000.0)),
+            s.cfg().adjust() == 1.0 ? "보정 전" : f("보정 {0}", s.cfg().adjust()),
             "base"));
     return new Cards(ms);
   }

@@ -1,0 +1,207 @@
+Usage: sysmri <command> [arguments] [options]   (English: --lang en or SYSMRI_LANG=en)
+  analyze <source path> [--out <file.db>] [--system <id>] [--snapshot <id>]
+      Analyze and show a summary. With --out, save as a SQLite snapshot.
+  impact <target> (--src <path> | --db <file.db>) [--kinds ENTRYPOINT,FUNCTION]
+      Nodes affected when the target changes. Target: node id (table:TB_X, java:a.B#m) or column:TB_X.COL
+  trace <entry point> (--src | --db)           Paths and CRUD from an entry point (screen, URL) to tables
+  paths <from> <to> (--src | --db)             Paths between two nodes
+  change-impact <change>… (--src | --db)       Screens, transactions, tables and code to change together for a change (column:…, method:<id>, file:<path>)
+  impact-report [<change>…] [--changes <list file>] [--base <commit> [--head <commit>] [--repo <git folder>]] (--src | --db)
+          [--format text|md|html|xlsx|json] [--out <file>] [--title <title>]
+      Change impact report (for review boards): affected screens, transactions (patterns), MCI, table CRUD, code to change together, test targets (by risk), warnings.
+      Changes: column:TB.COL · table:TB · method:<id>|Class#method · url:/a.do · tx:AC0101 · file:<path>.
+      With only --base, compares with the working tree. The graph must be at head for line numbers to match (as is when --src is the working tree)
+  crud-matrix (--src | --db) [--format text|csv|md|html|xlsx|json] [--rows screens|transactions] [--out <file>]
+      Screen/transaction × table CRUD matrix (column level in the "column CRUD" of json, xlsx and md)
+  patterns (--src | --db)                 Transactions per pattern, match rate, unclassified and irregular share
+  transaction <entry point> (--src | --db)   Steps, classified pattern, match rate and mismatched steps of one transaction
+  review-queue (--src | --db) [--threshold 80]   Review queue (unclassified, missing required steps, low match)
+  review approve <entry point> --rules-out <f> --why <reason> [--pattern P01] [--by name]   Accept a deviating flow as an allowed variant
+  review except <entry point> --rules-out <f> --why <reason> [--by]                       Mark as an intended irregular flow
+  review register <pattern id> --stages "A > B > C" --rules-out <f> --why <reason> [--name --group --by]
+      Common to pattern commands: --rules common.rules,system.rules (layered over the default set). The --rules-out file is read too
+  stack (--src | --db) [--category DBMS] [--eol bank.tsv] [--limit 3]
+      Tech stack (languages, frameworks, DBMS, middleware, UI, libraries) with evidence file:line, flags known end-of-life and vulnerable versions
+  vuln-bundle --osv <all.zip|folder|json>,… --out <sysmri-vuln.tsv.gz> [--ecosystems Maven,npm] [--built date] [--src <path> | --db <file.db>]
+      Offline vulnerability bundle (D-066). On a machine with internet access, take OSV dumps (osv-vulnerabilities.storage.googleapis.com/<ecosystem>/all.zip)
+      and build one bundle. The header has the data as-of date, build date and source counts. With --src/--db, only that system's packages
+  vulns (--src | --db) [--vuln <bundle>,…] [--severity HIGH] [--q CVE-…|part of a coordinate] [--json]
+      Vulnerabilities matched to the bundle (by severity): CVE, severity, coordinate, version, fixed version, evidence file:line. Bundle via --vuln or SYSMRI_VULN.
+      stack, mri-report, mcp and serve also add vulnerabilities to stack verdicts, the report, web and MCP when --vuln (or SYSMRI_VULN) is set
+  vuln-diff (--src | --db) --vuln <current bundle> --vuln-prev <previous bundle> [--severity HIGH] [--q …] [--json]
+      Compare two bundle editions (D-068): match the same system with both and show newly hit, changed (severity, fixed version) and resolved, with reasons. For regular imports.
+      The previous bundle can also come from SYSMRI_VULN_PREV. Given to mri-report, mcp or serve, it fills the report section, MCP and web "since previous bundle"
+  gitlab-authors --gitlab <URL> --project <group/project> --src <repository> --out <authors.txt> [--token-env GITLAB_TOKEN] — author table for MR squash merges (D-140)
+  jar-hashes (--src | --db) [--all] [--out <hash list.txt>]
+      SHA-1 list of jars known only by name without pom.properties (groupId guessed) (D-069). --all lists every jar. Take this list out and build the table below
+  jarhash-bundle (--repo <Maven repository folder>,… | --central [--central-url URL]) [--hashes <hash list>] --out <sysmri-jarhash.tsv>
+      jar SHA-1 → groupId:artifactId:version table. --repo walks an internal repository (~/.m2/repository, a Nexus copy); --central searches
+      Maven Central from an internet PC (needs --hashes). Every command matches coordinates exactly with --jar-hashes <table> (or SYSMRI_JAR_HASHES)
+  bom-bundle (--src | --db | --bom g:a:v,…) (--repo <Maven repository folder>,… | --central [--central-url URL]) --out <sysmri-bom.txt>
+      BOM-managed version table (D-094): versions pinned by BOMs such as the Boot parent, spring-boot-dependencies and Spring Cloud, and libraries starters pull in.
+      With --src, only the BOMs that system uses. Every command uses --boms <table> (or SYSMRI_BOMS) to match versionless dependencies and unlisted libraries to CVEs
+      Exception list (D-070): --vuln-exceptions <bank.tsv> (or SYSMRI_VULN_EXCEPTIONS), columns "advisory target expiry approver reason". Valid exceptions
+      drop out of verdicts and findings and are shown separately as "excepted"; they come back when they expire. The expiry date is checked against --date (default today)
+      [module,…] after the target hides only evidence in those modules (path prefix, root is .) (D-080). Example: npm:jquery@1.8.3[bank-batch]
+      Expiring soon (D-080): exceptions expiring within vuln.expiring.days (default 30) of --criteria go to vulns, report findings, web badges and MCP.
+      With --fail-on-expiring, vulns and mri-report exit with code 3 when an exception is expiring or already expired (for scheduled scripts)
+  difficulty [<entry point>] (--src | --db) [--weights bank.weights] [--scope transaction|module] [--order easy|hard]
+          [--format text|md|html|xlsx|csv|json] [--out <file>]
+      Modernization difficulty (0-100): transaction and module scores, components (complexity, irregularity, dependencies, tech debt) with evidence, and modernization order (easiest first).
+      With an entry point, the evidence per item for that transaction. Weights layer the --weights file over the core defaults (format in the default file comments)
+  asis-record [<entry point>] (--src <path> | --db <file.db> --root <analysis root>) --out <record folder> --legacy-cp @agent/build/harness/legacy.cp
+          [--tx <transaction code>] [--legacy-prop name=value,…] [--cases <business cases.tsv>] [--seed <seed.sql>]
+      TO-BE verification against AS-IS (D-096) ① Run the original transaction as is and record case results (no LLM): record.json + draft mapping.properties
+      For a REST backend, api:/path (or automatically when there is no transaction-code transaction, --api): run the original Boot 2 + MyBatis 3 with MockMvc, record HTTP responses
+      and guess the response envelope (error code, data slot) into the draft (D-097). --legacy-cp @agent/build/harness/api-legacy.cp · [--schema <db/schema.sql>]
+  asis-tests <entry point>[,…] (--src <path> | --db <file.db> --root <analysis root>) --project <current module> --out <folder> --legacy-cp <original libraries>
+          [--junit 4|5] [--test-package sysmri.asis] [--run --junit-cp @agent/build/harness/junit.cp] (also asis-record's --tx, --legacy-prop, --cases, --seed, --schema)
+      Regression tests for current (AS-IS) code (D-098): with results recorded from running the original as expectations, put per-transaction JUnit (one @Test per case,
+      Java 8 syntax), the original runner, comparison rules and data (H2 schema, seed, cases.json) into the legacy module's src/test. One mvn test runs current code without a production DB.
+      The JUnit version follows the pom (5 for Jupiter or the Boot test starter). Missing test dependencies (H2 etc.) are reported. --out also gets per-transaction record.json (usable for TO-BE verification)
+  tobe-tests --record <record folder>[,…] [--mappings <folder>] --project <TO-BE project> --tobe-cp <TO-BE classes and libraries>
+          [--run --junit-cp @agent/build/harness/junit.cp --out <folder>]
+      ② Write per-transaction JUnit (@SpringBootTest, one @Test per case) for a hand-written TO-BE. tobe.call in the mapping calls a bean method,
+      tobe.http uses MockMvc (empty means the AS-IS path for REST records). With --mappings, <transaction code or API name>.mapping.properties inside it. --run writes report.md
+  tobe-replay --record <record folder>[,…] [--mappings <folder>] --base-url http://localhost:8080 --out <folder> [--db-url <H2 URL used by TO-BE> --db-cp <H2 jar>]
+      ③ Send the cases as dummy transactions to a running TO-BE server controller (tobe.http) and compare with AS-IS responses. With a verification DB, reset per case and diff tables
+  asis-openapi --record <record folder>[,…] [--mappings <folder>] [--server http://localhost:8080] --out <folder>
+      ④ A spec for AS-IS without Swagger: openapi.json with recorded cases as examples + swagger.html (Try it out → TO-BE server)
+  modernize [<entry point>] (--src <path> | --db <file.db> --root <analysis root>) (--generated <folder> | --llm anthropic|openrouter|openai) --out <folder>
+          [--llm-model claude-opus-5-5] [--llm-effort high] [--llm-max-tokens 64000] [--llm-fallbacks on|off]
+          --legacy-cp @agent/build/harness/legacy.cp --target-cp @agent/build/harness/target.cp [--seed <seed.sql>] [--package <base package>] [--max-attempts 3]
+          [--tx <transaction code or MCI interface ID>] [--cases <business cases.tsv>] [--legacy-prop name=value,name=value] [--channel-cp @agent/build/harness/channel.cp] [--junit-cp @agent/build/harness/junit.cp]
+          [--ext-port name=port|logic,…] [--agent-config agent.properties] [--build-check [--build-cmd "mvn -B test"]] [--common <assembled project>] [--was-config <WAS config file or folder>,…]
+      Modernization agent (D-026): pick a transaction (quick-win candidates if none), run the original and record characterization cases, then compile
+      the code in --generated attempt-1/, attempt-2/ … and compare with the original on the same DB and input. Outputs: brief.md (brief for the generator),
+      golden.json, attempt-n/verify.json, report.md. Run with a JDK (needs the compiler).
+      With --llm, the brief and feedback go to a model to generate code (key ANTHROPIC_API_KEY; recordings in <out>/llm → reuse with --generated)
+      --llm openrouter needs --llm-model <OpenRouter model id> (e.g. qwen/qwen3-coder:free) · key OPENROUTER_API_KEY (D-092)
+      --llm openai uses the same adapter against an OpenAI-format server (internal gateway, vLLM, Ollama): URL OPENAI_BASE_URL (…/v1), key OPENAI_API_KEY (optional for internal servers, D-135)
+      With --channel-cp, MCI HTTP responses are deserialized with the channel module build and its libraries (otherwise approximated with the original response classes)
+      Write transactions (D-028) also compare table differences after the transaction. If a screen calls several transaction codes use --tx; business cases (balance limits, rollback)
+      come from --cases (or cases/<transaction code>.tsv next to the schema); runtime values of the original bean setup (${notice.sender} etc.) from --legacy-prop
+      External side-effect ports such as notifications are replaced with recording implementations to compare calls (D-034). When it passes, JUnit characterization tests
+      go into the generated project (D-035); with --junit-cp they are compiled and run and the results go into the report
+      If automatic port detection is wrong, override with --ext-port (port = external integration, logic = business logic, D-039). With --build-check, run the build
+      command (default mvn -B test) in the passed generated folder and add it to the report; on failure exit code 2
+      System-wide settings (port.<name>=port|logic · legacy.<name>=value) come from the --agent-config file, otherwise agent.properties next to the schema
+      (D-041). Command-line values win, and port names in the file carry over even if this transaction lacks them
+      WAS settings outside the app module (JEUS domain.xml, WebLogic config folder, Tomcat conf, etc.) via --was-config or was.config in the file
+      (D-072): production jndi-name and pool values are read from there. Addresses, accounts and passwords are not read
+      With --common, the shared types (D-061) of that assembled project go into the brief, and those the generated code imports are inserted as is (D-062)
+      A REST backend without screens (D-093) moves one HTTP handler (D-095) with entry point api:<path> (or --api, automatic when there is no transaction-code transaction):
+      original = Spring Boot 2 + MyBatis 3, started without Boot auto-configuration with only the handler, dependent beans, @ControllerAdvice and @Aspect, called through MockMvc.
+      --legacy-cp @agent/build/harness/api-legacy.cp (or a list unpacked from the original pom) --target-cp @agent/build/harness/api-target.cp
+      [--schema <H2 MySQL-mode DDL>] (default db/schema.sql of the module) · business cases from --cases or cases/<path words>.json next to the schema
+  assemble --from <output1>,<output2>,… --out <folder> [--artifact modern-app] [--package <common parent package>]
+      Gather passed transactions (modernize --out folders or their attempt-n/generated) into one Maven project (D-043): one pom, main class and
+      production config, ports shared in the original become one interface in a common package, per-transaction characterization tests stay. Same HTTP path or file conflicts are refused
+  assemble --into <assembled project> --from <output>,… [--replace]
+      Add transactions to an assembled project (D-045): writes only transaction files, common ports, state and README; adapters and touched files stay.
+      --replace swaps the same transaction code (D-051: removes the old transaction files and adds the new; adapters on transaction ports need that interface)
+  assemble --into <assembled project> --drop <transaction>,… — remove transactions from an assembled project (D-051): deletes transaction files, state, common ports no longer used and compatibility entry points no longer needed. Refused if adapters remain on ports the remaining transactions do not use
+  adapt <port> --project <assembled project> --src <original root> --out <folder> (--generated <folder> | --llm anthropic)
+        --legacy-cp @… --target-cp @… [--junit-cp @…] [--impl <original implementation>] [--max-attempts 3]
+      Move the original adapter of an external port (SMS, external systems, etc.) into <package>.adapter of the assembled project (D-044). Call the original implementation and the new adapter
+      with the arguments the transactions used in the original and string edge values; when they match, write the adapter, JUnit tests, state and README
+  channel-upgrade --module <channel module (after OpenRewrite)> --out <folder> [--boot 3.4.5] [--package <main class package>]
+        [--check <check command> [--generated <folder> | --llm anthropic] [--max-attempts 3]]
+      Turn a channel left behind by the strangler into a Spring Boot app (D-049): web.xml → main class (original XML @ImportResource, DispatcherServlet mappings,
+      servlets/filters/listeners, JNDI data sources), Boot pom (Jasper, JSTL 3), default servlet, JSON charset fix. With --check, run the check
+      in the output folder (same/different per request, e.g. docs/verification/channel-boot3/check.sh); when different, the generator looks at the diff and fixes it (D-052).
+      Records in <out>/sysmri-repair/; exit code 2 if still different at the end
+  channel-requests (--src <path> | --db …) [--module <channel module path>] [--values <name=value file>] [--charset UTF-8] [--out <tsv>]
+      Extract screen requests for the channel upgrade check from the graph (D-053): handler paths and methods (screen forms, Ajax), parameters,
+      public screens, static resources, and one missing path. One line per name, method, path, body (TSV); parameters without values and view screens not covered get # notes.
+      WEB-INF screens are tied to the requests that render them through view resolvers (# view lines, D-055)
+  gateway-cases --src <path> [--module <gateway module path>] [--db-dir <schema and seed folder>] [--out <cases.txt>]
+      Extract gateway upgrade check cases from the transaction table (transaction code, MCI interface) and graph (D-055): per transaction, the same input as characterization cases
+      (seed values, one key changed at a time, cases/<code>.tsv); TCP follows message layouts; missing code, no header, short message, re-read after write
+  mri-report (--src | --db) --out <report.pdf|.html|.xlsx|.md> [--system <system name>] [--org <organization>]
+          [--title <title>] [--lang ko|en] [--font <regular.ttf>[,<bold.ttf>]] [--limit 60] [--detail auto|summary|standard|full] [--rules …] [--eol …] [--weights …]
+      System analysis (MRI) report (D-064): cover, contents, overall findings (metrics, key findings, modernization phases), tech stack, structure, transaction flows, patterns,
+      CRUD, difficulty, appendix. Format from the extension (or --format). PDF needs a Korean-capable TTF font (--font, SYSMRI_FONT,
+      otherwise default locations of Malgun Gothic or Nanum Gothic). html is for browser printing; xlsx and md hold the full, untruncated tables
+      --lang en (D-148): English report (table headers, metrics, findings, chapter text, check evidence; source values such as names and paths stay as is). Default ko
+      --detail (D-100): for big systems with more than 30 transactions the default (auto) is standard: business group totals, top 10 hard/quick transactions and
+      CVEs per library first; per-transaction lists and the CRUD matrix only in xlsx and md. summary has overview, overall findings, stack and appendix only; full has everything
+      With --prev <previous snapshot.db | previous source folder> [--prev-snapshot <id>] [--prev-date YYYY-MM-DD], recompute with the same rules
+      and add a "changes since last analysis" chapter (modules, screens, transaction codes, tables, CRUD, patterns, difficulty, stack, findings) (D-074).
+      --prev-snapshot alone means another snapshot in --db. --prev also takes a previous report digest file (*.mri-digest.txt) (D-075):
+      the values are already computed, so if rule versions differ the report states the difference and affected areas. A digest is saved next to the report
+      (x.pdf → x.mri-digest.txt; change with --digest <file>, turn off with --no-digest)
+      --criteria bank.criteria[,…] layers finding wording, severity, grade thresholds and modernization phase criteria over the defaults (D-076,
+      format in the core default file comments). If different from the defaults, the appendix and digest rule versions carry the version name and hash. mri-diff, mri-digest, mcp and serve accept it too
+      --group-names names.groups[,…] (D-101): replace business group folder names with the business names people chose (dep = receive).
+      Groups not in the table keep the folder name. Applies to the report, xlsx, md, web (serve, server) and MCP. The appendix has the table version, hash and matched lines
+      SQL tuning (D-102, 106): systems with SQL get a "SQL tuning points" chapter (after CRUD) and an overall finding by default. --no-sql-tuning leaves it out
+  agent-tuning (--src | --db) [--agent-trace <trace.json|folder>[,…]] [--criteria …] [--out <findings.md|.xlsx|.json>] [--agent <word>] [--rule …] [--level …] [--certainty measured|statement|inferred] [--q …]
+      LLM agent structure and tuning points (D-108, LangChain, LangGraph): 16 rules over nodes, edges, prebuilt agents, tools, model settings and prompts. Report chapter by default, MCP agent_graph, agent_findings
+      --agent-trace (D-109): overlay LangSmith runs, OTLP/JSON (GenAI, OpenInference, OpenLLMetry) or Jaeger traces to raise findings to confirmed (measured) and add trace.* findings (run steps, failures, slow nodes, large inputs), plus cost and latency estimates (D-114, prices agent.price.*). Also mri-report, mcp, serve, server (MCP agent_trace, agent_cost)
+  agent-eval --agent-trace <baseline traces> --out cases.json | --cases cases.json --agent-trace <traces after tuning> [--out result.md|.xlsx|.json] [--llm <id> --llm-model …] [--fail-on-regress] [--runner run_eval.py]
+      Evaluation regression set (D-116): build cases from real conversations and compare answers, tool order, failures, cost and latency of a re-run (with --fail-on-regress, exit code 3 when worse). --runner is a Python template for re-running
+  sql-tuning (--src | --db) [--sql-stats <measurement file>[,…]] [--ddl <DDL file|folder>[,…]] [--criteria …] [--out <findings.md|.xlsx|.json>]
+        [--rule <rule>] [--level high|medium|info] [--certainty measured|statement|inferred] [--q <word>] [--llm <id> --llm-model <model>: LLM-improved SQL "suggestion (unverified)" with H2 result comparison, D-104]
+      SQL tuning points (D-102): apply static rules to collected SQL (mapper XML, JSP, JDBC) (${} substitution, UPDATE/DELETE without WHERE, select-all conditions, leading % LIKE, functions on condition
+      columns, suspected type conversion, OR, NOT IN, subqueries in SELECT, user functions, Cartesian joins, SELECT *, UNION, queries/updates inside loops (N+1), etc.) with evidence (file:line,
+      screen, transaction) and certainty (confirmed (measured), confirmed (statement), estimated). Measurements: sysmri-sql-stats/1 tab table (sql, text, execs, avg_ms, max_ms, rows,
+      examined, plan) or a raw MySQL slow log. Matched SQL becomes confirmed (measured). Severity and disabling via sql.<rule>.level and .off in --criteria.
+      mcp, serve and server also accept --sql-stats and --no-sql-tuning (MCP sql_tuning, web /api/sql-tuning)
+      --sql-stats also takes Oracle AWR (text, HTML), execution plan output (EXPLAIN for Oracle, MySQL, PostgreSQL, with "-- sql: statement id" marker lines)
+      and performance view CSV (V$SQL, DBA_HIST_SQLSTAT, pg_stat_statements, MySQL digests) as is (D-103).
+      --ddl (D-103): check condition columns (WHERE, ON) against DDL indexes for "no index on condition column" findings; index-related evidence ends with "DDL: table.column → index|none"
+  fix-plan (--src | --db [--root <source>]) [--out <plan.md>] [--prev <previous plan.json>] [--area sast,privacy,vuln,sql,batch,infra,quality,agent] [--level high|medium|info] [--cards N] [--decisions <decisions.txt>] [--no-json] [--fail-on-new] [report input options --criteria, --coverage, --batch-history, --sql-stats, --ddl, --agent-trace] Work orders for code agents (D-125): one task per analysis-set finding (stable ID, file:line, evidence, line to find, certainty, why, fix direction, check command, MCP tool, a few source lines), in fix order as Markdown + JSON alongside (sysmri-fix-plan/1). Re-run with --prev after fixing to see resolved, remaining, evidence changed and new (filters follow the previous edition); 'ID: false positive — reason' lines in --decisions mark judgment done; --fail-on-new exits with code 3 on new findings. MCP fix_plan
+  sast | privacy | batch | infra | quality | contrib | size (--src | --db) [--criteria …] [--out <findings.md|.xlsx|.json>] [--rule …] [--level …] [--certainty measured|statement|inferred] [--q …] [--fail-on-high] [--lang en] — report chapter by default (disable with <set>.<rule>.off in --criteria); --fail-on-high exits with code 3 when there are high findings
+      sast code security check (D-119): 17 kinds including injection, XSS, path traversal, secrets, weak crypto, deserialization, XXE and sensitive values in logs (MCP code_security, web /api/sast). Merge external tools (D-144): --sarif <file|folder,…> (SARIF, SonarQube issues/hotspots JSON, sysmri-ext/1 CSV) · --spotbugs auto|<class folder or jar,…> (bundled SpotBugs+FindSecBugs, [--spotbugs-aux dependency jars] [--spotbugs-out x.sarif]); every command that opens a graph (analyze, mri-report, serve, mcp …) accepts them, and sast filters with [--tool tool|overlap|external]. Unmapped rules via criteria sast.map.<tool rule id>=<rule> · privacy personal data flow (D-120): personal data column → SQL → screen, API, transaction; 7 kinds such as missing encryption or masking, URLs and external transfers [--kind rrn…] [--ddl a.sql,…] (MCP privacy_flow)
+      batch batches and schedules (D-121): @Scheduled, Quartz, Spring Batch, crontab, shell, Control-M, K8s, Celery, APScheduler, node-cron → timetable, ordering, same-time writes to the same table, online locking (batch.online.hours), duplicate runs, restart, commit interval (9 kinds); with --batch-history history.csv (job_name, start_time, end_time|duration, status) confirmed (measured) (mri-report too). MCP batch_schedule, web /api/batch · infra infrastructure and config (D-122): Dockerfile, compose, K8s (root user, tags, secrets in env, probes, resource limits, privileged, JVM heap vs limit, replicas), connection pools (Spring Boot, Spring XML, Tomcat, JEUS, WebLogic size, wait, validation, lifetime), timeouts, HTTP clients (15 kinds). MCP infra_config, web /api/infra · quality code quality and tests (D-123): giant classes, long/complex methods, parameters, duplicate code, transactions without tests (calls, URL, AS-IS regression tests, names), test volume per module, complex methods without tests (10 kinds); with --coverage jacoco.xml|coverage.xml|lcov.info confirmed (measured) (mri-report, mcp, serve, server too). MCP code_quality, web /api/quality · contrib ownership and knowledge spread (D-127): overlay git commits and blame on business groups, modules and transactions for current lines per person, main owners, bus factor, code of people who left, frequently changed complex files and files without owners (6 kinds, not a ranking of people). History from the --src repository or --git <folder>, --git-history <history.txt> (save with --save-history), --authors alias table (sysmri-authors/1), --anonymize, --since, --period start~end (contribution summary period, D-138), --commit-authors authors.txt (fix authors changed by MR squash, D-140; restored automatically when refs/merge-requests is in the repository). mri-report, mcp, serve and server take the same options. MCP code_ownership, web /api/contrib · size system size (D-128): total/code/comment/blank lines per language and module, feature counts (screens, APIs, transaction codes, batches, tables, SQL), function point approximation (simplified EI, EO, EQ, ILF, EIF; reference development cost with size.fp.price and adjust) [--kind screen|api|transaction|batch] [--type EI|EO|EQ|NONE]. MCP system_size, web /api/size
+  sql-stats --in <AWR, plans, CSV, slow log>[,…] [--out <stats.tsv>] [--source <description>] [--src | --db]
+      Production performance data → sysmri-sql-stats/1 table (D-103). With --src or --db, rows whose text matches the source get the statement id (sql column)
+  group-names-draft (--src | --db [--root <source>]) [--out <names.groups>] [--dict standard-words.csv[,…]]
+      Draft business name table (D-101): per group, one candidate with evidence in comments, from package-info, Swagger tags, an abbreviation dictionary and comment words.
+      It carries status = draft: people check and fix it, then remove the line (used as is, the report appendix says "draft, not yet checked")
+  mri-diff (--src | --db) (--prev … | --prev-snapshot …) [--out <changes.md|.xlsx>] [--lang en]
+      Only the tables of the "changes since last analysis" chapter (metric changes, changes by area, item changes). Without --out, md to standard output
+  mri-digest (--src | --db) [--out <digest.mri-digest.txt>] [--system …] [--date …]
+      Digest only, without a report (D-075): diffable text with names, metrics, findings and rule versions only (no source code or SQL bodies)
+  mri-trend --trend <digest file>[,…] | <digest folder> [--src | --db] [--out <trend.md|.xlsx|.svg>] [--lang en]
+      Trend over several rounds (D-077): previous report digests (by date) and this analysis (the last round when --src or --db is given) for metrics, items per area,
+      changes between rounds and module difficulty per round. Needs 3 or more rounds. Shows rounds whose rule versions differ from the previous one. .svg gives a small trend chart.
+      mri-report, mcp and serve also take --trend for the report "analysis trend" chapter, web summary card and MCP mri_trend
+  mcp (--db <file.db> | --store <URL> | --src <path>) [--root <analysis root>] [--max-chars N] [--rules …] [--eol …] [--weights …]
+        [--prev <previous snapshot.db | previous source folder | digest file> [--prev-snapshot <id>]]
+      stdio MCP server (FR-40). LLMs such as Claude Code query the graph as tools. Source lookup needs --src or --root.
+      With --prev, the mri_diff tool gives the same comparison as the report's "changes since last analysis"
+      With --http [--port 7400] [--host 127.0.0.1] [--token <value> | SYSMRI_MCP_TOKEN] [--allow-origin <Origin>[,…]], Streamable HTTP instead of stdio
+      (FR-46): a shared internal server many people connect to. Endpoint http://<host>:<port>/mcp; a token is required to bind beyond loopback
+  serve --web (--db <file.db> | --store <URL> | --src <path>) [--root <analysis root>] [--port 7300] [--host 127.0.0.1]
+        [--font <report PDF font.ttf>] [--prev <previous snapshot.db | previous source folder | digest file> [--prev-snapshot <id>]]
+      Visualization server (FR-30~37). Open http://127.0.0.1:7300/ in a browser: summary, business flow map, impact, pattern review, search, source
+      Hand edits to the --vuln-exceptions file apply on the next request. With --vuln-exceptions-writable, the vulnerabilities tab can add, extend, edit and delete
+      exceptions in the same file (D-078, read-only by default): line order and comments kept, concurrent edits refused, history in <file>.history next to it
+  server (--db <file.db> | --store <URL> | --src <path>) [serve --web options] [--token <value> | SYSMRI_MCP_TOKEN] [--allow-origin <Origin>[,…]] [--max-chars N] [--cache 4]
+      One-process server (FR-73, D-089): web UI, /api and MCP Streamable HTTP (/mcp) on the same port (default 7300) and snapshot context.
+      /mcp has the same tools, sessions, Origin and token checks as mcp --http (token required beyond loopback; the token applies to /mcp only). Snapshot
+      graphs loaded for comparison are kept in memory up to --cache (LRU), shared by the web comparison screen and diff_snapshots
+  serve·server branch analysis (D-130, off by default): --branch-analysis [--branch-workdir <folder>] [--branch-keep 3]
+      On the web "branch analysis" screen, pick a branch, tag or commit of the git repository at the source root (--root, --src) and analyze it in the background into the same .db
+      as a git-<name>-<commit> snapshot. Revisions are checked out into a temporary index in the work folder; the original working tree and .git are not touched.
+      With same-origin checks or login on, only editors can start one. When done, open the snapshot from the system picker (<system>@<snapshot>) or compare snapshots
+  serve·server web login (FR-76, D-090, off by default): --users <account file> [--session-idle 30 (minutes)] [--auth-secure-cookie]
+        [--auth-proxy-header X-Remote-User --auth-proxy-from <proxy IP|CIDR>[,…] [--auth-proxy-role viewer|editor|none]]
+      When on, /api is for signed-in users only (HttpOnly session cookie, idle expiry), CVE exception edits for the editor role only, and the history records the login id.
+      Proxy headers are trusted only from --auth-proxy-from addresses (bank SSO). /mcp uses its own MCP token
+  serve·server·mcp multiple systems (D-091): --systems <system list file> [--system <default system>], works without --db
+      One line per system = "id snapshot.db [root=source root] [snapshot=id (default latest)] [name=display_name]" (# format = sysmri-systems/1).
+      The web takes ?system=<id> per request (picker at the top), /api the same parameter, MCP a system argument per tool plus list_systems.
+      Only the default system opens at startup; the others open on first use. With --db too, that snapshot is the default system
+  ui [--workspace <work folder>] [--port 7300] [--open] [--sample <sample source folder>] [--font …]
+      Run screen without commands (D-139). In the browser at http://127.0.0.1:7300/#/run: pick a source folder (recent paths remembered),
+      check options (version history, anonymization, criteria files, CVE bundles, business name table, measurement files, report format, finding sets, LLM SQL suggestions), see progress,
+      download result files and open folders. When analysis finishes, the system appears in the web UI right away. Results go under <system>/ in the work folder (default ~/sysmri-work):
+      snapshot <system>.db and results/<snapshot>/. Analyzing the same system again adds "changes since last analysis".
+      --open opens the browser at startup. If ui is already running on that port, it only opens the browser. Binds to 127.0.0.1 only
+  users add|remove|list --users <account file> [--id <id>] [--role viewer|editor] [--sso] [--systems <system>[,…]]
+      Web login accounts (PBKDF2-HMAC-SHA256). The password is typed twice in the terminal (hidden) or read from the first line of standard input. --sso sets only a role, no password.
+      --systems limits the account to those systems (none or * means all)
+Common: --min-confidence low|medium|high (default low = includes candidates) · --depth N (10) · --limit N (50) · --json · --lang ko|en (or SYSMRI_LANG)

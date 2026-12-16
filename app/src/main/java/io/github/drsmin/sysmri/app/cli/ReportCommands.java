@@ -2,6 +2,7 @@ package io.github.drsmin.sysmri.app.cli;
 
 import io.github.drsmin.sysmri.core.model.CodeGraph;
 import io.github.drsmin.sysmri.core.model.NodeKind;
+import io.github.drsmin.sysmri.core.mri.MriEnglish;
 import io.github.drsmin.sysmri.core.pattern.PatternClassifier;
 import io.github.drsmin.sysmri.core.query.Confidence;
 import io.github.drsmin.sysmri.core.query.CrudMatrix;
@@ -17,6 +18,7 @@ import io.github.drsmin.sysmri.core.report.ReportMaps;
 import io.github.drsmin.sysmri.core.report.ReportSheets;
 import io.github.drsmin.sysmri.core.report.Sheet;
 import io.github.drsmin.sysmri.core.report.SheetWriters;
+import io.github.drsmin.sysmri.core.text.Tr;
 import io.github.drsmin.sysmri.mcp.Json;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -54,6 +56,13 @@ final class ReportCommands {
   }
 
   private int report(Args a) throws IOException {
+    String format = a.get("format", a.flag("json") ? "json" : "text");
+    boolean en = CliLang.english(a);
+    // 영어 판 글·표는 근거·시나리오 문장도 영어로 만든다(JSON 은 기계 판독이라 한국어, D-151)
+    return CliLang.in(en && !format.equals("json"), () -> report(a, format, en));
+  }
+
+  private int report(Args a, String format, boolean en) throws IOException {
     CodeGraph g = loader.load(a);
     List<ChangeRequest> reqs = requests(a, g);
     if (reqs.isEmpty()) {
@@ -62,12 +71,25 @@ final class ReportCommands {
     GraphQuery q = new GraphQuery(g);
     PatternClassifier pc = new PatternClassifier(q, PatternCommands.rules(a));
     ImpactReport r = new ImpactReports(q, pc.classifyAll()).build(reqs, options(a), meta(a));
-    String format = a.get("format", a.flag("json") ? "json" : "text");
     switch (format) {
       case "json" -> write(a, Json.write(ReportMaps.report(r, a.intValue("limit", 200))) + "\n");
-      case "md", "markdown" -> write(a, SheetWriters.markdown(title(a), ReportSheets.of(r)));
-      case "html" -> write(a, SheetWriters.html(title(a), ReportSheets.of(r)));
-      case "xlsx" -> xlsx(a, ReportSheets.of(r));
+      case "md", "markdown" ->
+          write(
+              a,
+              MriEnglish.render(
+                  en,
+                  () ->
+                      SheetWriters.markdown(
+                          CliLang.text(en, title(a)), CliLang.sheets(en, ReportSheets.of(r)))));
+      case "html" ->
+          write(
+              a,
+              MriEnglish.render(
+                  en,
+                  () ->
+                      SheetWriters.html(
+                          CliLang.text(en, title(a)), CliLang.sheets(en, ReportSheets.of(r)))));
+      case "xlsx" -> xlsx(a, CliLang.sheets(en, ReportSheets.of(r)));
       case "text" -> write(a, text(r));
       default -> throw new CliException("--format 은 text·md·html·xlsx·json 중 하나: " + format);
     }
@@ -77,7 +99,9 @@ final class ReportCommands {
   private int crud(Args a) throws IOException {
     CrudMatrix m = CrudMatrix.of(new GraphQuery(loader.load(a)), options(a));
     String format = a.get("format", a.flag("json") ? "json" : "text");
-    List<Sheet> sheets = ReportSheets.of(m);
+    boolean en = CliLang.english(a);
+    List<Sheet> sheets = CliLang.sheets(en, ReportSheets.of(m));
+    String title = CliLang.text(en, "CRUD 매트릭스");
     switch (format) {
       case "json" -> write(a, Json.write(ResultMaps.crud(m, true)) + "\n");
       case "csv" ->
@@ -85,10 +109,12 @@ final class ReportCommands {
               a,
               SheetWriters.csv(
                   sheets.get(a.get("rows", "screens").equals("transactions") ? 1 : 0)));
-      case "md", "markdown" -> write(a, SheetWriters.markdown("CRUD 매트릭스", sheets));
-      case "html" -> write(a, SheetWriters.html("CRUD 매트릭스", sheets));
+      case "md", "markdown" ->
+          write(a, MriEnglish.render(en, () -> SheetWriters.markdown(title, sheets)));
+      case "html" -> write(a, MriEnglish.render(en, () -> SheetWriters.html(title, sheets)));
       case "xlsx" -> xlsx(a, sheets);
-      case "text" -> write(a, SheetWriters.markdown("CRUD 매트릭스", sheets.subList(0, 2)));
+      case "text" ->
+          write(a, MriEnglish.render(en, () -> SheetWriters.markdown(title, sheets.subList(0, 2))));
       default -> throw new CliException("--format 은 text·csv·md·html·xlsx·json 중 하나: " + format);
     }
     return 0;
@@ -152,7 +178,7 @@ final class ReportCommands {
       out.print(body);
     } else {
       Files.writeString(Path.of(a.get("out")), body, StandardCharsets.UTF_8);
-      err.println("저장: " + a.get("out"));
+      err.println(Tr.f("저장: {0}", a.get("out")));
     }
   }
 
@@ -169,20 +195,20 @@ final class ReportCommands {
   /** 터미널용 요약: 테스트 대상(위험도 순) → 경고. 상세는 md·html·xlsx 로. */
   static String text(ImpactReport r) {
     StringBuilder b = new StringBuilder();
-    b.append("변경 ").append(r.requests().size()).append("건");
+    b.append(Tr.f("변경 {0}건", r.requests().size()));
     for (ChangeRequest c : r.requests()) {
-      b.append("\n  [").append(c.kind().label()).append("] ").append(c.spec());
-      b.append(c.resolved() ? "" : "  ⚠ 추적 불가").append(" — ").append(c.note());
+      b.append("\n  [").append(CliLang.v(c.kind().label())).append("] ").append(c.spec());
+      b.append(c.resolved() ? "" : "  ⚠ " + Tr.t("추적 불가")).append(" — ").append(c.note());
     }
-    b.append("\n\n영향: 화면 ")
-        .append(r.screens().size())
-        .append(" · 거래 ")
-        .append(r.transactions().size());
-    b.append(" · 테이블 ")
-        .append(r.impact().tables().size())
-        .append(" · 함께 고칠 코드 ")
-        .append(r.impact().code().size());
-    b.append("\n\n테스트 대상 (위험도 순)\n");
+    b.append("\n\n")
+        .append(
+            Tr.f(
+                "영향: 화면 {0} · 거래 {1} · 테이블 {2} · 함께 고칠 코드 {3}",
+                r.screens().size(),
+                r.transactions().size(),
+                r.impact().tables().size(),
+                r.impact().code().size()));
+    b.append("\n\n").append(Tr.t("테스트 대상 (위험도 순)")).append('\n');
     int n = 1;
     for (ImpactReport.TestTarget t : r.tests()) {
       b.append(
@@ -190,7 +216,7 @@ final class ReportCommands {
               Locale.ROOT,
               "%2d. %-4s %3d  %-12s %-4s %s%n",
               n++,
-              t.level(),
+              CliLang.v(t.level()),
               t.risk(),
               t.id(),
               t.crud(),
@@ -198,17 +224,17 @@ final class ReportCommands {
       t.scenarios().forEach(s -> b.append("        · ").append(s).append('\n'));
     }
     if (!r.impact().code().isEmpty()) {
-      b.append("\n함께 고칠 코드\n");
+      b.append('\n').append(Tr.t("함께 고칠 코드")).append('\n');
       r.impact()
           .code()
           .forEach(
               c -> b.append("  ").append(c.id()).append("  ").append(c.location()).append('\n'));
     }
     if (!r.warnings().isEmpty()) {
-      b.append("\n경고\n");
+      b.append('\n').append(Tr.t("경고")).append('\n');
       r.warnings().forEach(w -> b.append("  ⚠ ").append(w).append('\n'));
     }
-    b.append("\n상세: --format md|html|xlsx [--out 파일]\n");
+    b.append('\n').append(Tr.t("상세: --format md|html|xlsx [--out 파일]")).append('\n');
     return b.toString();
   }
 

@@ -1,17 +1,17 @@
 package io.github.drsmin.sysmri.web;
 
 import io.github.drsmin.sysmri.core.mri.MriDigest;
+import io.github.drsmin.sysmri.core.mri.MriEnglish;
 import io.github.drsmin.sysmri.core.mri.MriFonts;
-import io.github.drsmin.sysmri.core.mri.MriHtml;
 import io.github.drsmin.sysmri.core.mri.MriReport;
 import io.github.drsmin.sysmri.core.mri.MriReports;
-import io.github.drsmin.sysmri.core.mri.MriSheets;
 import io.github.drsmin.sysmri.core.mri.MriSvg;
 import io.github.drsmin.sysmri.core.mri.MriTrend;
 import io.github.drsmin.sysmri.core.mri.PdfRenderer;
 import io.github.drsmin.sysmri.core.report.SheetWriters;
 import io.github.drsmin.sysmri.core.snapshot.SnapshotContext;
 import io.github.drsmin.sysmri.core.snapshot.SnapshotReports;
+import io.github.drsmin.sysmri.core.text.EnglishTexts;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -28,6 +28,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -59,7 +60,10 @@ class MriController {
       @RequestParam(defaultValue = "pdf") String format,
       @RequestParam(required = false) String org,
       @RequestParam(required = false) String title,
-      @RequestParam(required = false) String detail) {
+      @RequestParam(required = false) String detail,
+      @RequestParam(required = false) String lang,
+      @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage) {
+    boolean en = EnglishTexts.wantsEnglish(lang, acceptLanguage);
     Map<String, String> extra = new LinkedHashMap<>();
     if (org != null && !org.isBlank()) {
       extra.put("작성 기관", org);
@@ -67,24 +71,34 @@ class MriController {
     extra.put("작성일", LocalDate.now().toString());
     boolean full = format.equals("xlsx") || format.equals("md");
     MriReport r =
-        SnapshotReports.mri(
-            ctx(), extra, title, full ? Integer.MAX_VALUE : MriReports.DEFAULT_LIMIT, detail, full);
+        MriEnglish.build(
+            en,
+            () ->
+                SnapshotReports.mri(
+                    ctx(),
+                    extra,
+                    title,
+                    full ? Integer.MAX_VALUE : MriReports.DEFAULT_LIMIT,
+                    detail,
+                    full));
     return switch (format) {
-      case "pdf" -> file(pdf(r), MediaType.APPLICATION_PDF, "pdf");
+      case "pdf" -> file(pdf(r, en), MediaType.APPLICATION_PDF, "pdf");
       case "html" ->
           file(
-              MriHtml.render(r, false).getBytes(StandardCharsets.UTF_8),
+              MriEnglish.html(r, false, en).getBytes(StandardCharsets.UTF_8),
               new MediaType("text", "html", StandardCharsets.UTF_8),
               "html");
       case "xlsx" ->
           file(
-              xlsx(r),
+              xlsx(r, en),
               MediaType.parseMediaType(
                   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
               "xlsx");
       case "md" ->
           file(
-              SheetWriters.markdown(r.title(), MriSheets.of(r)).getBytes(StandardCharsets.UTF_8),
+              MriEnglish.render(
+                      en, () -> SheetWriters.markdown(r.title(), MriEnglish.sheets(r, en)))
+                  .getBytes(StandardCharsets.UTF_8),
               new MediaType("text", "markdown", StandardCharsets.UTF_8),
               "md");
       default -> throw new IllegalArgumentException("format 은 pdf·html·xlsx·md 중 하나: " + format);
@@ -125,14 +139,18 @@ class MriController {
    * trend}(주요 지표 추이, D-077 — 추이 회차가 없으면 404). 결과서와 같은 그림이다.
    */
   @GetMapping(value = "/mri-figure", produces = "image/svg+xml")
-  ResponseEntity<String> figure(@RequestParam(defaultValue = "modules") String name) {
+  ResponseEntity<String> figure(
+      @RequestParam(defaultValue = "modules") String name,
+      @RequestParam(required = false) String lang,
+      @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage) {
+    boolean en = EnglishTexts.wantsEnglish(lang, acceptLanguage);
     if (name.equals("trend")) {
       MriTrend t = SnapshotReports.mriTrend(ctx());
       return t == null
           ? ResponseEntity.notFound().build()
           : ResponseEntity.ok()
               .contentType(MediaType.parseMediaType("image/svg+xml;charset=UTF-8"))
-              .body(MriSvg.render(MriReports.trendFigure(t)));
+              .body(MriSvg.render(MriEnglish.figure(en, () -> MriReports.trendFigure(t))));
     }
     String caption =
         switch (name) {
@@ -150,11 +168,11 @@ class MriController {
             d ->
                 ResponseEntity.ok()
                     .contentType(MediaType.parseMediaType("image/svg+xml;charset=UTF-8"))
-                    .body(MriSvg.render(d.figure())))
+                    .body(MriSvg.render(MriEnglish.figure(en, d::figure))))
         .orElseGet(() -> ResponseEntity.notFound().build());
   }
 
-  private byte[] pdf(MriReport r) {
+  private byte[] pdf(MriReport r, boolean en) {
     PdfRenderer renderer =
         PdfRenderer.find(MriController.class.getClassLoader())
             .orElseThrow(
@@ -167,17 +185,17 @@ class MriController {
     }
     ByteArrayOutputStream buf = new ByteArrayOutputStream();
     try {
-      renderer.render(MriHtml.render(r, true), fonts, buf);
+      renderer.render(MriEnglish.html(r, true, en), fonts, buf);
     } catch (IOException e) {
       throw new UncheckedIOException(e.getMessage(), e);
     }
     return buf.toByteArray();
   }
 
-  private static byte[] xlsx(MriReport r) {
+  private static byte[] xlsx(MriReport r, boolean en) {
     ByteArrayOutputStream buf = new ByteArrayOutputStream();
     try {
-      SheetWriters.xlsx(MriSheets.of(r), buf);
+      SheetWriters.xlsx(MriEnglish.sheets(r, en), buf);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }

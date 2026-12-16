@@ -38,7 +38,7 @@ final class SystemFilter extends OncePerRequestFilter {
     }
     if (systems.all().isEmpty()) {
       // 실행 화면(D-139)으로 띄워 아직 분석한 것이 없다 — 화면은 이 표시를 보고 실행 화면으로 간다
-      refuse(res, 409, "아직 분석한 시스템이 없다 — 실행 화면(#/run)에서 소스 폴더를 골라 분석한다");
+      refuse(req, res, 409, "아직 분석한 시스템이 없다 — 실행 화면(#/run)에서 소스 폴더를 골라 분석한다");
       return;
     }
     AuthState.Principal p =
@@ -46,22 +46,24 @@ final class SystemFilter extends OncePerRequestFilter {
     String asked = req.getParameter(WebSystems.PARAM);
     String id = asked == null || asked.isBlank() ? systems.defaultFor(p) : asked.strip();
     if (id == null) {
-      refuse(res, 403, "볼 수 있는 시스템이 없다 — 계정 파일의 시스템 칸을 확인한다");
+      refuse(req, res, 403, "볼 수 있는 시스템이 없다 — 계정 파일의 시스템 칸을 확인한다");
       return;
     }
     if (!systems.all().has(id)) {
-      refuse(res, 404, "모르는 시스템: " + id + ". 있는 것: " + systems.visible(p));
+      refuse(req, res, 404, "모르는 시스템: " + id + ". 있는 것: " + systems.visible(p));
       return;
     }
     if (p != null && !p.sees(id)) {
-      refuse(res, 403, "시스템 " + id + " 을 볼 권한이 없다");
+      refuse(req, res, 403, "시스템 " + id + " 을 볼 권한이 없다");
       return;
     }
     req.setAttribute(WebSystems.ATTR, id);
     chain.doFilter(req, res);
   }
 
-  private static void refuse(HttpServletResponse res, int status, String msg) throws IOException {
+  private static void refuse(HttpServletRequest req, HttpServletResponse res, int status, String ko)
+      throws IOException {
+    String msg = EnglishAnswers.say(req, ko);
     res.setStatus(status);
     res.setContentType("application/json;charset=UTF-8");
     res.setHeader("Cache-Control", "no-store");

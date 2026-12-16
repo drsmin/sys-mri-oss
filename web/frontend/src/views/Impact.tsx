@@ -7,7 +7,7 @@ import { DataTable } from "../components/DataTable";
 import { GraphView } from "../components/GraphView";
 import { impactCsv, pathIds, toElements } from "../graph";
 import { go, href } from "../router";
-import { Card, ConfBadge, KindBadge, Loc, Status, useLoad } from "../ui";
+import { Card, ConfBadge, EmptyState, KindBadge, Loc, PathTail, Status, useLoad } from "../ui";
 
 export interface ImpactParams {
   table?: string;
@@ -59,7 +59,7 @@ export function Impact(p: ImpactParams) {
       cell: (c) => (
         <div>
           <div>{c.getValue()}</div>
-          <div className="muted small mono">{c.row.original.id}</div>
+          <PathTail text={c.row.original.id} />
         </div>
       ),
     }),
@@ -130,7 +130,7 @@ export function Impact(p: ImpactParams) {
           </button>
         )}
       </div>
-      {!key && <div className="notice">{tr("테이블(·컬럼)을 고르거나, 검색에서 노드의 \"영향도\"를 누른다.")}</div>}
+      {!key && <EmptyState icon="◎" title={tr("테이블(·컬럼)을 고르거나, 검색에서 노드의 \"영향도\"를 누른다.")} />}
       <Status state={impact} />
       {r && (
         <>

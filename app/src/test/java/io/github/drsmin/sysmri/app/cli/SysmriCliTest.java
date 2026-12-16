@@ -8,6 +8,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -159,6 +160,65 @@ class SysmriCliTest {
     assertThat(run("impact", "table:TB_ACCOUNT")).isEqualTo(2);
     assertThat(errBytes.toString(StandardCharsets.UTF_8)).contains("--src", "사용:");
     assertThat(run("nope")).isEqualTo(2);
+  }
+
+  @Test
+  void 오류_뒤_사용법은_그_명령_부분만() {
+    String u = CliUsage.of("mri-report");
+    assertThat(u).startsWith("사용:").contains("mri-report (--src", "전체 사용법: sysmri help");
+    assertThat(u).doesNotContain("analyze <소스 경로>");
+    assertThat(u.lines().count()).isLessThan(60);
+    assertThat(CliUsage.of("privacy")).contains("sast | privacy");
+    assertThat(CliUsage.of("nope")).isEqualTo(SysmriCli.USAGE);
+  }
+
+  @Test
+  void 영어_판은_사용법과_오류가_영어() {
+    // 영어 사용법은 한국어와 같은 명령 머리 줄을 가진다(명령 부분 자르기가 같게 돈다)
+    // 옵션 값도 영어(--level high|medium|info, D-151) — 한글이 하나도 없다
+    String en = CliLang.USAGE_EN;
+    assertThat(en).startsWith("Usage:");
+    assertThat(en.codePoints().filter(c -> c >= '가' && c <= '힣').count()).isZero();
+    for (String cmd :
+        List.of("analyze", "mri-report", "privacy", "serve", "server", "ui", "users")) {
+      assertThat(CliUsage.of(cmd, true)).as(cmd).isNotEqualTo(CliLang.USAGE_EN);
+    }
+    assertThat(CliUsage.of("mri-report", true))
+        .contains("mri-report (--src", "Full usage: sysmri help --lang en");
+    assertThat(run("nope", "--lang", "en")).isEqualTo(2);
+    assertThat(errBytes.toString(StandardCharsets.UTF_8))
+        .contains("Error: Unknown command: nope")
+        .contains("Usage:")
+        .doesNotContain("오류:");
+    assertThat(run("help", "--lang", "en")).isZero();
+    assertThat(out()).startsWith("Usage:");
+  }
+
+  @Test
+  void 영어_판은_글로_찍는_명령과_점검_표_메모도_영어() {
+    // 글 출력(D-150): 줄마다 사전으로 바꾼다 — 머리 줄·EOL 메모는 영어, 원문 값(경로·화면 제목)만 한글
+    assertThat(run("patterns", "--src", SRC, "--lang", "en")).isZero();
+    assertThat(out())
+        .contains("awaiting review")
+        .contains("transactions (")
+        .doesNotContain("검토 대기");
+    outBytes.reset();
+    assertThat(run("stack", "--src", SRC, "--lang", "en")).isZero();
+    assertThat(out()).contains("technologies").contains("⚠ EOL 1.6").doesNotContain("기술 스택");
+    outBytes.reset();
+    assertThat(run("difficulty", "--src", SRC, "--lang", "en")).isZero();
+    assertThat(out()).contains("Rank Totl").doesNotContain("순서 총점");
+    outBytes.reset();
+    // 점검 표: 확인 수준·범위 메모와 요약 한 줄
+    assertThat(run("sast", "--src", SRC, "--lang", "en")).isZero();
+    assertThat(out()).contains("Code security rules").doesNotContain("코드 보안 규칙");
+    assertThat(errBytes.toString(StandardCharsets.UTF_8))
+        .contains("files checked")
+        .doesNotContain("점검 파일");
+    outBytes.reset();
+    errBytes.reset();
+    assertThat(run("sast", "--src", SRC)).isZero();
+    assertThat(errBytes.toString(StandardCharsets.UTF_8)).contains("점검 파일");
   }
 
   @Test

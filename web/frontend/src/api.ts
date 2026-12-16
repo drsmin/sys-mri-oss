@@ -1,4 +1,4 @@
-import { tr } from "./i18n";
+import { LANG, tr } from "./i18n";
 // /api 응답 모양. 서버는 core ResultMaps·PatternMaps·StackMaps·SnapshotMaps 를 그대로 돌려준다(MCP 와 같음, FR-45).
 
 export type Kind = "ENTRYPOINT" | "FUNCTION" | "TYPE" | "QUERY" | "TABLE" | "CONTAINER";
@@ -426,6 +426,8 @@ export async function systems(): Promise<Systems> {
 
 function withSystem(q: URLSearchParams): URLSearchParams {
   if (currentSystem && !q.has("system")) q.append("system", currentSystem);
+  // 고른 말을 늘 밝힌다(D-147): 서버는 lang 이 없으면 브라우저 Accept-Language 를 따르므로, 한국어를 골랐어도 보낸다.
+  if (typeof document !== "undefined" && !q.has("lang")) q.append("lang", LANG);
   return q;
 }
 

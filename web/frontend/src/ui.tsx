@@ -91,3 +91,75 @@ export function Card({ title, children, right }: { title: string; children: Reac
     </section>
   );
 }
+
+/** 규칙 판 문자열(java-default@… (lang-java-….jar) + js-default@… …)은 길어 카드 머리를 몇 줄로 늘린다(D-146) — 칩 하나 + 말풍선. */
+export function RulesChip({ rules }: { rules: string }) {
+  const n = rules.split(" + ").filter((x) => x.trim()).length;
+  return (
+    <span className="chip-rules" title={rules}>
+      {tr("규칙 판 {n}개", { n })}
+    </span>
+  );
+}
+
+/** sysmri ui(실행 화면)로 띄웠는지 — 빈 상태에서 "새 분석" 으로 보낼 수 있는지(D-146). */
+export const LauncherContext = createContext(false);
+
+/**
+ * 빈 상태 공통 틀(D-146): 한 줄 제목 + 할 일 한 줄 + (있으면) 단추. 명령줄 옵션 같은 긴 설명은 접힌 "자세히" 로.
+ * 예전엔 CLI 옵션 설명 덩어리가 그대로 보였다.
+ */
+export function EmptyState({
+  icon = "○",
+  title,
+  hint,
+  detail,
+  action,
+  runHint,
+}: {
+  icon?: string;
+  title: ReactNode;
+  hint?: ReactNode;
+  detail?: ReactNode;
+  action?: ReactNode;
+  /** 실행 화면으로 띄웠을 때만 보이는 "새 분석에서 …" 안내 */
+  runHint?: string;
+}) {
+  const launcher = useContext(LauncherContext);
+  return (
+    <div className="empty-state">
+      <div className="empty-icon" aria-hidden>
+        {icon}
+      </div>
+      <div className="empty-body">
+        <div className="empty-title">{title}</div>
+        {hint && <div className="empty-hint">{hint}</div>}
+        {(action || (launcher && runHint)) && (
+          <div className="empty-actions">
+            {action}
+            {launcher && runHint && (
+              <a className="button" href="#/run">
+                {runHint}
+              </a>
+            )}
+          </div>
+        )}
+        {detail && (
+          <details className="empty-detail">
+            <summary>{tr("자세히")}</summary>
+            <div>{detail}</div>
+          </details>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** 긴 경로·id 는 앞을 줄이고 끝(파일 이름)을 남긴다(D-146) — 단어 중간 줄바꿈 대신. 전체는 말풍선. */
+export function PathTail({ text, className = "" }: { text: string; className?: string }) {
+  return (
+    <div className={`path-tail muted small mono ${className}`} title={text}>
+      <bdi>{text}</bdi>
+    </div>
+  );
+}

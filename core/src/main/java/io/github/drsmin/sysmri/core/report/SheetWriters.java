@@ -1,5 +1,7 @@
 package io.github.drsmin.sysmri.core.report;
 
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -25,7 +27,7 @@ public final class SheetWriters {
         sb.append("> ").append(s.note()).append("\n\n");
       }
       if (s.rows().isEmpty()) {
-        sb.append("_없음_\n\n");
+        sb.append("_").append(t("없음")).append("_\n\n");
         continue;
       }
       sb.append(mdRow(s.header()));

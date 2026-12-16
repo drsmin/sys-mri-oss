@@ -1,5 +1,8 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.difficulty.ModuleScore;
 import io.github.drsmin.sysmri.core.model.CodeEdge;
 import io.github.drsmin.sysmri.core.model.CodeNode;
@@ -180,18 +183,18 @@ final class MriModuleMap {
           });
       String sub = sub(s);
       if (members.size() > 1 || !members.get(0).equals(g)) {
-        sub = "모듈 " + members.size() + "개 · " + sub;
+        sub = f("모듈 {0}개 · {1}", members.size(), sub);
       }
       String tone =
           g.equals(OTHER)
               ? "more"
               : score.containsKey(g) ? in.criteria().tone(score.get(g)) : "base";
-      String title = score.containsKey(g) ? g + "  " + score.get(g) + "점" : g;
+      String title = score.containsKey(g) ? f("{0}  {1}점", g, score.get(g)) : g;
       out.add(new Node(g, title, sub, tone));
     }
     if (groups.keySet().stream().anyMatch(p -> p.to().equals(DB))) {
       long tables = MriReports.count(in, NodeKind.TABLE);
-      out.add(new Node(DB, "DB", "테이블 " + tables + "개", "db"));
+      out.add(new Node(DB, "DB", f("테이블 {0}개", tables), "db"));
     }
     return out;
   }
@@ -199,15 +202,15 @@ final class MriModuleMap {
   private static String sub(int[] s) {
     List<String> parts = new ArrayList<>();
     if (s[1] > 0) {
-      parts.add("클래스 " + s[1]);
+      parts.add(f("클래스 {0}", s[1]));
     }
     if (s[2] > 0) {
       parts.add("SQL " + s[2]);
     }
     if (s[3] > 0) {
-      parts.add("화면 " + s[3]);
+      parts.add(f("화면 {0}", s[3]));
     }
-    return parts.isEmpty() ? "노드 " + s[0] : String.join(" · ", parts);
+    return parts.isEmpty() ? f("노드 {0}", s[0]) : String.join(" · ", parts);
   }
 
   /** 선 글: 많은 종류 둘까지 "라우팅 7·의존 2", 더 있으면 "외". */
@@ -219,9 +222,9 @@ final class MriModuleMap {
     String s =
         es.stream()
             .limit(2)
-            .map(e -> KIND.get(e.getKey()) + " " + e.getValue())
+            .map(e -> t(KIND.get(e.getKey())) + " " + e.getValue())
             .collect(Collectors.joining("·"));
-    return es.size() > 2 ? s + " 외" : s;
+    return es.size() > 2 ? f("{0} 외", s) : s;
   }
 
   static int weight(int n, int max) {
@@ -236,18 +239,17 @@ final class MriModuleMap {
   private String note(MriFold fold, int omitted, int total) {
     StringBuilder sb =
         new StringBuilder(
-            "상자 = 모듈(빌드 파일이 있는 폴더), 화살표 = 모듈 사이 연결(부르는 쪽 → 불리는 쪽), 숫자 = 연결 수, 점선 = 후보 연결만. "
-                + "테이블은 모두 오른쪽 DB 막대로 모았다(줄마다 아래 틈의 가로선으로 들어간다). 상자 색 = 그 모듈을 지나는 거래의 현대화 난이도"
-                + "(초록 30점 미만 · 노랑 30~49점 · 빨강 50점 이상, 파랑 = 지나는 거래 없음).");
+            t(
+                "상자 = 모듈(빌드 파일이 있는 폴더), 화살표 = 모듈 사이 연결(부르는 쪽 → 불리는 쪽), 숫자 = 연결 수, 점선 = 후보 연결만. 테이블은 모두 오른쪽 DB 막대로 모았다(줄마다 아래 틈의 가로선으로 들어간다). 상자 색 = 그 모듈을 지나는 거래의 현대화 난이도(초록 30점 미만 · 노랑 30~49점 · 빨강 50점 이상, 파랑 = 지나는 거래 없음)."));
     sb.append(fold.note());
     if (omitted > 0) {
-      sb.append(" 연결 수가 적은 선 ").append(omitted).append("개는 그림에서 뺐다.");
+      sb.append(f(" 연결 수가 적은 선 {0}개는 그림에서 뺐다.", omitted));
     }
     if (Math.min(MAX_LINKS, total) > MriLayers.MAX_LABELS) {
-      sb.append(" 숫자는 연결이 많은 선 ").append(MriLayers.MAX_LABELS).append("개에만 적었다.");
+      sb.append(f(" 숫자는 연결이 많은 선 {0}개에만 적었다.", MriLayers.MAX_LABELS));
     }
     if (!fold.note().isEmpty() || omitted > 0) {
-      sb.append(" 모듈 사이 전체 연결은 xlsx 의 '모듈 연결' 표에 있다.");
+      sb.append(t(" 모듈 사이 전체 연결은 xlsx 의 '모듈 연결' 표에 있다."));
     }
     return sb.toString();
   }
@@ -255,7 +257,7 @@ final class MriModuleMap {
   private Sheet data(MriFold fold, Map<Pair, Agg> groups, List<Map.Entry<Pair, Agg>> shown) {
     List<EdgeKind> kinds = new ArrayList<>(KIND.keySet());
     List<String> header = new ArrayList<>(List.of("출발 모듈", "도착 모듈"));
-    kinds.forEach(k -> header.add(KIND.get(k)));
+    kinds.forEach(k -> header.add(t(KIND.get(k))));
     header.add("합계");
     header.add("그림");
     List<Pair> drawn = shown.stream().map(Map.Entry::getKey).toList();

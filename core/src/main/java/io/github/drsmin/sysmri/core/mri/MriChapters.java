@@ -1,5 +1,8 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.difficulty.Component;
 import io.github.drsmin.sysmri.core.difficulty.DifficultyMaps;
 import io.github.drsmin.sysmri.core.difficulty.DifficultyResult;
@@ -95,7 +98,7 @@ final class MriChapters {
     List<List<String>> cut = rows.size() > limit ? rows.subList(0, limit) : rows;
     String n = note;
     if (rows.size() > limit) {
-      String more = "상위 " + limit + "건만 싣는다(전체 " + rows.size() + "건은 xlsx 부록).";
+      String more = f("상위 {0}건만 싣는다(전체 {1}건은 xlsx 부록).", limit, rows.size());
       n = n.isEmpty() ? more : n + " " + more;
     }
     return new Table(new Sheet(caption, n, header, cut), rows.size(), toneColumn);
@@ -115,7 +118,7 @@ final class MriChapters {
     if (rows.size() <= top) {
       return List.of(table(caption, note, header, rows, top, toneColumn));
     }
-    String more = "상위 " + top + "건만 싣는다(전체 " + rows.size() + "건은 xlsx '" + caption + "' 시트).";
+    String more = f("상위 {0}건만 싣는다(전체 {1}건은 xlsx '{2}' 시트).", top, rows.size(), t(caption));
     List<List<String>> cut = rows.subList(0, top);
     return List.of(
         new Table(
@@ -159,20 +162,19 @@ final class MriChapters {
     b.add(new Heading("분석 범위"));
     List<List<String>> rows = new ArrayList<>();
     in.meta().forEach((k, v) -> rows.add(List.of(k, v)));
-    rows.add(List.of("분석 파일", MriReports.files(in) + "개"));
+    rows.add(List.of("분석 파일", f("{0}개", MriReports.files(in))));
     MriSizeChapter.overviewRows(size, rows); // 소스·기능 규모(D-128)
     if (in.hasPrevious()) {
       String prev =
           in.previous() != null
               ? MriDiff.label(in.previous())
-              : in.previousDigest().label() + " · 요지 파일";
-      rows.add(List.of("지난 분석", prev + " (3장 '지난 분석 대비')"));
+              : f("{0} · 요지 파일", in.previousDigest().label());
+      rows.add(List.of("지난 분석", f("{0} (3장 '지난 분석 대비')", prev)));
     }
     rows.add(List.of("모듈", modules()));
     rows.add(
         List.of(
-            "그래프",
-            "노드 " + in.graph().nodes().size() + "개 · 연결 " + in.graph().edges().size() + "개"));
+            "그래프", f("노드 {0}개 · 연결 {1}개", in.graph().nodes().size(), in.graph().edges().size())));
     rows.add(List.of("패턴 규칙", in.patterns().rules().version()));
     rows.add(List.of("난이도 가중치", in.difficulty().weights().version()));
     if (!in.stack().eolAsOf().isEmpty()) {
@@ -190,10 +192,8 @@ final class MriChapters {
     if (ms.isEmpty()) {
       return "-";
     }
-    return ms.size()
-        + "개 ("
-        + String.join(", ", ms.stream().map(ModuleScore::module).toList())
-        + ")";
+    return f(
+        "{0}개 ({1})", ms.size(), String.join(", ", ms.stream().map(ModuleScore::module).toList()));
   }
 
   // ── 2. 종합 소견 ──
@@ -236,7 +236,7 @@ final class MriChapters {
     m.add(
         new Metric(
             "현대화 난이도",
-            d.score() + "점",
+            f("{0}점", d.score()),
             in.criteria()
                 .metricNote(
                     "grade",
@@ -254,7 +254,7 @@ final class MriChapters {
                   "component",
                   Map.of(
                       "score", String.valueOf(v), "weight", String.valueOf(d.weights().weight(c))));
-      m.add(new Metric(c.label(), v + "점", note, in.criteria().tone(v)));
+      m.add(new Metric(c.label(), f("{0}점", v), note, in.criteria().tone(v)));
     }
     return m;
   }
@@ -275,7 +275,7 @@ final class MriChapters {
                     "flagged",
                     String.valueOf(s.flagged().size()),
                     "asOf",
-                    s.eolAsOf().isEmpty() ? "" : "(기준일 " + String.join(", ", s.eolAsOf()) + ")")));
+                    s.eolAsOf().isEmpty() ? "" : f("(기준일 {0})", String.join(", ", s.eolAsOf())))));
     s.syntaxAboveTarget().ifPresent(c -> b.add(new Text("⚠ " + c.message() + ".")));
     List<List<String>> rows = new ArrayList<>();
     for (StackItem i : s.items()) {
@@ -300,11 +300,9 @@ final class MriChapters {
                   "기술 스택",
                   join(
                       note,
-                      "지원 종료·취약·구식 "
-                          + flagged.size()
-                          + "건만 싣는다(정상 포함 전체 "
-                          + rows.size()
-                          + "건은 xlsx '기술 스택' 시트)."),
+                      f(
+                          "지원 종료·취약·구식 {0}건만 싣는다(정상 포함 전체 {1}건은 xlsx '기술 스택' 시트).",
+                          flagged.size(), rows.size())),
                   header,
                   cut),
               rows.size(),
@@ -322,24 +320,20 @@ final class MriChapters {
     if (s.vulnBundle().isEmpty()) {
       return "오프라인 번들 없음(지원 종료 목록의 대표 취약점만 판정)";
     }
-    return "기준일 "
-        + s.vulnAsOf()
-        + " · "
-        + s.vulnBundle().meta().getOrDefault("source", "")
-        + " · 공지 "
-        + s.vulnBundle().advisories().size()
-        + "줄"
+    return f(
+            "기준일 {0} · {1} · 공지 {2}줄",
+            s.vulnAsOf(),
+            s.vulnBundle().meta().getOrDefault("source", ""),
+            s.vulnBundle().advisories().size())
         + (s.vulnChanges().available()
-            ? " · 지난 번들 기준일 " + s.vulnChanges().previous().asOf() + " 대비"
+            ? f(" · 지난 번들 기준일 {0} 대비", s.vulnChanges().previous().asOf())
             : "")
         + (s.exceptions().isEmpty()
             ? ""
-            : " · 예외 목록 "
-                + s.exceptions().entries().size()
-                + "줄(만료 판정 "
-                + s.exceptions().today()
-                + ")")
-        + (s.jarHashes().isEmpty() ? "" : " · jar 해시 대응표 " + s.jarHashes().hashes() + "개");
+            : f(
+                " · 예외 목록 {0}줄(만료 판정 {1})",
+                s.exceptions().entries().size(), s.exceptions().today()))
+        + (s.jarHashes().isEmpty() ? "" : f(" · jar 해시 대응표 {0}개", s.jarHashes().hashes()));
   }
 
   /** 알려진 취약점(D-066): 번들과 맞은 공지를 심각도 순으로. 같은 공지·좌표·버전은 근거 위치를 모아 한 줄. */
@@ -437,10 +431,10 @@ final class MriChapters {
               v.match().coord()
                   + (x.entry().modules().isEmpty()
                       ? ""
-                      : " · 모듈 " + String.join(",", x.entry().modules()) + "만"),
+                      : f(" · 모듈 {0}만", String.join(",", x.entry().modules()))),
               v.match().version(),
               x.entry().approver(),
-              x.entry().expires() + (x.expiresSoon() ? " (" + x.daysLeft() + "일 남음)" : ""),
+              x.entry().expires() + (x.expiresSoon() ? f(" ({0}일 남음)", x.daysLeft()) : ""),
               x.entry().reason(),
               v.location()));
     }
@@ -460,23 +454,21 @@ final class MriChapters {
     List<List<String>> rows = new ArrayList<>();
     for (List<StackVuln> g : groups.values()) {
       StackVuln v = g.get(0);
-      String where = g.size() == 1 ? v.location() : v.location() + " 외 " + (g.size() - 1) + "곳";
+      String where = g.size() == 1 ? v.location() : f("{0} 외 {1}곳", v.location(), g.size() - 1);
       rows.add(
           List.of(
               SEVERITY.getOrDefault(
                   v.match().advisory().severity(), v.match().advisory().severity()),
               v.match().advisory().primaryId(),
-              v.match().coord() + (v.match().exact() ? "" : " (artifactId 추정)"),
+              v.match().coord() + (v.match().exact() ? "" : f(" (artifactId 추정)")),
               v.match().version(),
-              v.match().fixed().isEmpty() ? "-" : v.match().fixed() + " 이상",
+              v.match().fixed().isEmpty() ? "-" : f("{0} 이상", v.match().fixed()),
               v.match().advisory().summary()
                   + (v.exception() == null
                       ? ""
-                      : " [예외 만료 "
-                          + v.exception().entry().expires()
-                          + " · "
-                          + v.exception().entry().approver()
-                          + " — 재검토]"),
+                      : f(
+                          " [예외 만료 {0} · {1} — 재검토]",
+                          v.exception().entry().expires(), v.exception().entry().approver())),
               where));
     }
     List<String> header = List.of("심각도", "CVE", "라이브러리", "버전", "고친 버전", "내용", "발견 위치");
@@ -538,10 +530,10 @@ final class MriChapters {
     for (List<VulnChanges.Change> g : groups.values()) {
       VulnChanges.Change c = g.get(0);
       StackVuln v = c.vuln();
-      String where = g.size() == 1 ? v.location() : v.location() + " 외 " + (g.size() - 1) + "곳";
+      String where = g.size() == 1 ? v.location() : f("{0} 외 {1}곳", v.location(), g.size() - 1);
       rows.add(
           List.of(
-              CHANGE.get(c.kind()),
+              t(CHANGE.get(c.kind())),
               SEVERITY.getOrDefault(
                   v.match().advisory().severity(), v.match().advisory().severity()),
               v.match().advisory().primaryId(),
@@ -549,7 +541,7 @@ final class MriChapters {
               v.match().version(),
               c.kind() == VulnChanges.Kind.RESOLVED || v.match().fixed().isEmpty()
                   ? "-"
-                  : v.match().fixed() + " 이상",
+                  : f("{0} 이상", v.match().fixed()),
               c.reason(),
               where));
     }
@@ -587,7 +579,7 @@ final class MriChapters {
     return (e.since() == null || e.since().isBlank() || e.since().equals("-")
             ? ""
             : e.since() + " ")
-        + e.note();
+        + t(e.note());
   }
 
   private static String evidence(StackItem i) {
@@ -595,7 +587,7 @@ final class MriChapters {
       return "";
     }
     String first = i.evidence().get(0).location();
-    return i.evidence().size() == 1 ? first : first + " 외 " + (i.evidence().size() - 1) + "곳";
+    return i.evidence().size() == 1 ? first : f("{0} 외 {1}곳", first, i.evidence().size() - 1);
   }
 
   // ── 4. 시스템 구조 ──
@@ -617,7 +609,7 @@ final class MriChapters {
         List.of(
             "클래스",
             count(NodeKind.TYPE),
-            (langs.isEmpty() ? "" : langs + " ") + v.term("part.type")));
+            (langs.isEmpty() ? "" : langs + " ") + t(v.term("part.type"))));
     rows.add(List.of("메서드", count(NodeKind.FUNCTION), v.term("part.function")));
     rows.add(List.of("SQL", count(NodeKind.QUERY), v.term("part.query")));
     rows.add(List.of("테이블", count(NodeKind.TABLE), "SQL 이 읽고 쓰는 테이블"));
@@ -688,7 +680,7 @@ final class MriChapters {
       int n = (int) in.graph().edges().stream().filter(e -> Confidence.of(e) == c).count();
       bars.add(new Bar(confidenceLabel(c), n, total, pct(n, total), tones[i]));
     }
-    return new Bars("연결 " + total + "개의 신뢰도", bars);
+    return new Bars(f("연결 {0}개의 신뢰도", total), bars);
   }
 
   static String confidenceLabel(Confidence c) {
@@ -700,7 +692,12 @@ final class MriChapters {
   }
 
   static String pct(int n, int total) {
-    return n + "개 · " + (total == 0 ? 0 : Math.round(100.0 * n / total)) + "%";
+    return f("{0}개 · {1}%", n, total == 0 ? 0 : Math.round(100.0 * n / total));
+  }
+
+  /** 거래 수와 비율. */
+  static String pctTx(int n, int total) {
+    return f("{0}건 · {1}%", n, total == 0 ? 0 : Math.round(100.0 * n / total));
   }
 
   // ── 5~9 는 MriFlowChapters ──
@@ -777,13 +774,9 @@ final class MriChapters {
     b.add(new Heading("결과서 기준"));
     b.add(
         new Text(
-            "소견 문구·중요도·등급 경계·현대화 단계 기준은 기본값 위에 은행 기준 파일("
-                + String.join(", ", files)
-                + ")을 겹친 것이다. 판 "
-                + k.version()
-                + " · 해시 "
-                + k.hash()
-                + ". 소견을 낼지와 그 안의 숫자·이름은 규칙이 정하고, 기준 파일은 싣는 말·중요도·경계만 바꾼다."));
+            f(
+                "소견 문구·중요도·등급 경계·현대화 단계 기준은 기본값 위에 은행 기준 파일({0})을 겹친 것이다. 판 {1} · 해시 {2}. 소견을 낼지와 그 안의 숫자·이름은 규칙이 정하고, 기준 파일은 싣는 말·중요도·경계만 바꾼다.",
+                String.join(", ", files), k.version(), k.hash())));
     b.add(
         table(
             "결과서 기준 변경",

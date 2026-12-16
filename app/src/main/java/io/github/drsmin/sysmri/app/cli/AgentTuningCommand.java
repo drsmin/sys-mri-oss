@@ -6,7 +6,9 @@ import io.github.drsmin.sysmri.core.agent.AgentTraces;
 import io.github.drsmin.sysmri.core.agent.AgentTuning;
 import io.github.drsmin.sysmri.core.agent.AgentTuningMaps;
 import io.github.drsmin.sysmri.core.model.CodeGraph;
+import io.github.drsmin.sysmri.core.mri.MriEnglish;
 import io.github.drsmin.sysmri.core.report.SheetWriters;
+import io.github.drsmin.sysmri.core.text.Tr;
 import io.github.drsmin.sysmri.mcp.Json;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -102,51 +104,52 @@ final class AgentTuningCommand {
     extras(t, answer);
     String file = a.get("out");
     String format = a.get("format", file == null ? (a.flag("json") ? "json" : "md") : ext(file));
+    boolean en = CliLang.english(a);
     byte[] body =
         switch (format) {
           case "json" -> Json.write(answer).getBytes(StandardCharsets.UTF_8);
           case "md", "markdown" ->
-              SheetWriters.markdown("에이전트 구조와 튜닝 포인트", AgentTuningMaps.sheets(t))
+              MriEnglish.render(
+                      en,
+                      () ->
+                          SheetWriters.markdown(
+                              CliLang.text(en, "에이전트 구조와 튜닝 포인트"),
+                              CliLang.sheets(en, AgentTuningMaps.sheets(t))))
                   .getBytes(StandardCharsets.UTF_8);
           case "xlsx" -> {
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
-            SheetWriters.xlsx(AgentTuningMaps.sheets(t), buf);
+            SheetWriters.xlsx(CliLang.sheets(en, AgentTuningMaps.sheets(t)), buf);
             yield buf.toByteArray();
           }
           default -> throw new CliException("--format 은 md·xlsx·json 중 하나: " + format);
         };
     if (file == null) {
-      out.write(body);
+      SastCommand.print(out, body, format);
       out.flush();
     } else {
       Files.write(Path.of(file), body);
       err.println("저장: " + file);
     }
-    err.println(
-        "에이전트 "
-            + t.agents().size()
-            + "개 · 도구 "
-            + t.tools().size()
-            + " · 모델 설정 "
-            + t.models().size()
-            + " · 프롬프트 "
-            + t.prompts().size()
-            + (t.rag().parts().isEmpty() ? "" : " · RAG 부품 " + t.rag().parts().size())
-            + " · 소견 "
-            + t.findings().size()
-            + "건 "
-            + t.byLevel()
-            + (t.measured().isEmpty()
-                ? ""
-                : " · 트레이스 실행 "
-                    + t.measured().matchedRuns()
-                    + "번 겹침(못 맞춤 "
-                    + t.measured().unmatchedRuns()
-                    + ")"));
+    err.println(CliLang.in(a, () -> summary(t)));
     if (!t.measured().cost().isEmpty()) {
-      err.println("비용 어림: " + AgentCostMaps.summary(t.measured().cost()));
+      err.println(
+          CliLang.in(a, () -> Tr.f("비용 어림: {0}", AgentCostMaps.summary(t.measured().cost()))));
     }
     return 0;
+  }
+
+  /** 끝 요약 한 줄(영어 판이면 {@link CliLang#in} 안에서). */
+  private static String summary(AgentTuning t) {
+    return Tr.f(
+            "에이전트 {0}개 · 도구 {1} · 모델 설정 {2} · 프롬프트 {3}",
+            t.agents().size(), t.tools().size(), t.models().size(), t.prompts().size())
+        + (t.rag().parts().isEmpty() ? "" : Tr.f(" · RAG 부품 {0}", t.rag().parts().size()))
+        + Tr.f(" · 소견 {0}건 {1}", t.findings().size(), SastCommand.lv(t.byLevel()))
+        + (t.measured().isEmpty()
+            ? ""
+            : Tr.f(
+                " · 트레이스 실행 {0}번 겹침(못 맞춤 {1})",
+                t.measured().matchedRuns(), t.measured().unmatchedRuns()));
   }
 
   /** RAG(D-118)·트레이스 실측·비용(D-109·D-114) — 있을 때만. */

@@ -1,0 +1,513 @@
+# 결과서 영어 판(D-148 뒤): "에이전트 구조와 튜닝 포인트" 장(D-108·109·114·115·118)과 에이전트 분석기 근거 문장 틀.
+
+# ---- 장·표 ----
+에이전트 구조와 튜닝 포인트
+= Agent structure and tuning points
+그래프·프리빌트
+= graphs and prebuilt
+모델이 부르는 함수
+= functions the model calls
+모델 설정
+= Model settings
+채팅 모델 생성
+= chat models created
+운영 전에
+= before going live
+있음·상한 안 보임
+= Yes, no limit seen
+있음·{0}
+= Yes, {0}
+쌓기만
+= Append only
+자르기 {0}
+= Trim {0}
+에이전트 구성
+= Agent setup
+루프 = 노드 사이 순환(프리빌트는 모델↔도구). 상한·자르기·승인은 원문에서 찾은 근거 위치다.
+= Loop = cycle between nodes (model↔tools for prebuilt agents). Limit, trim and approval show where the evidence was found in the source.
+노드
+= Nodes
+루프·상한
+= Loop / limit
+메시지
+= Messages
+사람 승인
+= Human approval
+체크포인터
+= Checkpointer
+프리빌트 에이전트는 안쪽 순환(모델 → 도구 → 모델)을 그렸다.
+= For prebuilt agents the inner cycle (model → tools → model) is drawn.
+실선 = 고정 엣지, 점선 = 조건 엣지·Command 이동. 오른쪽으로 돌아 올라가는 선은 되돌아가는 전이(루프)다.
+= Solid = fixed edge, dashed = conditional edge or Command jump. Lines that loop back up on the right are transitions going back (loops).
+에이전트 그래프: {0} ({1})
+= Agent graph: {0} ({1})
+전이: {0}
+= Transitions: {0}
+에이전트 전이
+= Agent transitions
+프리빌트 ReAct
+= Prebuilt ReAct
+프리빌트 create_agent
+= Prebuilt create_agent
+에이전트 규칙별 소견
+= Agent findings by rule
+중요도는 결과서 기준 파일 agent.<규칙>.level 로, 경계는 agent.limit.* 로 바꾼다.
+= Change severity with agent.<rule>.level and thresholds with agent.limit.* in the report criteria file.
+에이전트 튜닝 소견
+= Agent tuning findings
+근거의 키 값은 앞 네 글자만 남겼다. 원문은 위치(파일:줄)로 본다.
+= Key values in the evidence keep only their first four characters. See the source at the location (file:line).
+실행 때 설정
+= runtime config
+도구·모델·프롬프트
+= Tools, models and prompts
+{0}자
+= {0} chars
+인자 = 설명에 이름이 나온 인자/전체 인자. 설명은 docstring 또는 description.
+= Arguments = arguments named in the description / all arguments. Description = docstring or description.
+설명 길이
+= Description length
+인자
+= Arguments
+설명 앞부분
+= Description start
+빈 칸 = 코드에 값이 없음(공급자·라이브러리 기본값).
+= Blank = no value in code (provider or library default).
+프롬프트
+= Prompts
+첫 자리 = 첫 자리 표시자 {…} 가 나오는 글자 위치(앞일수록 프롬프트 캐시에 불리).
+= First slot = character position of the first placeholder {…} (the earlier, the worse for the prompt cache).
+길이
+= Length
+자리 표시자
+= Placeholders
+첫 자리
+= First slot
+앞부분
+= Start
+반복
+= loop
+{0}·반복
+= {0}, loop
+조건
+= cond.
+이동
+= jump
+조건 엣지
+= Conditional edge
+Command 이동
+= Command jump
+고정 엣지
+= Fixed edge
+도구 {0}개
+= {0} tools
+
+# ---- 보안·가드레일 ----
+보안·가드레일 점검
+= Security and guardrail check
+보안·가드레일 점검표
+= Security and guardrail checklist
+칸 = 그 에이전트의 소견 수와 가장 높은 중요도, 소견이 없으면 원문에서 본 상태. 키 하드코딩은 에이전트가 아니라 파일 단위라 따로 적었다(없음).
+= Cell = number of findings for that agent and the highest severity, or what the source shows when there is none. Hard-coded keys are per file, not per agent, so they are listed separately (none).
+칸 = 그 에이전트의 소견 수와 가장 높은 중요도, 소견이 없으면 원문에서 본 상태. 키 하드코딩은 에이전트가 아니라 파일 단위라 따로 적었다({0}곳, 소견 표 참고).
+= Cell = number of findings for that agent and the highest severity, or what the source shows when there is none. Hard-coded keys are per file, not per agent, so they are listed separately ({0} places, see the findings table).
+바깥 내용 → 모델
+= Outside content → model
+위험 동작 사람 승인
+= Human approval of risky actions
+셸·코드 실행
+= Shell / code execution
+응답 검증
+= Response check
+MCP 서버
+= MCP servers
+소견 {0}건({1})
+= {0} findings ({1})
+위험 도구 안 보임
+= No risky tools seen
+승인 있음
+= Approval present
+연결 없음
+= Not connected
+검증 있음
+= Check present
+이상 없음
+= OK
+
+# ---- 실측·비용 ----
+실측(실행 트레이스)
+= Measured (run traces)
+비용·지연 추정
+= Cost and latency estimate
+실측: 못 맞춘 실행
+= Measured: unmatched runs
+루트 스팬 이름이 에이전트 이름과 다르고 노드도 겹치지 않았다. compile(name=)·run_name 을 에이전트 이름과 맞추면 겹친다.
+= The root span name differs from the agent name and no nodes overlap. Matching compile(name=) or run_name to the agent name makes them overlap.
+루트 이름
+= Root name
+실측: 에이전트 실행
+= Measured: agent runs
+평균 / 최대. 단계 = LangGraph super-step(langgraph_step 최대값). 맞춤 = 트레이스를 에이전트에 맞춘 방법.
+= Average / max. Steps = LangGraph super-steps (max langgraph_step). Match = how the trace was matched to the agent.
+맞춤
+= Match
+오류로 끝남
+= Ended in error
+모델 호출
+= Model calls
+도구 호출
+= Tool calls
+시간
+= Time
+입력 토큰
+= Input tokens
+출력 토큰
+= Output tokens
+재귀 한도 오류
+= Recursion limit errors
+그래프에 없음
+= Not in graph
+실측: 노드
+= Measured: nodes
+토큰은 모델 호출 한 번 평균. 시간 비중 = 맞춘 실행 전체 시간 중 이 노드.
+= Tokens are the average per model call. Time share = share of this node in the total time of matched runs.
+오류
+= Errors
+시간 비중
+= Time share
+실측: 모델 호출
+= Measured: model calls
+트레이스에 적힌 모델 이름별. 캐시 = 입력 토큰 중 프롬프트 캐시에서 읽은 비율(트레이스에 값이 있을 때).
+= By model name in the trace. Cache = share of input tokens read from the prompt cache (when the trace has the value).
+실패
+= Failures
+다시 부름
+= Retries
+평균 입력
+= Avg input
+최대 입력
+= Max input
+평균 출력
+= Avg output
+캐시
+= Cache
+{0}(타임아웃 {1})
+= {0} (timeouts {1})
+실측: 도구
+= Measured: tools
+실행을 끝냄 = 도구 실패가 그대로 올라가 실행 전체가 오류로 끝난 횟수.
+= Ended run = times a tool failure propagated and the whole run ended in an error.
+실행을 끝냄
+= Ended run
+오류 예
+= Error example
+{0}배
+= {0}x
+실측: 대화별 입력 토큰
+= Measured: input tokens per conversation
+같은 스레드(thread_id·session.id, 없으면 실행 하나) 안 모델 호출 순서대로 첫 입력과 가장 큰 입력.
+= First and largest input over model calls in order within the same thread (thread_id or session.id, otherwise one run).
+스레드
+= Thread
+첫 입력
+= First input
+증가
+= Growth
+비용: 실행(대화 한 턴)당
+= Cost: per run (one conversation turn)
+실행당 평균
+= Avg per run
+1천 회당
+= Per 1,000 runs
+월 {0}회
+= {0} runs/month
+시간 평균 / p95
+= Time avg / p95
+모델 대기
+= Model wait
+프롬프트 캐시
+= Prompt cache
+싼 모델 → {0}
+= Cheaper model → {0}
+(노드 모름)
+= (node unknown)
+캐시로 읽을 입력 {0} 토큰
+= {0} input tokens readable from cache
+평균 출력 {0} 토큰
+= average output {0} tokens
+방법
+= Method
+해당 호출
+= Calls affected
+지금(트레이스)
+= Now (trace)
+바꾼 뒤
+= After change
+절감률
+= Saving
+1천 회당 절감
+= Saving per 1,000 runs
+월 절감
+= Saving per month
+비용: 절감 어림
+= Cost: estimated savings
+지연·비용: 구간별
+= Latency and cost: by segment
+에이전트마다 시간 비중이 큰 구간부터. 시간 비중 = 맞춘 실행 시간 합 중 이 구간 호출 시간 합. 출력 속도 = 출력 토큰/초(느린 모델·긴 출력 찾기).
+= Per agent, segments with the largest time share first. Time share = total call time of this segment over total matched run time. Output speed = output tokens per second (to find slow models and long outputs).
+모델·도구
+= Model / tool
+실행당 비용
+= Cost per run
+비용 비중
+= Cost share
+출력 토큰/초
+= Output tokens/s
+{0} · 기준 파일
+= {0} · criteria file
+비용: 모델 단가
+= Cost: model prices
+트레이스 모델
+= Trace model
+단가표
+= Price table
+입력 / 출력
+= Input / output
+캐시 읽기 / 쓰기
+= Cache read / write
+캐시 읽은 토큰
+= Cache-read tokens
+비용
+= Cost
+가정({0})
+= Assumed ({0})
+단가 없음
+= No price
+(루트 없음)
+= (no root)
+에이전트 하나뿐
+= only one agent
+노드 {0}개 겹침
+= {0} nodes overlap
+{0}원
+= KRW {0}
+
+# ---- RAG ----
+RAG 파이프라인
+= RAG pipeline
+RAG 부품
+= RAG components
+'(기본값)' = 원문에 값을 안 써서 프레임워크 기본값이 쓰인다. 토큰 청크는 1토큰≈4자로 어림해 기준과 견준다.
+= '(default)' = no value in the source, so the framework default is used. Token chunks are compared with the thresholds at about 4 characters per token.
+검색 단계 실측
+= Measured retrieval steps
+트레이스의 검색(retriever) 런. 문서 수·본문 글자는 검색이 돌려준 것(모델 입력에 그대로 들어간다).
+= Retriever runs in the traces. Document count and text characters are what retrieval returned (they go into model input as is).
+검색
+= Retrieval
+평균 문서 수
+= Avg documents
+평균 본문 글자
+= Avg text chars
+{0}({1})
+= {0} ({1})
+청크 나누기
+= Chunk splitter
+임베딩
+= Embedding
+벡터 저장소
+= Vector store
+리랭커
+= Reranker
+크기 {0}
+= size {0}
+겹침 {0}
+= overlap {0}
+의미·구조 단위
+= semantic / structural units
+모델 {0}
+= model {0}
+차원 {0}
+= dimensions {0}
+임베딩 캐시
+= embedding cache
+색인 {0}
+= index {0}
+보관 {0}
+= stored {0}
+거리 {0}
+= distance {0}
+압축·거르기
+= compress / filter
+방식 {0}
+= search {0}
+점수 하한 {0}
+= score floor {0}
+필터
+= filter
+BM25 섞음
+= BM25 mixed
+감쌈 {0}
+= wrapper {0}
+리랭커 {0}
+= reranker {0}
+디스크
+= disk
+메모리만
+= memory only
+벡터 DB
+= vector DB
+{0}(기본값)
+= {0} (default)
+{0}토큰
+= {0} tokens
+
+# ---- 근거 문장(분석기) ----
+api_key 인자에 문자열 리터럴
+= String literal in the api_key argument
+순환 {0}
+= Cycle {0}
+(프리빌트 {0}: 모델 → 도구 → 모델)
+= (prebuilt {0}: model → tools → model)
+메시지 상태 {0}
+= Message state {0}
+체크포인터 {0}(스레드에 계속 쌓임)
+= Checkpointer {0} (keeps piling up per thread)
+자르기·요약(trim_messages·RemoveMessage·pre_model_hook) 안 보임
+= No trimming or summary seen (trim_messages, RemoveMessage, pre_model_hook)
+도구 {0}개(기준 {1}개 이상)
+= {0} tools (threshold {1} or more)
+도구 {0}
+= Tool {0}
+interrupt·승인 단계 안 보임
+= No interrupt or approval step seen
+같은 이름: {0}
+= Same name: {0}
+같은 설명: {0}
+= Same description: {0}
+설명 없음
+= No description
+설명 {0}자(기준 {1}자): {2}
+= Description {0} chars (threshold {1}): {2}
+인자 {0}개 중 설명에 이름이 나온 것 {1}개
+= {1} of {0} arguments are named in the description
+max_retries 기본값
+= max_retries default
+{0}(timeout 없음, {1})
+= {0}(timeout missing, {1})
+{0}(model={1}, timeout 없음, {2})
+= {0}(model={1}, timeout missing, {2})
+{0}(timeout 없음, {1}, with_retry 있음)
+= {0}(timeout missing, {1}, with_retry present)
+{0}(model={1}, timeout 없음, {2}, with_retry 있음)
+= {0}(model={1}, timeout missing, {2}, with_retry present)
+temperature={0}(기준 {1} 이상)
+= temperature={0} (threshold {1} or more)
+도구 호출에 씀
+= used for tool calls
+temperature 미지정(공급자 기본값)
+= temperature not set (provider default)
+모델 호출 {0}
+= Model call {0}
+모델 호출이 있는 함수에서 {0}
+= {0} in a function with model calls
+with_structured_output 안 보임
+= no with_structured_output seen
+{0}자(기준 {1}자 이상)
+= {0} chars (threshold {1} or more)
+{0}자 프롬프트의 {1}번째 글자에 자리 표시자 {{2}}
+= Placeholder {{2}} at character {1} of a {0}-char prompt
+문장 {0}개가 {1} 와 같다: "{2}"
+= {0} sentences are the same as {1}: "{2}"
+바깥 입력 {0}
+= Outside input {0}
+입력 가드레일 안 보임
+= no input guardrail seen
+같은 에이전트의 동작 도구 {0}
+= action tools in the same agent {0}
+구조화 출력(with_structured_output·response_format)·출력 가드레일(개인정보 가리기·내용 검사) 안 보임
+= No structured output (with_structured_output, response_format) or output guardrail (personal data masking, content check) seen
+동작 도구 {0} 의 인자도 모델이 만든다
+= the model also writes the arguments of action tools {0}
+도구 몸체에서 {0}
+= {0} in the tool body
+에이전트에 interrupt·승인 단계 안 보임
+= no interrupt or approval step seen in the agent
+도구 {0}({1})
+= tool {0} ({1})
+도구 {0}(이름)
+= tool {0} (name)
+노드 {0}({1})
+= node {0} ({1})
+이름으로 본 실행 도구 {0}
+= execution tool judged by name {0}
+사람 승인 안 보임
+= no human approval seen
+승인 {0}
+= approval {0}
+표 쓰기 {0}
+= writes tables {0}
+바깥 입력 {0} 을 읽는 함수에서 모델 호출
+= model call in a function that reads outside input {0}
+서버 도구 전부를 거르지 않고 붙임
+= attaches all server tools unfiltered
+MCP 연결({0})
+= MCP connection ({0})
+방식 모름
+= transport unknown
+연결 설정이 {0} 에 있어 원문으로 확인
+= connection settings are in {0}; check the source
+이 프로세스 권한으로 로컬 명령을 띄움
+= launches local commands with this process's rights
+{0} 는 실행 때 패키지를 내려받는다(판 고정·사내 저장소 확인)
+= {0} downloads packages at run time (pin versions, check the internal repository)
+인증 머리 있음
+= auth header present
+인증 머리 안 보임
+= no auth header seen
+평문 http
+= plain http
+원격
+= remote
+청크 {0}
+= chunk {0}
+기준 {0}자 초과(≈{1}자)
+= over {0} chars (≈{1} chars)
+기준 {0}자 미만
+= under {0} chars
+겹침 0 — 경계 문장이 잘린다
+= overlap 0, boundary sentences are cut
+겹침이 크기의 {0}%
+= overlap is {0}% of size
+임베딩 모델 {0}종
+= {0} embedding models
+영어 전용 모델 — 한국어 문서 검색 품질이 낮다
+= English-only model, low retrieval quality for Korean documents
+앞 세대 모델
+= older-generation model
+{0}(모델을 안 정해 기본값)
+= {0} (model not set, default)
+이 함수가 에이전트 도구·노드라 질문마다 돈다
+= this function is an agent tool or node, so it runs per question
+이 함수가 요청마다 불리는지는 원문으로 확인
+= check in the source whether this function runs per request
+디스크 저장·외부 벡터 DB 설정이 원문에 안 보임
+= no disk storage or external vector DB settings in the source
+리랭커·압축기(CohereRerank·CrossEncoderReranker·node_postprocessors 등)가 원문에 안 보임
+= no reranker or compressor (CohereRerank, CrossEncoderReranker, node_postprocessors, etc.) in the source
+filter·점수 하한 없음
+= no filter or score floor
+k 원문에 없음
+= k not in the source
+k 는 {0} 설정에서
+= k comes from {0} settings
+기준 {0} 초과
+= over threshold {0}
+기준 {0}자 초과
+= over {0} chars
+k × 청크 ≈ {0}자
+= k x chunk ≈ {0} chars
+트레이스 {0}
+= trace {0}
+실측: {0}
+= measured: {0}

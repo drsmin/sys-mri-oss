@@ -12,6 +12,12 @@
 
 | D | 결정 | 상태 |
 | --- | --- | --- |
+| D-151 | 영어 판 마무리: 모든 CLI 글 출력·오류·fix-plan 본문·웹 /api 메모·오류·실행 화면 영어, 원문에 없는 한글을 막는 훑기 시험 | 채택 |
+| D-150 | 영어 판 끝손질: 점검 표 확인 수준·범위 메모·요약 줄·글로 찍는 CLI 명령 줄 단위 영어(CliLang.Lines)·괄호 속 개인정보 종류 | 채택 |
+| D-149 | 영어 판 마저: 대비·추이·에이전트·기여도 장·근거 틀·지원 종료 메모·패턴 이름·웹/CLI 내보내기 `lang=en`·CLI 사용법·오류(`--lang en`·`SYSMRI_LANG`) | 확정 |
+| D-148 | 영어 결과서 `--lang en`·웹 `?lang=en`·실행 화면: 한국어로 만든 뒤 사전(`text/en`, 열쇠=한국어)으로 영어 사본 | 확정 |
+| D-147 | 영어 화면 서버 소견 문구: 점검 6종 규칙 제목·근거·조치·법령·확인 수준 설명 영어 판 `rules-en.properties`·`/api` `?lang=`/Accept-Language(MCP·파일은 한국어) | 확정 |
+| D-146 | 웹 디자인 다듬기: 메뉴 묶음(구조·점검·현대화·이력)·빈 상태 틀 `EmptyState`·다크 대비 `--on-accent`·글자 5단계·`--mono`·소견 표 바닥 폭·`PathTail` | 확정 |
 | D-145 | 판 번호 SemVer `v0.MINOR.PATCH`·`CHANGELOG.md`(판 절 없으면 릴리스 멈춤·절이 Release 본문)·태그는 공개 저장소만·첫 공개판 v0.1.0·`docs/releasing.md` | 확정 |
 | D-144 | 외부 정적 분석 합치기: SARIF·SonarQube JSON·CSV → 코드 보안 소견(CWE 대응·겹침 묶기) · SpotBugs+FindSecBugs `--spotbugs` | 확정 |
 | D-143 | 태그 릴리스: `v*` 태그 push → 풀버전 반입본·서버 묶음·SHA256SUMS·LICENSES·NOTICE 를 GitHub Release 로(`release.yml`) | 확정 |

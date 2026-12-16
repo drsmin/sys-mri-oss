@@ -15,7 +15,7 @@ import {
 } from "./api";
 import { SourcePanel } from "./components/SourcePanel";
 import { href, useRoute, type View } from "./router";
-import { SourceProvider, useLoad } from "./ui";
+import { LauncherContext, SourceProvider, useLoad } from "./ui";
 import { Branches } from "./views/Branches";
 import { Run } from "./views/Run";
 import { launchState } from "./launch";
@@ -37,24 +37,42 @@ import { FINDING_KINDS, FindingsView, findingKind } from "./views/Findings";
 type Tab = { view: View; label: string };
 type NavItem = Tab | { label: string; title: string; items: Tab[] };
 
-/** 탭이 늘어 점검 결과는 묶음 메뉴 하나로(D-131). 취약점도 같은 "점검" 묶음. */
+/** 탭이 늘어 묶음 메뉴로(D-131 점검, D-146 구조·현대화·이력). 메뉴 줄이 화면마다 줄바꿈돼 머리 높이가 바뀌지 않게. */
 export const NAV: NavItem[] = [
   { view: "summary", label: tr("시스템 요약") },
-  { view: "flow", label: tr("업무 흐름 맵") },
-  { view: "impact", label: tr("영향도") },
-  { view: "report", label: tr("변경 영향 리포트") },
-  { view: "crud", label: tr("CRUD 매트릭스") },
-  { view: "difficulty", label: tr("현대화 난이도") },
+  {
+    label: tr("구조"),
+    title: tr("업무 흐름·영향도·변경 영향·CRUD — 코드가 어떻게 이어지는지"),
+    items: [
+      { view: "flow", label: tr("업무 흐름 맵") },
+      { view: "impact", label: tr("영향도") },
+      { view: "report", label: tr("변경 영향 리포트") },
+      { view: "crud", label: tr("CRUD 매트릭스") },
+    ],
+  },
   {
     label: tr("점검"),
     title: tr("취약점·코드 보안·개인정보·SQL 튜닝·배치·인프라·품질 소견"),
     items: [{ view: "vulns", label: tr("취약점(CVE)") }, ...FINDING_KINDS.map((k) => ({ view: k.view, label: k.label }))],
   },
-  { view: "size", label: tr("시스템 규모") },
-  { view: "contrib", label: tr("기여도·담당") },
-  { view: "review", label: tr("패턴 검토") },
-  { view: "diff", label: tr("스냅샷 비교") },
-  { view: "branches", label: tr("브랜치 분석") },
+  {
+    label: tr("현대화"),
+    title: tr("현대화 난이도·패턴 검토·시스템 규모"),
+    items: [
+      { view: "difficulty", label: tr("현대화 난이도") },
+      { view: "review", label: tr("패턴 검토") },
+      { view: "size", label: tr("시스템 규모") },
+    ],
+  },
+  {
+    label: tr("이력"),
+    title: tr("기여도·스냅샷 비교·브랜치 분석 — 형상 이력과 회차"),
+    items: [
+      { view: "contrib", label: tr("기여도·담당") },
+      { view: "diff", label: tr("스냅샷 비교") },
+      { view: "branches", label: tr("브랜치 분석") },
+    ],
+  },
   { view: "search", label: tr("검색") },
 ];
 
@@ -163,6 +181,7 @@ function Main({ me, systems, launcher, onLogout }: { me: Me; systems: Systems | 
   const open = useCallback((location: string, title?: string) => setSource({ location, title }), []);
   const p = (k: string) => params.get(k) ?? undefined;
   return (
+    <LauncherContext.Provider value={launcher}>
     <SourceProvider open={open}>
       <div className={`app ${source ? "with-source" : ""}`}>
         <header className="topbar">
@@ -232,5 +251,6 @@ function Main({ me, systems, launcher, onLogout }: { me: Me; systems: Systems | 
         {source && <SourcePanel location={source.location} title={source.title} onClose={() => setSource(null)} />}
       </div>
     </SourceProvider>
+    </LauncherContext.Provider>
   );
 }

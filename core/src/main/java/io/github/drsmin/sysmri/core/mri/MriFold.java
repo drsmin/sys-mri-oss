@@ -1,5 +1,7 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -43,8 +45,7 @@ final class MriFold {
       long n = g.values().stream().distinct().count();
       if (n <= max && n >= 2) {
         return new MriFold(
-            g,
-            " 모듈 " + sizes.size() + "개를 앞 " + d + "단계 폴더 기준 " + n + "묶음으로 접었다(상자 상한 " + max + ").");
+            g, f(" 모듈 {0}개를 앞 {1}단계 폴더 기준 {2}묶음으로 접었다(상자 상한 {3}).", sizes.size(), d, n, max));
       }
     }
     long first = sizes.keySet().stream().map(m -> prefix(m, 1)).distinct().count();
@@ -72,13 +73,13 @@ final class MriFold {
     long folded = g.values().stream().filter(MriModuleMap.OTHER::equals).count();
     return new MriFold(
         g,
-        " 모듈 "
-            + sizes.size()
-            + (level == 1 ? "개를 첫 폴더 기준으로 묶고, 큰 묶음 " : "개 가운데 큰 모듈 ")
-            + (max - 1)
-            + "개 밖의 모듈 "
-            + folded
-            + "개는 '기타 모듈' 하나로 접었다.");
+        level == 1
+            ? f(
+                " 모듈 {0}개를 첫 폴더 기준으로 묶고, 큰 묶음 {1}개 밖의 모듈 {2}개는 '기타 모듈' 하나로 접었다.",
+                sizes.size(), max - 1, folded)
+            : f(
+                " 모듈 {0}개 가운데 큰 모듈 {1}개 밖의 모듈 {2}개는 '기타 모듈' 하나로 접었다.",
+                sizes.size(), max - 1, folded));
   }
 
   static String prefix(String module, int d) {

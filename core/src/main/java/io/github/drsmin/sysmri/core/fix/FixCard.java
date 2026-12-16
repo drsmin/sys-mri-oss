@@ -1,5 +1,6 @@
 package io.github.drsmin.sysmri.core.fix;
 
+import io.github.drsmin.sysmri.core.text.Tr;
 import java.util.List;
 import java.util.Map;
 
@@ -15,45 +16,45 @@ final class FixCard {
     sb.append("### ")
         .append(FixMarkdown.code(t.id()))
         .append(" — ")
-        .append(t.title())
+        .append(FixText.v(t.title()))
         .append("\n\n");
-    sb.append("- **분야·규칙**: ")
-        .append(t.area().title())
+    sb.append(Tr.t("- **분야·규칙**: "))
+        .append(FixText.area(t.area()))
         .append(" · `")
         .append(t.rule())
         .append('`')
-        .append(t.ref().isEmpty() ? "" : " (" + t.ref() + ")")
-        .append(t.variant().isEmpty() ? "" : " · 갈래 `" + t.variant() + "`")
+        .append(t.ref().isEmpty() ? "" : " (" + FixText.v(t.ref()) + ")")
+        .append(t.variant().isEmpty() ? "" : Tr.f(" · 갈래 `{0}`", t.variant()))
         .append('\n');
-    sb.append("- **중요도·확인**: ")
-        .append(t.level())
+    sb.append(Tr.t("- **중요도·확인**: "))
+        .append(FixText.v(t.level()))
         .append(" · ")
-        .append(t.certainty())
-        .append(t.inferred() ? " — 고치기 전에 맞는지 먼저 판단" : "")
+        .append(FixText.v(t.certainty()))
+        .append(t.inferred() ? Tr.t(" — 고치기 전에 맞는지 먼저 판단") : "")
         .append('\n');
     if (!t.status().isEmpty()) {
       String from = p.changedFrom().getOrDefault(t.id(), "");
-      sb.append("- **지난 판 대비**: ")
+      sb.append(Tr.t("- **지난 판 대비**: "))
           .append(FixMarkdown.status(t).trim())
-          .append(from.isEmpty() ? "" : " (지난 ID " + FixMarkdown.code(from) + ")")
+          .append(from.isEmpty() ? "" : Tr.f(" (지난 ID {0})", FixMarkdown.code(from)))
           .append('\n');
     }
-    sb.append("- **위치**: ").append(FixMarkdown.code(t.location()));
+    sb.append(Tr.t("- **위치**: ")).append(FixMarkdown.code(t.location()));
     if (!t.target().isEmpty()) {
-      sb.append(" · 대상 ").append(FixMarkdown.code(t.target()));
+      sb.append(Tr.f(" · 대상 {0}", FixMarkdown.code(FixText.v(t.target()))));
     }
     sb.append('\n');
-    sb.append("- **근거**: ").append(oneLine(t.evidence())).append('\n');
+    sb.append(Tr.t("- **근거**: ")).append(oneLine(FixText.v(t.evidence()))).append('\n');
     if (!t.note().isEmpty()) {
-      sb.append("- **덧붙임**: ").append(oneLine(t.note())).append('\n');
+      sb.append(Tr.t("- **덧붙임**: ")).append(oneLine(FixText.v(t.note()))).append('\n');
     }
     String anchor = src.anchor(t);
     if (!anchor.isEmpty()) {
-      sb.append("- **찾을 줄**: ").append(FixMarkdown.code(anchor)).append('\n');
+      sb.append(Tr.t("- **찾을 줄**: ")).append(FixMarkdown.code(anchor)).append('\n');
     }
     entries(sb, t.entries());
-    sb.append("- **왜 문제**: ").append(oneLine(t.why())).append('\n');
-    sb.append("- **수정 방향**: ").append(oneLine(t.advice())).append('\n');
+    sb.append(Tr.t("- **왜 문제**: ")).append(oneLine(FixText.v(t.why()))).append('\n');
+    sb.append(Tr.t("- **수정 방향**: ")).append(oneLine(FixText.v(t.advice()))).append('\n');
     verify(sb, p, t);
     snippet(sb, t, src);
     sb.append('\n');
@@ -63,17 +64,17 @@ final class FixCard {
     if (entries.isEmpty()) {
       return;
     }
-    sb.append("- **닿는 진입점·테이블**: ")
+    sb.append(Tr.t("- **닿는 진입점·테이블**: "))
         .append(String.join(", ", FixMarkdown.head(entries, ENTRIES)))
-        .append(entries.size() > ENTRIES ? " 외 " + (entries.size() - ENTRIES) : "")
+        .append(entries.size() > ENTRIES ? Tr.f(" 외 {0}", entries.size() - ENTRIES) : "")
         .append('\n');
   }
 
   private static void verify(StringBuilder sb, FixPlan p, FixTask t) {
     Map<String, Object> mcp = FixVerify.mcp(t);
-    sb.append("- **확인**: ")
+    sb.append(Tr.t("- **확인**: "))
         .append(FixMarkdown.code(FixVerify.cli(p, t)))
-        .append(" 의 findings 에 이 위치·근거가 없으면 해소(정확한 판정은 §3) · MCP `")
+        .append(Tr.t(" 의 findings 에 이 위치·근거가 없으면 해소(정확한 판정은 §3) · MCP `"))
         .append(mcp.get("tool"))
         .append("` ")
         .append(FixMarkdown.code(args(mcp.get("args"))))
@@ -97,7 +98,7 @@ final class FixCard {
 
   private static void snippet(StringBuilder sb, FixTask t, FixSource src) {
     if (FixSource.hidden(t)) {
-      sb.append("- 원문: 비밀값 소견이라 싣지 않는다(위치로 연다).\n");
+      sb.append(Tr.t("- 원문: 비밀값 소견이라 싣지 않는다(위치로 연다).")).append('\n');
       return;
     }
     List<String> lines = src.snippet(t);

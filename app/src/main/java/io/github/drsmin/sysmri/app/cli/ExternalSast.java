@@ -80,15 +80,15 @@ final class ExternalSast {
     return s.tools().stream()
         .map(
             t ->
-                t.name()
-                    + " "
-                    + t.kept()
-                    + "(겹침 "
-                    + t.overlap()
-                    + "·도구만 "
-                    + t.only()
-                    + (t.unplaced() > 0 ? "·경로 못 찾음 " + t.unplaced() : "")
-                    + ")")
+                io.github.drsmin.sysmri.core.text.Tr.f(
+                    "{0} {1}(겹침 {2}·도구만 {3}{4})",
+                    t.name(),
+                    t.kept(),
+                    t.overlap(),
+                    t.only(),
+                    t.unplaced() > 0
+                        ? io.github.drsmin.sysmri.core.text.Tr.f("·경로 못 찾음 {0}", t.unplaced())
+                        : ""))
         .collect(Collectors.joining(", "));
   }
 

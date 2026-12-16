@@ -55,6 +55,11 @@ class UiPlanTest {
         .containsEntry("OPENAI_API_KEY", "secret");
     assertThat(String.join(" ", llm.argv())).doesNotContain("secret");
     assertThat(p.choice()).doesNotContainKey("llmKey").containsEntry("system", "My-App");
+    assertThat(p.steps().get(2).argv()).doesNotContain("--lang");
+    // 화면 말이 영어면 결과서도 영어(D-148)
+    req.put("lang", "en");
+    assertThat(UiPlan.of(req, ws, snap, null).steps().get(2).argv())
+        .containsSequence("--lang", "en");
     assertThat(UiPlan.commandLine(List.of("analyze", src.toString())))
         .isEqualTo("sysmri analyze \"" + src + "\"");
   }

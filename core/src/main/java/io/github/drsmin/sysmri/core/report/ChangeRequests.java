@@ -6,6 +6,7 @@ import io.github.drsmin.sysmri.core.model.CodeNode;
 import io.github.drsmin.sysmri.core.model.EdgeKind;
 import io.github.drsmin.sysmri.core.model.NodeKind;
 import io.github.drsmin.sysmri.core.query.Change;
+import io.github.drsmin.sysmri.core.text.Tr;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -85,9 +86,9 @@ public final class ChangeRequests {
       return unresolved(s, ChangeRequest.Kind.COLUMN, e.getMessage());
     }
     if (!graph.nodes().containsKey(c.nodeId())) {
-      return unresolved(s, ChangeRequest.Kind.COLUMN, "그래프에 없는 테이블: " + c.nodeId());
+      return unresolved(s, ChangeRequest.Kind.COLUMN, Tr.f("그래프에 없는 테이블: {0}", c.nodeId()));
     }
-    return new ChangeRequest(s, ChangeRequest.Kind.COLUMN, List.of(c), "컬럼을 쓰는 SQL 에서 시작");
+    return new ChangeRequest(s, ChangeRequest.Kind.COLUMN, List.of(c), Tr.t("컬럼을 쓰는 SQL 에서 시작"));
   }
 
   private ChangeRequest node(String s, CodeNode n) {
@@ -118,9 +119,9 @@ public final class ChangeRequests {
       }
     }
     if (ids.isEmpty()) {
-      return unresolved(s, ChangeRequest.Kind.URL, "그 URL 을 받는 코드·화면을 그래프에서 못 찾았다");
+      return unresolved(s, ChangeRequest.Kind.URL, Tr.t("그 URL 을 받는 코드·화면을 그래프에서 못 찾았다"));
     }
-    return of(s, ChangeRequest.Kind.URL, ids, "URL 을 받는 코드 " + ids.size() + "개");
+    return of(s, ChangeRequest.Kind.URL, ids, Tr.f("URL 을 받는 코드 {0}개", ids.size()));
   }
 
   private ChangeRequest transaction(String s, String code) {
@@ -133,25 +134,25 @@ public final class ChangeRequests {
       }
     }
     if (ids.isEmpty()) {
-      return unresolved(s, ChangeRequest.Kind.TRANSACTION, "그 거래코드로 이어진 코드가 그래프에 없다");
+      return unresolved(s, ChangeRequest.Kind.TRANSACTION, Tr.t("그 거래코드로 이어진 코드가 그래프에 없다"));
     }
-    return of(s, ChangeRequest.Kind.TRANSACTION, ids, "거래를 받는 코드 " + ids.size() + "개");
+    return of(s, ChangeRequest.Kind.TRANSACTION, ids, Tr.f("거래를 받는 코드 {0}개", ids.size()));
   }
 
   /** 파일 노드 + 그 파일의 변경 가능한 노드 전부. */
   ChangeRequest file(String s, String path) {
     Optional<String> f = files.resolve(path);
     if (f.isEmpty()) {
-      return unresolved(s, ChangeRequest.Kind.FILE, "분석 대상에 없는 파일: " + path);
+      return unresolved(s, ChangeRequest.Kind.FILE, Tr.f("분석 대상에 없는 파일: {0}", path));
     }
     Set<String> ids = new LinkedHashSet<>();
     files.container(f.get()).ifPresent(n -> ids.add(n.id()));
     files.nodesIn(f.get()).forEach(l -> ids.add(l.node().id()));
     if (ids.isEmpty()) {
-      return unresolved(s, ChangeRequest.Kind.FILE, "그 파일에 노드가 없다: " + f.get());
+      return unresolved(s, ChangeRequest.Kind.FILE, Tr.f("그 파일에 노드가 없다: {0}", f.get()));
     }
     int inner = files.nodesIn(f.get()).size();
-    return of(s, ChangeRequest.Kind.FILE, ids, f.get() + " (안의 노드 " + inner + "개)");
+    return of(s, ChangeRequest.Kind.FILE, ids, Tr.f("{0} (안의 노드 {1}개)", f.get(), inner));
   }
 
   /** {@code Class#method}·{@code Class.method}·테이블 이름. */
@@ -167,14 +168,14 @@ public final class ChangeRequests {
       }
     }
     if (!ids.isEmpty()) {
-      return of(s, ChangeRequest.Kind.METHOD, ids, "이름이 맞는 메서드 " + ids.size() + "개");
+      return of(s, ChangeRequest.Kind.METHOD, ids, Tr.f("이름이 맞는 메서드 {0}개", ids.size()));
     }
     CodeNode t = graph.nodes().get("table:" + id.toUpperCase(Locale.ROOT));
     if (t != null) {
       return new ChangeRequest(
-          s, ChangeRequest.Kind.TABLE, List.of(new Change(t.id(), null)), "테이블 전체");
+          s, ChangeRequest.Kind.TABLE, List.of(new Change(t.id(), null)), Tr.t("테이블 전체"));
     }
-    return unresolved(s, ChangeRequest.Kind.NODE, "그래프에 없는 노드: " + id);
+    return unresolved(s, ChangeRequest.Kind.NODE, Tr.f("그래프에 없는 노드: {0}", id));
   }
 
   private static ChangeRequest of(String s, ChangeRequest.Kind kind, Set<String> ids, String note) {

@@ -152,6 +152,38 @@ class WebApiBenchmarkTest {
   }
 
   @Test
+  @SuppressWarnings("unchecked")
+  void 영어_화면은_소견_문구만_영어로_받고_거르는_값은_그대로다() {
+    Map<String, Object> ko = api("sql-tuning");
+    Map<String, Object> en = api("sql-tuning", "lang", "en");
+    List<Map<String, Object>> kf = (List<Map<String, Object>>) ko.get("findings");
+    List<Map<String, Object>> ef = (List<Map<String, Object>>) en.get("findings");
+    assertThat(ef).hasSameSizeAs(kf);
+    for (int i = 0; i < ef.size(); i++) {
+      assertThat(ef.get(i).get("title")).isNotEqualTo(kf.get(i).get("title"));
+      assertThat(ef.get(i).get("advice").toString()).doesNotContainPattern("[가-힣]");
+      assertThat(without(ef.get(i), "title", "why", "advice"))
+          .isEqualTo(without(kf.get(i), "title", "why", "advice"));
+    }
+    assertThat(en.get("certaintyNote").toString()).startsWith("Confirmed");
+    // Accept-Language 도 듣고, lang 인자가 이긴다. MCP 는 늘 한국어.
+    HttpRequest req =
+        HttpRequest.newBuilder(URI.create(server.url() + "api/sql-tuning"))
+            .header("Accept-Language", "en-US,en;q=0.9")
+            .build();
+    try {
+      String body =
+          HTTP.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)).body();
+      assertThat(Json.parse(body)).isEqualTo(en);
+    } catch (IOException | InterruptedException e) {
+      throw new IllegalStateException(e);
+    }
+    assertThat(api("sql-tuning", "lang", "ko"))
+        .isEqualTo(ko)
+        .isEqualTo(mcp("sql_tuning", Map.of("limit", 100)));
+  }
+
+  @Test
   void 지난_분석_대비는_MCP_mri_diff_와_같고_요지를_내려받아_다시_붙일_수_있다() {
     assertThat(api("mri-diff"))
         .containsEntry("available", false)
@@ -386,6 +418,10 @@ class WebApiBenchmarkTest {
     assertThat(csv.headers().firstValue("content-disposition").orElse(""))
         .contains("difficulty.csv");
     assertThat(csv.body()).contains(BALANCE).contains("총점");
+    // 영어 판 내보내기(D-149): 표 머리는 영어, 원문 값(거래 이름)은 그대로
+    HttpResponse<String> en = get("api/difficulty/export?format=md&lang=en");
+    assertThat(en.statusCode()).isEqualTo(200);
+    assertThat(en.body()).contains(BALANCE).doesNotContain("총점").doesNotContain("현대화 난이도");
     assertThat(get("api/difficulty?scope=nope").statusCode()).isEqualTo(400);
     assertThat(get("api/difficulty?entry=nope").statusCode()).isEqualTo(400);
   }
@@ -409,6 +445,79 @@ class WebApiBenchmarkTest {
     assertThat(xlsx.statusCode()).isEqualTo(200);
     assertThat(xlsx.body()).startsWith("PK");
     assertThat(get("api/mri-report?format=doc").statusCode()).isEqualTo(400);
+    // 영어 결과서(D-148): ?lang=en 이면 장·표 머리가 영어, 이름(원문 값)은 그대로
+    HttpResponse<String> en = get("api/mri-report?format=md&lang=en");
+    assertThat(en.statusCode()).isEqualTo(200);
+    assertThat(en.body())
+        .contains("System Analysis (MRI) Report")
+        .contains("Modernization difficulty")
+        .doesNotContain("현대화 난이도");
+    assertThat(get("api/mri-figure?name=modules&lang=en").statusCode()).isEqualTo(200);
+  }
+
+  @Test
+  void 영어_화면_답과_오류는_원문_값_말고_한글이_없다() throws IOException {
+    // D-151: 보이기만 하는 칸(메모·근거·한계·오류 …)은 사전으로 바꾼다. 중요도·확인 수준은 거르는 값이라 한국어 그대로(화면이 tr)
+    java.util.Set<String> source = new java.util.HashSet<>();
+    try (var files = Files.walk(BENCH)) {
+      for (Path f : files.filter(Files::isRegularFile).toList()) {
+        try {
+          hangul(Files.readString(f, StandardCharsets.UTF_8), source);
+        } catch (java.nio.charset.MalformedInputException e) {
+          // 글 파일이 아니다
+        }
+      }
+    }
+    Map<String, Object> found = new LinkedHashMap<>();
+    for (String p :
+        List.of(
+            "sast",
+            "privacy",
+            "sql-tuning",
+            "batch",
+            "infra",
+            "quality",
+            "contrib",
+            "size",
+            "stack",
+            "review-queue",
+            "patterns",
+            "difficulty",
+            "crud-matrix",
+            "vulns",
+            "unresolved",
+            "impact-report?change=" + TR0201,
+            "transaction",
+            "nodes?kind=NOPE",
+            "impact",
+            "source?location=..%2Fx%3A1",
+            "node?id=table%3Ax")) {
+      Object body = Json.parse(get("api/" + p + (p.contains("?") ? "&" : "?") + "lang=en").body());
+      java.util.Set<String> left = new java.util.TreeSet<>();
+      shown(body, null, left);
+      left.removeAll(source);
+      if (!left.isEmpty()) {
+        found.put(p, left);
+      }
+    }
+    assertThat(found).as("사전에 없는 한글 — core text/en/*.txt 에 더한다").isEmpty();
+  }
+
+  private static void hangul(String text, java.util.Set<String> into) {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("[가-힣]+").matcher(text);
+    while (m.find()) {
+      into.add(m.group());
+    }
+  }
+
+  private static void shown(Object v, String key, java.util.Set<String> into) {
+    if (v instanceof Map<?, ?> m) {
+      m.forEach((k, x) -> shown(x, String.valueOf(k), into));
+    } else if (v instanceof List<?> l) {
+      l.forEach(x -> shown(x, key, into));
+    } else if (v instanceof String s && !"level".equals(key) && !"certainty".equals(key)) {
+      hangul(s, into);
+    }
   }
 
   @Test

@@ -6,12 +6,11 @@ import io.github.drsmin.sysmri.core.model.CodeGraph;
 import io.github.drsmin.sysmri.core.mri.MriCriteria;
 import io.github.drsmin.sysmri.core.mri.MriDetail;
 import io.github.drsmin.sysmri.core.mri.MriDigest;
+import io.github.drsmin.sysmri.core.mri.MriEnglish;
 import io.github.drsmin.sysmri.core.mri.MriFonts;
-import io.github.drsmin.sysmri.core.mri.MriHtml;
 import io.github.drsmin.sysmri.core.mri.MriInput;
 import io.github.drsmin.sysmri.core.mri.MriReport;
 import io.github.drsmin.sysmri.core.mri.MriReports;
-import io.github.drsmin.sysmri.core.mri.MriSheets;
 import io.github.drsmin.sysmri.core.mri.PdfRenderer;
 import io.github.drsmin.sysmri.core.pattern.Classification;
 import io.github.drsmin.sysmri.core.pattern.PatternClassifier;
@@ -19,6 +18,7 @@ import io.github.drsmin.sysmri.core.query.CrudMatrix;
 import io.github.drsmin.sysmri.core.query.GraphQuery;
 import io.github.drsmin.sysmri.core.report.SheetWriters;
 import io.github.drsmin.sysmri.core.stack.TechStack;
+import io.github.drsmin.sysmri.core.text.Tr;
 import io.github.drsmin.sysmri.core.tuning.SqlTuning;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -67,15 +67,17 @@ final class MriReportCommand {
       throw new CliException(
           "mri-diff 는 --prev <지난 스냅샷.db | 지난 원문 폴더 | 지난 결과서 요지 파일> 또는 --prev-snapshot <id> 가 필요하다");
     }
-    MriReport r = MriReports.build(in, a.get("title", MriReports.TITLE), Integer.MAX_VALUE);
+    boolean en = english(a);
+    MriReport r =
+        MriEnglish.build(
+            en, () -> MriReports.build(in, a.get("title", MriReports.TITLE), Integer.MAX_VALUE));
+    String diffTitle = MriEnglish.render(en, () -> Tr.t(MriReports.DIFF_TITLE));
     MriReport.Chapter c =
-        r.chapters().stream()
-            .filter(ch -> ch.title().equals(MriReports.DIFF_TITLE))
-            .findFirst()
-            .orElseThrow();
+        r.chapters().stream().filter(ch -> ch.title().equals(diffTitle)).findFirst().orElseThrow();
     List<io.github.drsmin.sysmri.core.report.Sheet> sheets =
-        MriSheets.of(
-                new MriReport(r.title(), r.meta(), List.of(), List.of(), List.of(c), r.criteria()))
+        MriEnglish.sheets(
+                new MriReport(r.title(), r.meta(), List.of(), List.of(), List.of(c), r.criteria()),
+                en)
             .stream()
             .filter(s -> s.title().startsWith("1. "))
             .map(
@@ -91,7 +93,7 @@ final class MriReportCommand {
       err.println("저장: " + file);
       return 0;
     }
-    String md = SheetWriters.markdown(MriReports.DIFF_TITLE, sheets);
+    String md = MriEnglish.render(en, () -> SheetWriters.markdown(diffTitle, sheets));
     if (file == null) {
       out.print(md);
     } else {
@@ -152,20 +154,30 @@ final class MriReportCommand {
     if (file != null && extension(file).equals("svg")) {
       Files.writeString(
           Path.of(file),
-          io.github.drsmin.sysmri.core.mri.MriSvg.render(MriReports.trendFigure(t)),
+          io.github.drsmin.sysmri.core.mri.MriSvg.render(
+              MriEnglish.figure(english(a), () -> MriReports.trendFigure(t))),
           StandardCharsets.UTF_8);
       err.println("저장: " + file);
       return 0;
     }
-    MriReport.Chapter c = MriReports.trendChapter(t, Integer.MAX_VALUE, criteria(a));
-    return chapterTables(c, io.github.drsmin.sysmri.core.mri.MriTrend.TITLE, file, out);
+    boolean en = english(a);
+    MriReport.Chapter c =
+        MriEnglish.chapter(en, () -> MriReports.trendChapter(t, Integer.MAX_VALUE, criteria(a)));
+    return chapterTables(
+        c,
+        MriEnglish.render(en, () -> Tr.t(io.github.drsmin.sysmri.core.mri.MriTrend.TITLE)),
+        file,
+        out,
+        en);
   }
 
   /** 장 하나의 표만 md·xlsx 로(mri-diff·mri-trend). */
-  private int chapterTables(MriReport.Chapter c, String title, String file, PrintStream out)
+  private int chapterTables(
+      MriReport.Chapter c, String title, String file, PrintStream out, boolean en)
       throws IOException {
     List<io.github.drsmin.sysmri.core.report.Sheet> sheets =
-        MriSheets.of(new MriReport(title, Map.of(), List.of(), List.of(), List.of(c))).stream()
+        MriEnglish.sheets(new MriReport(title, Map.of(), List.of(), List.of(), List.of(c)), en)
+            .stream()
             .filter(s -> s.title().startsWith("1. "))
             .map(
                 s ->
@@ -179,7 +191,7 @@ final class MriReportCommand {
       err.println("저장: " + file);
       return 0;
     }
-    String md = SheetWriters.markdown(title, sheets);
+    String md = MriEnglish.render(en, () -> SheetWriters.markdown(title, sheets));
     if (file == null) {
       out.print(md);
     } else {
@@ -218,23 +230,34 @@ final class MriReportCommand {
       throw new CliException(e.getMessage());
     }
     int limit = a.intValue("limit", MriReports.DEFAULT_LIMIT);
+    boolean en = english(a);
     switch (format) {
-      case "pdf" -> pdf(MriReports.build(in, title, limit, detail), a, file);
+      case "pdf" ->
+          pdf(MriEnglish.build(en, () -> MriReports.build(in, title, limit, detail)), a, file, en);
       case "html" ->
           Files.writeString(
               file,
-              MriHtml.render(MriReports.build(in, title, limit, detail), false),
+              MriEnglish.html(
+                  MriEnglish.build(en, () -> MriReports.build(in, title, limit, detail)),
+                  false,
+                  en),
               StandardCharsets.UTF_8);
       case "xlsx" -> {
         ByteArrayOutputStream buf = new ByteArrayOutputStream();
-        SheetWriters.xlsx(
-            MriSheets.of(MriReports.build(in, title, Integer.MAX_VALUE, detail.forSheets())), buf);
+        MriReport r =
+            MriEnglish.build(
+                en, () -> MriReports.build(in, title, Integer.MAX_VALUE, detail.forSheets()));
+        SheetWriters.xlsx(MriEnglish.sheets(r, en), buf);
         Files.write(file, buf.toByteArray());
       }
       case "md", "markdown" -> {
-        MriReport r = MriReports.build(in, title, Integer.MAX_VALUE, detail.forSheets());
+        MriReport r =
+            MriEnglish.build(
+                en, () -> MriReports.build(in, title, Integer.MAX_VALUE, detail.forSheets()));
         Files.writeString(
-            file, SheetWriters.markdown(r.title(), MriSheets.of(r)), StandardCharsets.UTF_8);
+            file,
+            MriEnglish.render(en, () -> SheetWriters.markdown(r.title(), MriEnglish.sheets(r, en))),
+            StandardCharsets.UTF_8);
       }
       default -> throw new CliException("--format 은 pdf·html·xlsx·md 중 하나: " + format);
     }
@@ -255,7 +278,16 @@ final class MriReportCommand {
     }
   }
 
-  private void pdf(MriReport r, Args a, Path file) throws IOException {
+  /** 결과서 말(D-148): {@code --lang en}(없으면 SYSMRI_LANG) 이면 영어 판. 기본 한국어. */
+  static boolean english(Args a) {
+    String l = a.get("lang");
+    if (l != null && !l.equals("ko") && !Tr.english(l)) {
+      throw new CliException("--lang 은 ko·en 중 하나: " + l);
+    }
+    return CliLang.english(a);
+  }
+
+  private void pdf(MriReport r, Args a, Path file, boolean en) throws IOException {
     PdfRenderer renderer =
         PdfRenderer.find(MriReportCommand.class.getClassLoader())
             .orElseThrow(
@@ -267,7 +299,7 @@ final class MriReportCommand {
       throw new CliException(MriFonts.missingMessage());
     }
     ByteArrayOutputStream buf = new ByteArrayOutputStream();
-    renderer.render(MriHtml.render(r, true), fonts, buf);
+    renderer.render(MriEnglish.html(r, true, en), fonts, buf);
     Files.write(file, buf.toByteArray());
   }
 
@@ -359,8 +391,8 @@ final class MriReportCommand {
     m.put(
         "분석 대상",
         a.get("db") != null
-            ? "스냅샷 " + a.get("snapshot", "latest") + " (" + Path.of(a.get("db")).getFileName() + ")"
-            : "원문 " + a.get("src"));
+            ? Tr.f("스냅샷 {0} ({1})", a.get("snapshot", "latest"), Path.of(a.get("db")).getFileName())
+            : Tr.f("원문 {0}", a.get("src")));
     if (a.get("org") != null) {
       m.put("작성 기관", a.get("org"));
     }

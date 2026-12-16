@@ -95,7 +95,7 @@ public record FixPlan(
     boolean byLevel = minLevel != null && !minLevel.isBlank();
     int max = byLevel ? rank(LEVELS, minLevel) : LEVELS.size();
     if (byLevel && max >= LEVELS.size()) {
-      throw new IllegalArgumentException("중요도는 높음·중간·참고 중 하나: " + minLevel);
+      throw new IllegalArgumentException("중요도는 높음·중간·참고(high·medium·info) 중 하나: " + minLevel);
     }
     Map<String, String> f = new LinkedHashMap<>(filter);
     if (areas != null && !areas.isEmpty()) {

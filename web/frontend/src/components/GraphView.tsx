@@ -27,7 +27,8 @@ export const KIND_COLOR: Record<string, { fill: string; line: string }> = {
   CONTAINER: { fill: "#eef1f4", line: "#5b6776" },
 };
 
-const FONT = "11px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
+// 노드 글자 13px(D-146) — 11px 은 넓은 캔버스에서 너무 작았다
+const FONT = "13px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
 let measureCtx: CanvasRenderingContext2D | null = null;
 
 /** 라벨 크기(여러 줄)를 재서 노드 크기로 쓴다 — 스타일 값 'label' 은 Cytoscape 에서 지원 종료. */
@@ -43,7 +44,7 @@ function labelSize(label: string): { w: number; h: number } {
       w = Math.max(w, l.length * 7);
     }
   }
-  return { w: Math.min(w, 150) + 18, h: lines.length * 14 + 14 };
+  return { w: Math.min(w, 180) + 22, h: lines.length * 17 + 16 };
 }
 
 // @types/cytoscape 의 스타일 타입이 실제 속성보다 좁아 느슨하게 둔다.
@@ -57,10 +58,10 @@ function styleFor(theme: Theme): cytoscape.Stylesheet[] {
       shape: "round-rectangle",
       label: "data(label)",
       "text-wrap": "wrap",
-      "text-max-width": "150px",
+      "text-max-width": "180px",
       "text-valign": "center",
       "font-family": "Pretendard Variable, Pretendard, Malgun Gothic, sans-serif",
-      "font-size": 11,
+      "font-size": 13,
       color: dark ? "#e3e8ef" : "#1d2430",
       width: (n: cytoscape.NodeSingular) => labelSize(n.data("label")).w,
       height: (n: cytoscape.NodeSingular) => labelSize(n.data("label")).h,
@@ -86,7 +87,7 @@ function styleFor(theme: Theme): cytoscape.Stylesheet[] {
       "line-color": dark ? "#7d889b" : "#8a94a6",
       "target-arrow-color": dark ? "#7d889b" : "#8a94a6",
       label: "data(label)",
-      "font-size": 10,
+      "font-size": 11,
       "font-family": "Pretendard Variable, Pretendard, sans-serif",
       color: dark ? "#c3ccd8" : "#3b4456",
       "text-background-color": dark ? "#171d26" : "#ffffff",
@@ -144,7 +145,7 @@ export function GraphView({
       elk: {
         algorithm: "layered",
         "elk.direction": "RIGHT",
-        "elk.layered.spacing.nodeNodeBetweenLayers": 70,
+        "elk.layered.spacing.nodeNodeBetweenLayers": 48,
         "elk.spacing.nodeNode": 22,
         "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
         "elk.layered.crossingMinimization.strategy": "LAYER_SWEEP",

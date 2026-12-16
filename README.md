@@ -7,6 +7,9 @@
 > **English summary.** SYS-MRI turns source code into a language-neutral graph (screen → controller → service → DAO → SQL → table)
 > so people can explore it in a browser or a PDF "system MRI" report, and LLM agents can query it over MCP.
 > It targets legacy enterprise systems (Java/Spring, JSP, MyBatis) and runs fully offline. Docs are mostly in Korean for now.
+> The web UI switches between Korean and English, and `sysmri mri-report --lang en` writes the report in English
+> (e.g. `sysmri mri-report --src ./my-app --out report.html --lang en`). Add `--lang en` (or set `SYSMRI_LANG=en`) to any
+> command for English usage, errors and table files — start with `sysmri help --lang en`.
 
 ## 할 수 있는 것
 
@@ -99,6 +102,7 @@ $SYSMRI crud-matrix --db … --format xlsx --out crud.xlsx                      
 $SYSMRI mri-report --db bank.sysmri.db --system bank --org "OO은행 IT본부" --out 결과서.pdf \
   --font C:/Windows/Fonts/malgun.ttf,C:/Windows/Fonts/malgunbd.ttf   # 없으면 SYSMRI_FONT·기본 위치
 $SYSMRI mri-report --db … --out 결과서.html    # 브라우저 인쇄용 · .xlsx·.md 는 자르지 않은 전체 표
+$SYSMRI mri-report --db … --out report.pdf --lang en   # 영어 결과서(D-148)
 ```
 
 큰 시스템(거래 30건 초과)은 기본으로 간추린다(D-100): 종합 소견에 업무 묶음 집계·어려운/빠른 거래 상위 10, 기술 스택은 손볼 것과 라이브러리별 CVE,

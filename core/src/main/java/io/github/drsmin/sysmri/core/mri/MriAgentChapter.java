@@ -1,5 +1,7 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+
 import io.github.drsmin.sysmri.core.agent.AgentFinding;
 import io.github.drsmin.sysmri.core.agent.AgentRule;
 import io.github.drsmin.sysmri.core.agent.AgentTuning;
@@ -15,6 +17,8 @@ import io.github.drsmin.sysmri.core.mri.MriReport.Finding;
 import io.github.drsmin.sysmri.core.mri.MriReport.Heading;
 import io.github.drsmin.sysmri.core.mri.MriReport.Metric;
 import io.github.drsmin.sysmri.core.report.Sheet;
+import io.github.drsmin.sysmri.core.text.EnglishTexts;
+import io.github.drsmin.sysmri.core.text.Tr;
 import io.github.drsmin.sysmri.core.tuning.Certainty;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -44,7 +48,7 @@ final class MriAgentChapter {
     v.put("count", String.valueOf(t.findings().size()));
     v.put("high", String.valueOf(high));
     v.put("certainty", certainty(t));
-    v.put("rules", topRules(t, 3));
+    v.put("rules", Tr.both(() -> topRules(t, 3)));
     return k.finding(FINDING, high > 0 ? "high" : null, v);
   }
 
@@ -64,9 +68,9 @@ final class MriAgentChapter {
                     .reversed()
                     .thenComparing(Map.Entry.comparingByKey()))
             .limit(max)
-            .map(e -> e.getKey().title() + " " + e.getValue())
+            .map(e -> title("agent", e.getKey().id(), e.getKey().title()) + " " + e.getValue())
             .collect(Collectors.joining(", "));
-    return n.size() > max ? s + " 외 " + (n.size() - max) + "종" : s;
+    return n.size() > max ? f("{0} 외 {1}종", s, n.size() - max) : s;
   }
 
   static Chapter of(AgentTuning t, int limit, MriCriteria k, int top) {
@@ -368,5 +372,10 @@ final class MriAgentChapter {
     }
     String t = s.replaceAll("\\s+", " ").strip();
     return t.length() > n ? t.substring(0, n) + "…" : t;
+  }
+
+  /** 규칙 제목(영어 판이면 rules-en 의 제목). */
+  private static String title(String area, String id, String ko) {
+    return Tr.pair(ko, EnglishTexts.get(area + "." + id + ".title").orElse(null));
   }
 }

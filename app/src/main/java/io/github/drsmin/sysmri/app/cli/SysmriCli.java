@@ -170,10 +170,11 @@ public final class SysmriCli {
             게이트웨이 업그레이드 판정 사례를 거래 표(거래코드·MCI 인터페이스)·그래프에서 뽑는다(D-055): 거래마다 특성 케이스와 같은
             입력(시드 값·키 하나씩 바꾸기·cases/<코드>.tsv), TCP 는 전문 레이아웃대로, 없는 코드·머리 없음·짧은 전문·쓰기 뒤 재조회
         mri-report (--src | --db) --out <결과서.pdf|.html|.xlsx|.md> [--system <시스템 이름>] [--org <작성 기관>]
-                [--title <제목>] [--font <보통.ttf>[,<굵게.ttf>]] [--limit 60] [--detail auto|summary|standard|full] [--rules …] [--eol …] [--weights …]
+                [--title <제목>] [--lang ko|en] [--font <보통.ttf>[,<굵게.ttf>]] [--limit 60] [--detail auto|summary|standard|full] [--rules …] [--eol …] [--weights …]
             시스템 분석(MRI) 결과서(D-064): 표지·목차·종합 소견(지표·주요 소견·현대화 단계)·기술 스택·구조·거래 흐름·패턴·
             CRUD·난이도·부록. 형식은 확장자(또는 --format). PDF 는 한글 TTF 가 필요하다(--font, 환경 변수 SYSMRI_FONT,
             없으면 맑은 고딕·나눔고딕 기본 위치). html 은 브라우저 인쇄용, xlsx·md 는 표를 자르지 않은 전체
+            --lang en(D-148): 영어 결과서(표 머리·지표·소견·장 문장·점검 근거. 이름·경로 같은 원문 값은 그대로). 기본 ko
             --detail(D-100): 거래 30건 넘는 큰 시스템은 기본(auto)이 standard — 업무 묶음 집계·어려운/빠른 거래 상위 10·
             라이브러리별 CVE 를 앞에, 거래별 목록·CRUD 매트릭스는 xlsx·md 로만. summary 는 개요·종합 소견·스택·부록만, full 은 전부
             --prev <지난 스냅샷.db | 지난 원문 폴더> [--prev-snapshot <id>] [--prev-date YYYY-MM-DD] 를 주면 같은 규칙으로
@@ -269,6 +270,7 @@ public final class SysmriCli {
           "repo",
           "format",
           "title",
+          "lang",
           "detail",
           "rows",
           "weights",
@@ -389,13 +391,21 @@ public final class SysmriCli {
     }
   }
 
-  /** 종료 코드: 0 성공, 1 실행 실패(입출력·저장소), 2 입력 오류. */
   /** 모든 명령이 아는 옵션으로 읽는다(실행 화면이 저장해 둔 옵션을 다시 읽을 때도). */
   static Args parse(String[] argv) {
     return Args.parse(argv, FixPlanCommand.with(AgentEvalCommand.with(SastCommand.with(OPTIONS))));
   }
 
+  /** 종료 코드: 0 성공, 1 실행 실패(입출력·저장소), 2 입력 오류. 영어 글 출력은 줄마다 바꿔 찍는다(D-150). */
   int run(String[] argv) {
+    return CliLang.run(
+        argv,
+        out,
+        err,
+        (o, e) -> o == out && e == err ? go(argv) : new SysmriCli(in, o, e).go(argv));
+  }
+
+  private int go(String[] argv) {
     try {
       Args a = parse(argv);
       return switch (a.command) {
@@ -448,18 +458,15 @@ public final class SysmriCli {
             "fix-plan" ->
             report(a);
         case "help", "--help", "-h" -> {
-          out.print(USAGE);
+          out.print(CliLang.usage(CliLang.english(argv)));
           yield 0;
         }
         default -> throw new CliException("모르는 명령: " + a.command);
       };
     } catch (CliException | IllegalArgumentException e) {
-      err.println("오류: " + e.getMessage());
-      err.print(USAGE);
-      return 2;
+      return CliLang.fail(err, argv, e, true);
     } catch (IOException | StoreException e) {
-      err.println("실패: " + e.getMessage());
-      return 1;
+      return CliLang.fail(err, argv, e, false);
     }
   }
 
@@ -574,14 +581,14 @@ public final class SysmriCli {
     } else {
       r = q.impactOf(target, o);
     }
-    print(a, Render.impactText(r), ResultMaps.impact(r));
+    print(a, () -> Render.impactText(r), ResultMaps.impact(r));
     return 0;
   }
 
   private int trace(Args a) throws IOException {
     String entry = need(a, 0, "진입점");
     TraceResult r = new GraphQuery(graph(a)).traceFrom(entry, options(a));
-    print(a, Render.traceText(r), ResultMaps.trace(r));
+    print(a, () -> Render.traceText(r), ResultMaps.trace(r));
     return 0;
   }
 
@@ -589,7 +596,7 @@ public final class SysmriCli {
     String from = need(a, 0, "출발");
     String to = need(a, 1, "도착");
     TraceResult r = new GraphQuery(graph(a)).pathsBetween(from, to, options(a));
-    print(a, Render.traceText(r), ResultMaps.trace(r));
+    print(a, () -> Render.traceText(r), ResultMaps.trace(r));
     return 0;
   }
 
@@ -597,14 +604,10 @@ public final class SysmriCli {
     need(a, 0, "변경");
     List<Change> changes = a.positional.stream().map(Change::parse).toList();
     ChangeImpact r = new ChangeImpactQuery(new GraphQuery(graph(a))).run(changes, options(a));
-    print(a, Render.changeText(r), ResultMaps.change(r));
+    print(a, () -> Render.changeText(r), ResultMaps.change(r));
     return r.unresolved().isEmpty() ? 0 : 1;
   }
 
-  /**
-   * stdio MCP 서버(FR-40, D-020). 스냅샷을 읽기 전용으로 열고 입력이 끝날 때까지 돈다. {@code --src} 면 그 자리에서 분석해 임시 SQLite
-   * 스냅샷으로 두고(검색이 저장소 FTS 를 쓰게) 끝날 때 지운다. 표준출력은 프로토콜 전용이라 안내는 표준오류로만 쓴다.
-   */
   /** 서버 명령: stdio MCP 또는 시각화 웹. */
   private int server(Args a) throws IOException {
     return switch (a.command) {
@@ -712,12 +715,8 @@ public final class SysmriCli {
     }
   }
 
-  private void print(Args a, String text, Map<String, Object> json) {
-    if (a.flag("json")) {
-      out.println(Json.write(json));
-    } else {
-      out.print(text);
-    }
+  private void print(Args a, java.util.function.Supplier<String> text, Map<String, Object> json) {
+    out.print(a.flag("json") ? Json.write(json) + "\n" : CliLang.in(a, text));
   }
 
   private static QueryOptions options(Args a) {

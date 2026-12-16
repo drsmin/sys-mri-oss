@@ -1,5 +1,7 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+
 import io.github.drsmin.sysmri.core.contrib.Contrib;
 import io.github.drsmin.sysmri.core.contrib.ContribConfig;
 import io.github.drsmin.sysmri.core.contrib.ContribMaps;
@@ -11,6 +13,8 @@ import io.github.drsmin.sysmri.core.mri.MriReport.Chapter;
 import io.github.drsmin.sysmri.core.mri.MriReport.Finding;
 import io.github.drsmin.sysmri.core.mri.MriReport.Heading;
 import io.github.drsmin.sysmri.core.mri.MriReport.Metric;
+import io.github.drsmin.sysmri.core.text.EnglishTexts;
+import io.github.drsmin.sysmri.core.text.Tr;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -65,7 +69,7 @@ public final class MriContrib {
     v.put("bus", String.valueOf(c.summary().busFactor()));
     v.put("count", String.valueOf(c.findings().size()));
     v.put("high", String.valueOf(high));
-    v.put("rules", topRules(c, 3));
+    v.put("rules", Tr.both(() -> topRules(c, 3)));
     return k.finding(FINDING, high > 0 ? "high" : null, v);
   }
 
@@ -78,9 +82,9 @@ public final class MriContrib {
                     .reversed()
                     .thenComparing(Map.Entry.comparingByKey()))
             .limit(max)
-            .map(e -> e.getKey().title() + " " + e.getValue())
+            .map(e -> title("contrib", e.getKey().id(), e.getKey().title()) + " " + e.getValue())
             .collect(Collectors.joining(", "));
-    return n.size() > max ? out + " 외 " + (n.size() - max) + "종" : out;
+    return n.size() > max ? f("{0} 외 {1}종", out, n.size() - max) : out;
   }
 
   static Chapter chapter(Contrib c, int limit, MriCriteria k, int top) {
@@ -236,5 +240,10 @@ public final class MriContrib {
             single + gone > 0 ? "high" : "base"));
     ms.add(new Metric("커밋", String.valueOf(s.counted()), "뺀 대량 커밋 " + s.bulk(), "base"));
     return new Cards(ms);
+  }
+
+  /** 규칙 제목(영어 판이면 rules-en 의 제목). */
+  private static String title(String area, String id, String ko) {
+    return Tr.pair(ko, EnglishTexts.get(area + "." + id + ".title").orElse(null));
   }
 }

@@ -6,6 +6,7 @@ import io.github.drsmin.sysmri.core.agent.AgentTuning.Model;
 import io.github.drsmin.sysmri.core.agent.AgentTuning.Prompt;
 import io.github.drsmin.sysmri.core.agent.AgentTuning.Tool;
 import io.github.drsmin.sysmri.core.report.Sheet;
+import io.github.drsmin.sysmri.core.text.Tr;
 import io.github.drsmin.sysmri.core.tuning.Certainty;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -113,7 +114,7 @@ public final class AgentTuningMaps {
     if (level != null && !level.isBlank()) {
       int max = AgentTuning.rank(level.trim());
       if (max >= AgentTuning.LEVELS.size()) {
-        throw new IllegalArgumentException("level 은 높음·중간·참고 중 하나다: " + level);
+        throw new IllegalArgumentException("level 은 높음·중간·참고(high·medium·info) 중 하나다: " + level);
       }
       keep = keep.and(f -> AgentTuning.rank(f.level()) <= max);
     }
@@ -218,7 +219,7 @@ public final class AgentTuningMaps {
     out.add(
         new Sheet(
             "에이전트 튜닝 소견",
-            "에이전트 " + t.agents().size() + "개 · 소견 " + t.findings().size() + "건",
+            Tr.f("에이전트 {0}개 · 소견 {1}건", t.agents().size(), t.findings().size()),
             List.of("중요도", "확인 수준", "규칙", "대상", "위치", "에이전트", "근거"),
             rows));
     List<List<String>> rules = new ArrayList<>();

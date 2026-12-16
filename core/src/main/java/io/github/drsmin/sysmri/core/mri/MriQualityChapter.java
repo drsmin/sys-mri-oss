@@ -1,5 +1,8 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.mri.MriReport.Block;
 import io.github.drsmin.sysmri.core.mri.MriReport.Cards;
 import io.github.drsmin.sysmri.core.mri.MriReport.Chapter;
@@ -62,7 +65,7 @@ final class MriQualityChapter {
             .limit(max)
             .map(e -> e.getKey().title() + " " + e.getValue())
             .collect(Collectors.joining(", "));
-    return n.size() > max ? out + " 외 " + (n.size() - max) + "종" : out;
+    return n.size() > max ? f("{0} 외 {1}종", out, n.size() - max) : out;
   }
 
   static Chapter chapter(Quality q, int limit, MriCriteria k, int top) {
@@ -159,16 +162,16 @@ final class MriQualityChapter {
         new Metric(
             "시험 닿은 거래",
             q.testedTransactions() + "/" + q.transactions().size(),
-            "시험 파일 " + s.testFiles() + "개",
+            f("시험 파일 {0}개", s.testFiles()),
             q.testedTransactions() < q.transactions().size() ? "high" : "base"));
     ms.add(
         new Metric(
-            "평균 복잡도", String.valueOf(s.avgComplexity()), "기준 넘음 " + s.complexOver(), "base"));
+            "평균 복잡도", String.valueOf(s.avgComplexity()), f("기준 넘음 {0}", s.complexOver()), "base"));
     ms.add(
         new Metric(
             "중복 코드",
-            s.dupBlocks() + "곳",
-            "업무 코드의 " + Math.round(s.dupRatio() * 1000) / 10.0 + "%",
+            f("{0}곳", s.dupBlocks()),
+            f("업무 코드의 {0}%", Math.round(s.dupRatio() * 1000) / 10.0),
             "base"));
     if (s.executable() >= 0) {
       ms.add(
@@ -176,14 +179,14 @@ final class MriQualityChapter {
               "줄 커버리지(실측)",
               (s.executable() == 0 ? 0 : Math.round(s.covered() * 1000.0 / s.executable()) / 10.0)
                   + "%",
-              s.covered() + "/" + s.executable() + "줄",
+              f("{0}/{1}줄", s.covered(), s.executable()),
               "base"));
     }
     ms.add(
         new Metric(
             "소견",
-            q.findings().size() + "건",
-            "높음 " + lv.get("높음") + "건",
+            f("{0}건", q.findings().size()),
+            f("높음 {0}건", lv.get("높음")),
             lv.get("높음") > 0 ? "high" : "base"));
     return new Cards(ms);
   }
@@ -212,7 +215,7 @@ final class MriQualityChapter {
                       fs.get(0).level(),
                       String.valueOf(fs.size()),
                       by.entrySet().stream()
-                          .map(e -> e.getKey().label() + " " + e.getValue())
+                          .map(e -> t(e.getKey().label()) + " " + e.getValue())
                           .collect(Collectors.joining("·")),
                       r.why(),
                       r.advice()));

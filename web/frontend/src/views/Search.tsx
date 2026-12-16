@@ -3,7 +3,7 @@ import { tr } from "../i18n";
 import { useState } from "react";
 import { api, type FindResult, type NodeDetail, type NodeSummary, type SearchResult } from "../api";
 import { go, href } from "../router";
-import { Card, KindBadge, Loc, Status, useLoad, useOpenSource } from "../ui";
+import { Card, EmptyState, KindBadge, Loc, Status, useLoad, useOpenSource } from "../ui";
 
 export function Search({ q, selected }: { q?: string; selected?: string }) {
   const [text, setText] = useState(q ?? "");
@@ -27,7 +27,7 @@ export function Search({ q, selected }: { q?: string; selected?: string }) {
         />
         <button type="submit">{tr("검색")}</button>
       </form>
-      {!q && <div className="notice">{tr("이름에 없으면 SQL 본문·화면이 부르는 URL·거래코드 문자열에서도 찾는다.")}</div>}
+      {!q && <EmptyState icon="⌕" title={tr("이름에 없으면 SQL 본문·화면이 부르는 URL·거래코드 문자열에서도 찾는다.")} />}
       {q && (
         <div className="cols">
           <Card title={tr("이름이 맞는 노드 {0}", { "0": byName.data?.total ?? "" })}>

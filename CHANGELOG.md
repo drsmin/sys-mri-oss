@@ -7,6 +7,59 @@ All notable changes are listed here per release, following Keep a Changelog and 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
+영어 판(결과서·명령줄·웹 /api)과 웹 화면 다듬기·파비콘. 기본은 한국어 그대로. / English edition (report, CLI, web /api), web UI polish and a favicon; Korean stays the default.
+
+### Added
+- **웹 화면 파비콘**: 그래프 노드로 그린 M 모양 아이콘(`favicon.svg`·`favicon.ico` 16/32/48·`apple-touch-icon.png` 180). 밝은/어두운 탭 모두에서 보이게 파란 타일 위에 그렸다.
+  웹 jar 의 `static/` 에 들어가 내부망 반입본에도 함께 간다. / Web UI favicon (graph-node "M"): SVG, ICO 16/32/48 and a 180px apple-touch-icon; shipped inside the web jar, so the offline bundle carries it too.
+- **영어 결과서(D-148)**: `sysmri mri-report --lang en` 으로 결과서(PDF·html·xlsx·md)를 영어로. 장·표 머리·지표·소견·기준 문장·점검 근거가 영어이고
+  거래 이름·경로 같은 원문 값은 그대로. 웹 결과서 내려받기·그림은 영어 화면에서 영어(`?lang=en`), 실행 화면도 화면 말을 따른다. 기본은 한국어이고 한국어 판은 바뀌지 않았다.
+  / English report: `sysmri mri-report --lang en` renders the MRI report (PDF, HTML, XLSX, Markdown) in English — chapters, table headers, metrics,
+  findings, criteria sentences and check evidence; source values such as transaction names and paths stay as they are. The web download and figures follow
+  the English UI (`?lang=en`), and so does the run screen. Korean remains the default and its output is unchanged.
+- **영어 판 마저(D-149)**: 영어 결과서에 지난 분석 대비·분석 추이·에이전트·기여도 장과 점검 근거·지원 종료 메모·패턴 이름·원가 줄까지 영어.
+  웹 표 내보내기(난이도·CRUD·영향도·소견 6종·규모·기여도)는 영어 화면에서 영어, 명령줄은 `--lang en`(또는 `SYSMRI_LANG=en`)이면
+  표 파일·사용법(`sysmri help --lang en`)·오류 문장이 영어. 기본은 한국어 그대로.
+  / More English (D-149): the English report now covers the diff, trend, LLM agent and ownership chapters plus check evidence, end-of-support notes,
+  pattern names and the cost line. Web table exports follow the English UI, and the CLI gives English table files, usage (`sysmri help --lang en`)
+  and error messages with `--lang en` (or `SYSMRI_LANG=en`). Korean stays the default.
+- **영어 판 끝손질(D-150)**: 점검 표·내보내기의 확인 수준·범위 메모와 점검 명령 요약 한 줄이 영어. `--lang en` 이면 글로 찍는 명령
+  (patterns·review-queue·stack·difficulty·impact·trace 등)도 영어로 찍는다.
+  / English polish (D-150): certainty and scope notes in check tables and exports, and the one-line check summaries, are now English.
+  With `--lang en`, text-output commands (patterns, review-queue, stack, difficulty, impact, trace and more) print in English too.
+- **영어 판 마무리(D-151)**: 영어(`--lang en`·`SYSMRI_LANG=en`·영어 화면)면 남은 한국어가 없다 — 모든 명령의 글 출력·진행 줄·오류,
+  fix-plan 작업 지시서 본문(md·json), 웹 /api 메모·근거·오류, 실행 화면 진행 줄. `--level high|medium|info`·`--kind screen|api|transaction|batch` 도 받는다.
+  MCP 답·mri-digest·`--json` 은 기계 판독이라 한국어 그대로. 벤치마크 훑기 시험이 사전에 없는 한글을 막는다.
+  / English finish (D-151): in English mode nothing Korean is left except source values — every command's text output, progress lines and errors,
+  the fix-plan work order (md and json), web /api notes, evidence and errors, and run-screen progress. `--level high|medium|info` and
+  `--kind screen|api|transaction|batch` are accepted. MCP answers, mri-digest and `--json` stay Korean (machine-read). A benchmark sweep test blocks untranslated text.
+
+### Changed
+- **영어 화면의 소견 문장(D-147)**: 영어로 고른 웹 화면에서 점검 6종(코드 보안·개인정보·SQL 튜닝·배치·인프라·품질) 소견의 제목·근거·조치·관련 법령과
+  확인 수준 설명이 영어로 나온다. `/api` 는 `?lang=en`(없으면 Accept-Language)을 듣고, MCP·내보내기 파일·결과서는 한국어 그대로.
+  / English findings text: in the English web UI, titles, rationale, advice, related law and certainty notes of the six check areas are now English.
+  `/api` honours `?lang=en` (or Accept-Language); MCP, exports and the report stay Korean.
+- **웹 화면 다듬기(D-146)**: 상단 메뉴를 요약·구조·점검·현대화·이력·검색으로 묶어 어느 폭에서도 한 줄. 빈 화면은 명령줄 설명 대신 할 일 한 줄과
+  (실행 화면이면) "새 분석" 단추, 옵션 설명은 접힌 "자세히". 다크 모드 주 단추 글자 대비(2.5:1 → 짙은 글자), 글자 크기 다섯 단계(최소 12px),
+  소견 표가 좁은 폭에서 한 글자 폭으로 줄지 않게, 긴 경로는 앞을 줄여 파일 이름을 남김, 0건 패턴 접기.
+  / Web UI polish: grouped top menu (Structure · Checks · Modernize · History) that stays on one line; actionable empty states; dark-mode
+  primary button contrast; five font sizes (min 12px); findings tables keep column widths on narrow screens; long paths are truncated from the left.
+
+### Fixed
+- **실행 화면 `sysmri ui`**: 형상 이력(기여도) 단계가 실패하면 뒤 결과서(PDF·xlsx·html·md) 단계가 없는 이력 파일을 넘겨받아
+  "형상 이력 파일이 없다"로 모두 실패하던 문제. 이제 남은 단계는 `--no-git` 으로 기여도 없이 만든다.
+  / `sysmri ui`: when the git-history (contribution) step failed, every report step failed on the missing history file; they now run with `--no-git`.
+  기여도 단계는 실패하면 2초 뒤 한 번 더 시도한다. / The contribution step is retried once after a failure.
+- **CLI 오류 출력**: 잘못된 입력 때 전체 사용법(약 200줄) 대신 그 명령 부분만 보인다 — 실행 화면 로그(최근 400줄)에서 원인 줄이 밀려 사라지지 않게.
+  / On a usage error the CLI prints only that command's usage, so the run screen log keeps the actual error line.
+- **윈도우 콘솔 한글 깨짐**: `sast`·`contrib` 등 소견 명령이 `--out` 없이 표준 출력으로 낼 때 UTF-8 바이트를 그대로 써서
+  CP949 콘솔에서 글자가 깨지던 문제. 이제 콘솔 인코딩을 따른다. / Finding commands printing to the console now follow the console encoding (no garbled Korean on Windows).
+
+### Docs
+- **릴리스 절차·템플릿**: `docs/releasing.md` 와 `.github/RELEASE_TEMPLATE.md`(제목·태그·대상 커밋·영/한 본문). / Release procedure and a bilingual release template.
+
 ## [0.1.0] - 2026-12-16
 
 첫 공개판. 설계 결정 기록 D-001~D-144 의 결과를 담는다. / First public release.
@@ -27,5 +80,6 @@ All notable changes are listed here per release, following Keep a Changelog and 
 - **배포**: 내부망(폐쇄망)용 반입본 `scripts/offline-bundle.sh`(JRE·CVE 번들·글꼴 포함, 망 끊고 검증),
   `v*` 태그로 GitHub Release 자동 게시(SHA256SUMS·LICENSES·NOTICE).
 
-[Unreleased]: https://github.com/drsmin/sys-mri-oss/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/drsmin/sys-mri-oss/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/drsmin/sys-mri-oss/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/drsmin/sys-mri-oss/releases/tag/v0.1.0

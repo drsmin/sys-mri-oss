@@ -393,7 +393,7 @@ export function FindingsView({ kind, filter }: { kind: FindingKind; filter: Find
 function FindingTable({ kind, findings }: { kind: FindingKind; findings: Finding[] }) {
   return (
     <div className="table-wrap">
-      <table className="grid compact">
+      <table className="grid compact findings">
         <thead>
           <tr>
             <th>{tr("중요도")}</th>
@@ -419,13 +419,15 @@ function FindingTable({ kind, findings }: { kind: FindingKind; findings: Finding
                 {f.variant && <span className="muted small"> · {f.variant}</span>}
                 <div className="muted small mono">{f.rule}</div>
               </td>
-              <td className="small">{kind.target(f)}</td>
+              <td className="small f-target">{kind.target(f)}</td>
               <td className="nowrap">{f.location ? <Loc location={f.location} title={f.title} /> : <span className="muted">—</span>}</td>
-              <td className="small breakable">
-                {f.evidence}
+              <td className="small f-evidence">
+                <div className="clamp" title={f.evidence} onClick={(e) => e.currentTarget.classList.toggle("open")}>
+                  {f.evidence}
+                </div>
                 {f.note && <div className="muted">{f.note}</div>}
               </td>
-              <td className="small">{f.advice}</td>
+              <td className="small f-advice">{f.advice}</td>
             </tr>
           ))}
         </tbody>

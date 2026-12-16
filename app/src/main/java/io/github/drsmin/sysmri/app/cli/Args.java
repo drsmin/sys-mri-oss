@@ -3,6 +3,7 @@ package io.github.drsmin.sysmri.app.cli;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -66,8 +67,18 @@ final class Args {
         throw new CliException(s + " 에 값이 없다");
       }
     }
+    a.options.computeIfPresent(
+        "level", (k, v) -> LEVEL.getOrDefault(v.toLowerCase(Locale.ROOT), v));
+    a.options.computeIfPresent("kind", (k, v) -> KIND.getOrDefault(v.toLowerCase(Locale.ROOT), v));
     return a;
   }
+
+  /** 영어 판 거르기 값(D-151): 안에서는 한국어 값으로 거른다. */
+  private static final java.util.Map<String, String> LEVEL =
+      java.util.Map.of("high", "높음", "medium", "중간", "info", "참고", "low", "참고");
+
+  private static final java.util.Map<String, String> KIND =
+      java.util.Map.of("screen", "화면", "api", "API", "transaction", "거래코드", "batch", "배치");
 
   boolean flag(String name) {
     return options.containsKey(name);

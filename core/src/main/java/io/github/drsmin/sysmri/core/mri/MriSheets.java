@@ -1,5 +1,7 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.t;
+
 import io.github.drsmin.sysmri.core.mri.MriReport.Bar;
 import io.github.drsmin.sysmri.core.mri.MriReport.Bars;
 import io.github.drsmin.sysmri.core.mri.MriReport.Block;
@@ -26,17 +28,17 @@ public final class MriSheets {
     List<Sheet> out = new ArrayList<>();
     List<List<String>> info = new ArrayList<>();
     r.meta().forEach((k, v) -> info.add(List.of(k, v)));
-    out.add(new Sheet("문서 정보", r.title(), List.of("항목", "내용"), info));
+    out.add(new Sheet(t("문서 정보"), r.title(), List.of(t("항목"), t("내용")), info));
     List<List<String>> ms = new ArrayList<>();
     for (Metric m : r.metrics()) {
       ms.add(List.of(m.label(), m.value(), m.note()));
     }
-    out.add(new Sheet("주요 지표", "", List.of("지표", "값", "설명"), ms));
+    out.add(new Sheet(t("주요 지표"), "", List.of(t("지표"), t("값"), t("설명")), ms));
     List<List<String>> fs = new ArrayList<>();
     for (Finding f : r.findings()) {
       fs.add(List.of(f.level(), f.area(), f.finding(), f.action()));
     }
-    out.add(new Sheet("주요 소견", "", List.of("중요도", "분야", "소견", "권고"), fs));
+    out.add(new Sheet(t("주요 소견"), "", List.of(t("중요도"), t("분야"), t("소견"), t("권고")), fs));
     for (int i = 0; i < r.chapters().size(); i++) {
       Chapter c = r.chapters().get(i);
       List<Block> bs = c.blocks();
@@ -61,7 +63,7 @@ public final class MriSheets {
     }
     String title = x.sheet().title();
     return (b instanceof Table t && title.equals(t.sheet().title()))
-        || (b instanceof Flows && title.equals(FLOWS));
+        || (b instanceof Flows && title.equals(t(FLOWS)));
   }
 
   private static Sheet sheet(Block b) {
@@ -80,7 +82,7 @@ public final class MriSheets {
     for (Bar bar : b.bars()) {
       rows.add(List.of(bar.label(), String.valueOf(bar.value()), bar.note()));
     }
-    return new Sheet(b.caption(), "", List.of("항목", "값", "설명"), rows);
+    return new Sheet(b.caption(), "", List.of(t("항목"), t("값"), t("설명")), rows);
   }
 
   private static final String FLOWS = "거래별 대표 흐름";
@@ -101,6 +103,6 @@ public final class MriSheets {
                   .map(s -> s.stage() + "(" + s.name() + ")")
                   .collect(Collectors.joining(" → "))));
     }
-    return new Sheet(FLOWS, "", List.of("화면", "패턴·경로", "단계"), rows);
+    return new Sheet(t(FLOWS), "", List.of(t("화면"), t("패턴·경로"), t("단계")), rows);
   }
 }

@@ -1,5 +1,7 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+
 import io.github.drsmin.sysmri.core.difficulty.DifficultyResult;
 import io.github.drsmin.sysmri.core.difficulty.TransactionScore;
 import io.github.drsmin.sysmri.core.model.CodeNode;
@@ -294,7 +296,7 @@ public final class MriReports {
     m.add(
         new Metric(
             "지원 종료·구식 기술",
-            flagged + "건",
+            f("{0}건", flagged),
             k.metricNote(
                 "stack",
                 Map.of(
@@ -323,7 +325,7 @@ public final class MriReports {
     m.add(
         new Metric(
             "현대화 난이도",
-            d.score() + "점",
+            f("{0}점", d.score()),
             k.metricNote(
                 "difficulty",
                 Map.of("score", String.valueOf(d.score()), "grade", k.grade(d.score()))),
@@ -332,7 +334,7 @@ public final class MriReports {
     m.add(
         new Metric(
             "빠른 성과 후보",
-            quick + "건",
+            f("{0}건", quick),
             k.metricNote("quick", Map.of("count", String.valueOf(quick))),
             quick > 0 ? "low" : "mid"));
     return m;
@@ -460,7 +462,7 @@ public final class MriReports {
             String.valueOf(in.stack().vulnAsOf()),
             "notes",
             newSince(in)
-                + (excepted.isEmpty() ? "" : " " + exceptedNote(in) + "은 뺐다.")
+                + (excepted.isEmpty() ? "" : f(" {0}은 뺐다.", exceptedNote(in)))
                 + expiredNote(in)));
   }
 
@@ -474,10 +476,8 @@ public final class MriReports {
             .map(v -> v.match().advisory().id())
             .distinct()
             .count();
-    return "예외 처리된 공지 "
-        + ids
-        + "건"
-        + (soon > 0 ? "(" + soon + "건은 " + in.stack().exceptions().soonDays() + "일 안에 만료)" : "");
+    return f("예외 처리된 공지 {0}건", ids)
+        + (soon > 0 ? f("({0}건은 {1}일 안에 만료)", soon, in.stack().exceptions().soonDays()) : "");
   }
 
   /** 가리고 있는 은행 예외가 곧 만료(D-080). 없으면 싣지 않는다 — 그래서 임박이 없으면 결과서가 그대로다. */
@@ -491,16 +491,11 @@ public final class MriReports {
                 .limit(5)
                 .map(
                     x ->
-                        x.entry().id()
-                            + " "
-                            + x.entry().target()
-                            + " "
-                            + x.entry().expires()
-                            + "("
-                            + x.daysLeft()
-                            + "일)")
+                        f(
+                            "{0} {1} {2}({3}일)",
+                            x.entry().id(), x.entry().target(), x.entry().expires(), x.daysLeft()))
                 .collect(Collectors.joining(", "))
-            + (soon.size() > 5 ? " 외 " + (soon.size() - 5) + "줄" : "");
+            + (soon.size() > 5 ? f(" 외 {0}줄", soon.size() - 5) : "");
     long covers = soon.stream().mapToLong(x -> in.stack().coveredBy(x.entry())).sum();
     add(
         out,
@@ -528,7 +523,7 @@ public final class MriReports {
             .map(v -> v.match().advisory().primaryId())
             .distinct()
             .collect(Collectors.joining(", "));
-    return ids.isEmpty() ? "" : " 예외가 만료돼 다시 넣은 공지: " + ids + ".";
+    return ids.isEmpty() ? "" : f(" 예외가 만료돼 다시 넣은 공지: {0}.", ids);
   }
 
   /** 지난 번들 대비 새로 걸린 공지(D-068). 없거나 지난 번들이 없으면 빈 값. */
@@ -539,16 +534,15 @@ public final class MriReports {
     }
     var fresh = vc.changes(io.github.drsmin.sysmri.core.stack.VulnChanges.Kind.NEW);
     if (fresh.isEmpty()) {
-      return " 지난 번들(기준일 " + vc.previous().asOf() + ") 뒤 새로 걸린 것은 없다.";
+      return f(" 지난 번들(기준일 {0}) 뒤 새로 걸린 것은 없다.", vc.previous().asOf());
     }
-    return " 그중 지난 번들(기준일 "
-        + vc.previous().asOf()
-        + ") 뒤 새로 걸린 공지 "
-        + fresh.stream()
+    return f(
+        " 그중 지난 번들(기준일 {0}) 뒤 새로 걸린 공지 {1}.",
+        vc.previous().asOf(),
+        fresh.stream()
             .map(c -> c.vuln().match().advisory().primaryId())
             .distinct()
-            .collect(Collectors.joining(", "))
-        + ".";
+            .collect(Collectors.joining(", ")));
   }
 
   private static void patternFindings(MriInput in, List<Finding> out) {
@@ -643,15 +637,15 @@ public final class MriReports {
 
   private static String names(List<Transaction> ts, int max) {
     String s = ts.stream().limit(max).map(Transaction::name).collect(Collectors.joining(", "));
-    return ts.size() > max ? s + " 외 " + (ts.size() - max) + "건" : s;
+    return ts.size() > max ? f("{0} 외 {1}건", s, ts.size() - max) : s;
   }
 
   private static String scoreNames(List<TransactionScore> ts) {
     String s =
         ts.stream()
             .limit(4)
-            .map(t -> t.name() + " " + t.score() + "점")
+            .map(t -> f("{0} {1}점", t.name(), t.score()))
             .collect(Collectors.joining(", "));
-    return ts.size() > 4 ? s + " 외 " + (ts.size() - 4) + "건" : s;
+    return ts.size() > 4 ? f("{0} 외 {1}건", s, ts.size() - 4) : s;
   }
 }

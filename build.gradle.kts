@@ -9,8 +9,8 @@ subprojects {
     apply(plugin = "com.diffplug.spotless")
 
     group = "io.github.drsmin.sysmri"
-    // 판 번호(docs/releasing.md): 평소는 다음 판의 -SNAPSHOT, 태그 릴리스는 -Psysmri.version=0.1.0 으로 덮는다
-    version = (findProperty("sysmri.version") as String?) ?: "0.1.0-SNAPSHOT"
+    // 판 번호(docs/releasing.md): 평소는 다음 판의 -SNAPSHOT, 태그 릴리스는 -Psysmri.version=<판> 으로 덮는다
+    version = (findProperty("sysmri.version") as String?) ?: "0.2.0-SNAPSHOT"
 
     repositories { mavenCentral() }
 

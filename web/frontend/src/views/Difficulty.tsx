@@ -4,7 +4,7 @@ import { tr } from "../i18n";
 import { currentTheme, useTheme, type Theme } from "../theme";
 import { api, apiUrl, type Components, type ComponentKey, type Difficulty as DifficultyT, type DifficultyOne } from "../api";
 import { go, href } from "../router";
-import { Card, Loc, Status, useLoad } from "../ui";
+import { Card, Loc, PathTail, Status, useLoad } from "../ui";
 
 const COMPONENTS: { key: ComponentKey; label: string }[] = [
   { key: "complexity", label: tr("복잡도") },
@@ -79,12 +79,12 @@ export function Difficulty(p: DifficultyParams) {
         </div>
       )}
       {d && (
-        <div className="cols wide-left">
+        <div className={`cols main-side ${p.entry ? "" : "idle"}`}>
           <Card
             title={module ? tr("모듈 {total}개 — 점수 낮은 순", { total: d.total }) : tr("현대화 순서 — 거래 {total}개, 쉬운 것부터", { total: d.total })}
             right={<span className="muted small">{d.formula.order}</span>}
           >
-            <div className="table-wrap">
+            <div className="table-wrap tall">
               {module ? <ModuleHeat d={d} /> : <TxHeat d={d} selected={p.entry} />}
             </div>
           </Card>
@@ -164,7 +164,7 @@ function TxHeat({ d, selected }: { d: DifficultyT; selected?: string }) {
             <td className="center">{t.rank}</td>
             <td className="sticky-col">
               {t.name} {t.quickWin && <span className="badge ok">{tr("빠른 성과")}</span>}
-              <div className="muted small mono">{t.entry}</div>
+              <PathTail text={t.entry} />
             </td>
             {cells(t.score, t.components)}
             <td className="small">

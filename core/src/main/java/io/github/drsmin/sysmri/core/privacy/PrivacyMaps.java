@@ -119,7 +119,7 @@ public final class PrivacyMaps {
       if (has(level)) {
         int max = Privacy.rank(level.trim());
         if (max >= Privacy.LEVELS.size()) {
-          throw new IllegalArgumentException("level 은 높음·중간·참고 중 하나다: " + level);
+          throw new IllegalArgumentException("level 은 높음·중간·참고(high·medium·info) 중 하나다: " + level);
         }
         keep = keep.and(f -> Privacy.rank(f.level()) <= max);
       }

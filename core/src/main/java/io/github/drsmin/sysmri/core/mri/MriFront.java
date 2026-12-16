@@ -1,5 +1,7 @@
 package io.github.drsmin.sysmri.core.mri;
 
+import static io.github.drsmin.sysmri.core.text.Tr.f;
+
 import io.github.drsmin.sysmri.core.model.CodeGraph;
 import io.github.drsmin.sysmri.core.model.CodeNode;
 import io.github.drsmin.sysmri.core.model.NodeKind;
@@ -95,7 +97,7 @@ final class MriFront {
       return;
     }
     big.sort(Comparator.comparingInt(MriFront::lines).reversed().thenComparing(CodeNode::id));
-    List<String> names = big.stream().map(n -> n.name() + "(" + lines(n) + "줄)").toList();
+    List<String> names = big.stream().map(n -> f("{0}({1}줄)", n.name(), lines(n))).toList();
     Map<String, String> v = vars(big.size(), names);
     v.put("lines", Integer.toString(LARGE_LINES));
     out.add(new Hit("front.client.large", v));
@@ -119,7 +121,7 @@ final class MriFront {
     Map<String, String> v = new LinkedHashMap<>();
     v.put("count", Integer.toString(count));
     String shown = String.join(", ", names.subList(0, Math.min(SHOW, names.size())));
-    v.put("names", names.size() > SHOW ? shown + " 외 " + (names.size() - SHOW) + "곳" : shown);
+    v.put("names", names.size() > SHOW ? f("{0} 외 {1}곳", shown, names.size() - SHOW) : shown);
     return v;
   }
 }

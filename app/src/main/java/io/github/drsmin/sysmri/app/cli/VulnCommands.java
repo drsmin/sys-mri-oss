@@ -4,6 +4,7 @@ import io.github.drsmin.sysmri.core.stack.StackVuln;
 import io.github.drsmin.sysmri.core.stack.TechStack;
 import io.github.drsmin.sysmri.core.stack.VulnChanges;
 import io.github.drsmin.sysmri.core.stack.VulnQuery;
+import io.github.drsmin.sysmri.core.text.Tr;
 import io.github.drsmin.sysmri.core.vuln.Advisory;
 import io.github.drsmin.sysmri.core.vuln.OsvImport;
 import io.github.drsmin.sysmri.core.vuln.VulnBundle;
@@ -128,15 +129,20 @@ final class VulnCommands {
               VulnQuery.search(s, "system", a.get("severity"), a.get("q"), Integer.MAX_VALUE)));
       return StackCommands.expiringExit(a, s, err);
     }
-    StringBuilder b = new StringBuilder();
-    b.append("알려진 취약점 ")
-        .append(hits.size())
-        .append("건 · 데이터 기준일 ")
-        .append(s.vulnAsOf())
-        .append(" · ")
-        .append(s.vulnBundle().meta().getOrDefault("source", ""))
-        .append('\n');
     List<StackVuln> excepted = VulnQuery.excepted(s, a.get("severity"), a.get("q"));
+    out.print(CliLang.in(a, () -> vulnsText(s, hits, excepted)));
+    return StackCommands.expiringExit(a, s, err);
+  }
+
+  private static String vulnsText(TechStack s, List<StackVuln> hits, List<StackVuln> excepted) {
+    StringBuilder b = new StringBuilder();
+    b.append(
+            Tr.f(
+                "알려진 취약점 {0}건 · 데이터 기준일 {1} · {2}",
+                hits.size(),
+                String.valueOf(s.vulnAsOf()),
+                s.vulnBundle().meta().getOrDefault("source", "")))
+        .append('\n');
     VulnText.notes(b, s, excepted.size());
     for (StackVuln v : hits) {
       VulnText.hit(b, v);
@@ -144,8 +150,7 @@ final class VulnCommands {
     VulnText.excepted(b, excepted);
     VulnText.expiring(b, s);
     VulnText.unused(b, s);
-    out.print(b);
-    return StackCommands.expiringExit(a, s, err);
+    return b.toString();
   }
 
   /** 번들 두 판 비교(D-068): 새로 걸림 → 바뀜 → 해소, 사유와 근거 위치. */
@@ -161,34 +166,38 @@ final class VulnCommands {
               VulnQuery.search(s, "changes", a.get("severity"), a.get("q"), Integer.MAX_VALUE)));
       return 0;
     }
-    VulnChanges vc = s.vulnChanges();
     List<VulnChanges.Change> found = VulnQuery.changes(s, a.get("severity"), a.get("q"));
+    out.print(CliLang.in(a, () -> diffText(s, found)));
+    return 0;
+  }
+
+  private static String diffText(TechStack s, List<VulnChanges.Change> found) {
+    VulnChanges vc = s.vulnChanges();
     StringBuilder b = new StringBuilder();
-    b.append("취약점 번들 비교 · 지난 기준일 ")
-        .append(vc.previous().asOf())
-        .append(" → 이번 ")
-        .append(s.vulnAsOf())
+    b.append(
+            Tr.f(
+                "취약점 번들 비교 · 지난 기준일 {0} → 이번 {1}",
+                String.valueOf(vc.previous().asOf()), String.valueOf(s.vulnAsOf())))
         .append('\n');
     if (vc.reversed()) {
-      b.append("  주의: 지난 번들의 기준일이 이번 것보다 늦다 — --vuln 과 --vuln-prev 를 바꿔 준 것 아닌가\n");
+      b.append(Tr.t("  주의: 지난 번들의 기준일이 이번 것보다 늦다 — --vuln 과 --vuln-prev 를 바꿔 준 것 아닌가"))
+          .append('\n');
     }
     var counts = vc.advisoryCounts();
-    b.append("  새로 걸림 ")
-        .append(count(found, VulnChanges.Kind.NEW))
-        .append("곳(공지 ")
-        .append(counts.get(VulnChanges.Kind.NEW))
-        .append("건) · 바뀜 ")
-        .append(count(found, VulnChanges.Kind.CHANGED))
-        .append("곳 · 해소 ")
-        .append(count(found, VulnChanges.Kind.RESOLVED))
-        .append("곳 · 그대로 ")
-        .append(vc.unchanged())
-        .append("곳\n");
+    b.append(
+            Tr.f(
+                "  새로 걸림 {0}곳(공지 {1}건) · 바뀜 {2}곳 · 해소 {3}곳 · 그대로 {4}곳",
+                count(found, VulnChanges.Kind.NEW),
+                counts.get(VulnChanges.Kind.NEW),
+                count(found, VulnChanges.Kind.CHANGED),
+                count(found, VulnChanges.Kind.RESOLVED),
+                vc.unchanged()))
+        .append('\n');
     VulnChanges.Kind last = null;
     for (VulnChanges.Change c : found) {
       if (c.kind() != last) {
         last = c.kind();
-        b.append("\n[").append(label(last)).append("]\n");
+        b.append("\n[").append(Tr.t(label(last))).append("]\n");
       }
       StackVuln v = c.vuln();
       Advisory ad = v.match().advisory();
@@ -201,16 +210,15 @@ final class VulnCommands {
           .append(' ')
           .append(v.match().version());
       if (c.kind() != VulnChanges.Kind.RESOLVED && !v.match().fixed().isEmpty()) {
-        b.append(" → ").append(v.match().fixed()).append(" 이상");
+        b.append(" → ").append(Tr.f("{0} 이상", v.match().fixed()));
       }
-      b.append("  (").append(c.reason()).append(")\n    ").append(ad.summary());
+      b.append("  (").append(CliLang.v(c.reason())).append(")\n    ").append(ad.summary());
       b.append("\n    ").append(v.location()).append('\n');
     }
     if (found.isEmpty()) {
-      b.append("\n  바뀐 것이 없다\n");
+      b.append("\n  ").append(Tr.t("바뀐 것이 없다")).append('\n');
     }
-    out.print(b);
-    return 0;
+    return b.toString();
   }
 
   private static long count(List<VulnChanges.Change> cs, VulnChanges.Kind k) {

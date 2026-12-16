@@ -65,9 +65,14 @@ final class JarHashCommands {
       }
     }
     StringBuilder b = new StringBuilder();
-    b.append(
-        "# sysmri jar 해시 목록(D-069) — 인터넷 PC 에서 sysmri jarhash-bundle --central --hashes <이 파일>\n");
-    b.append("# 칸: sha1 파일이름 지금추정. 소스·경로는 담지 않는다\n");
+    boolean en = CliLang.english(a);
+    b.append("# ")
+        .append(
+            CliLang.text(
+                en,
+                "sysmri jar 해시 목록(D-069) — 인터넷 PC 에서 sysmri jarhash-bundle --central --hashes <이 파일>"))
+        .append('\n');
+    b.append("# ").append(CliLang.text(en, "칸: sha1 파일이름 지금추정. 소스·경로는 담지 않는다")).append('\n');
     rows.values().forEach(r -> b.append(r).append('\n'));
     if (a.get("out") != null) {
       Path file = Path.of(a.get("out"));

@@ -5,6 +5,7 @@ import io.github.drsmin.sysmri.core.query.FlowPath;
 import io.github.drsmin.sysmri.core.query.Hop;
 import io.github.drsmin.sysmri.core.query.ImpactResult;
 import io.github.drsmin.sysmri.core.query.TraceResult;
+import io.github.drsmin.sysmri.core.text.Tr;
 import java.util.List;
 
 /**
@@ -17,8 +18,8 @@ final class Render {
 
   static String impactText(ImpactResult r) {
     StringBuilder out = new StringBuilder();
-    out.append("영향: ").append(r.target()).append(" — ").append(r.total()).append("개");
-    out.append(r.truncated() ? " (상한까지만 보임, --limit 로 늘린다)" : "").append('\n');
+    out.append(Tr.f("영향: {0} — {1}개", r.target(), r.total()));
+    out.append(r.truncated() ? Tr.t(" (상한까지만 보임, --limit 로 늘린다)") : "").append('\n');
     for (ImpactResult.Impacted h : r.hits()) {
       out.append(
           String.format(
@@ -31,9 +32,9 @@ final class Render {
 
   static String traceText(TraceResult r) {
     StringBuilder out = new StringBuilder();
-    out.append("추적: ").append(r.entry()).append(" — 경로 ").append(r.paths().size()).append("개");
-    out.append(r.truncated() ? " (상한까지만)" : "").append('\n');
-    out.append("끝점:\n");
+    out.append(Tr.f("추적: {0} — 경로 {1}개", r.entry(), r.paths().size()));
+    out.append(r.truncated() ? Tr.t(" (상한까지만)") : "").append('\n');
+    out.append(Tr.t("끝점:")).append('\n');
     for (TraceResult.Endpoint e : r.endpoints()) {
       out.append(
           String.format(
@@ -43,7 +44,7 @@ final class Render {
               e.table(),
               tag(e.confidence().name().equals("LOW"))));
     }
-    out.append("경로:\n");
+    out.append(Tr.t("경로:")).append('\n');
     for (FlowPath p : r.paths()) {
       out.append("  [")
           .append(p.confidence().label())
@@ -52,12 +53,12 @@ final class Render {
           .append('\n');
     }
     if (!r.sqlWithoutTables().isEmpty()) {
-      out.append("테이블 없는 SQL:\n");
+      out.append(Tr.t("테이블 없는 SQL:")).append('\n');
       for (TraceResult.LooseSql q : r.sqlWithoutTables()) {
         out.append(
             String.format(
                 "  %-8s %s — %s (%s)%n",
-                q.confidence().label(), q.sql(), q.reason(), q.location()));
+                q.confidence().label(), q.sql(), CliLang.v(q.reason()), q.location()));
       }
     }
     return out.toString();
@@ -65,14 +66,15 @@ final class Render {
 
   static String changeText(ChangeImpact r) {
     StringBuilder out = new StringBuilder();
-    out.append("변경: ").append(r.changes().stream().map(c -> c.label()).toList()).append('\n');
+    out.append(Tr.f("변경: {0}", r.changes().stream().map(c -> c.label()).toList().toString()));
+    out.append('\n');
     if (!r.unresolved().isEmpty()) {
-      out.append("⚠ 그래프에 없어 추적하지 못한 변경: ").append(r.unresolved()).append('\n');
+      out.append(Tr.f("⚠ 그래프에 없어 추적하지 못한 변경: {0}", r.unresolved().toString())).append('\n');
     }
-    section(out, "함께 고칠 코드", r.code());
-    section(out, "영향 화면", r.screens());
-    section(out, "영향 거래", r.transactions());
-    section(out, "데이터(테이블·CRUD)", r.tables());
+    section(out, Tr.t("함께 고칠 코드"), r.code());
+    section(out, Tr.t("영향 화면"), r.screens());
+    section(out, Tr.t("영향 거래"), r.transactions());
+    section(out, Tr.t("데이터(테이블·CRUD)"), r.tables());
     return out.toString();
   }
 
@@ -93,7 +95,7 @@ final class Render {
   }
 
   private static String tag(boolean candidate) {
-    return candidate ? "  [후보 — 주입 근거 없이 이은 구현, 확인 필요]" : "";
+    return candidate ? "  " + Tr.t("[후보 — 주입 근거 없이 이은 구현, 확인 필요]") : "";
   }
 
   /** 홉마다 한 줄: 종류(거래코드) → 도착 노드 @ 근거 위치. 후보 홉은 {@code ?}. */
@@ -112,7 +114,7 @@ final class Render {
 
   static String pathText(FlowPath p) {
     if (p.hops().isEmpty()) {
-      return "(대상 자신)";
+      return Tr.t("(대상 자신)");
     }
     StringBuilder out = new StringBuilder(p.hops().get(0).from());
     for (Hop h : p.hops()) {
