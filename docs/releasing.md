@@ -14,7 +14,8 @@
 
 ## 릴리스 절차
 1. `bash scripts/check.sh` 통과, `CHANGELOG.md` 정리(위).
-2. [`.github/RELEASE_TEMPLATE.md`](../.github/RELEASE_TEMPLATE.md) 를 채운다(제목·태그·대상 커밋 짧은 해시·영/한 본문).
+2. [`.github/RELEASE_TEMPLATE.md`](../.github/RELEASE_TEMPLATE.md) 를 채워 `vX.Y.Z-release.md`(제목·태그·대상 커밋 짧은 해시·영/한 본문)와
+   본문만 담은 `vX.Y.Z-body.md`(통째로 복사해 붙여 넣는 용도)를 함께 만든다.
    Releases 화면에서 만들면 그 본문이 그대로 남고, 워크플로는 파일만 붙인다.
 3. 태그 `vX.Y.Z` 를 단다 — `git tag vX.Y.Z && git push origin vX.Y.Z`, 또는 GitHub **Releases → Draft a new release →
    새 태그 입력 → Publish**. 어느 쪽이든 `.github/workflows/release.yml` 이 돈다(D-143).
@@ -25,5 +26,5 @@
 ## Summary (English)
 SemVer `v0.MINOR.PATCH` before 1.0 (MINOR for features or breaking changes, PATCH for fixes, `-rcN` for prereleases).
 Record changes under `## [Unreleased]` in `CHANGELOG.md`, rename it to the version before tagging, then push tag `vX.Y.Z`
-(or publish a release with a new tag in the GitHub UI, filling in `.github/RELEASE_TEMPLATE.md`). The release workflow refuses tags with no CHANGELOG section,
+(or publish a release with a new tag in the GitHub UI, filling in `.github/RELEASE_TEMPLATE.md`; keep a body-only `vX.Y.Z-body.md` for copy-paste). The release workflow refuses tags with no CHANGELOG section,
 uses that section as release notes, and attaches the offline bundles with checksums and license files.
