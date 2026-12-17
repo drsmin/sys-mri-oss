@@ -7,6 +7,13 @@ All notable changes are listed here per release, following Keep a Changelog and 
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-17
+
+윈도우에서 형상(git) 이력 모으기가 멈추던 문제를 고친 패치. / Patch: fixes git history collection failing on Windows.
+
+### Fixed
+- **윈도우 형상(git) 이력 모으기 실패**: 실행 화면·`contrib` 이 `오류: 형상 이력을 모으지 못했다(…): …\Temp\sysmri-git….err: 다른 프로세스가 파일을 사용 중` 으로 멈추던 것을 고쳤다. git 의 표준 오류를 임시 `.err` 파일 대신 파이프로 받아(따로 도는 스레드가 비움) 지울 파일이 없다 — 예전엔 동시에 띄운 blame 자식이 핸들을 물려받거나 백신·DLP 가 검사하느라 잠가 지우기가 실패하고 그 예외가 이력 전체를 멈췄다. blame 건너뛰기 임시 파일도 지우기에 실패하면 잠깐씩 다시 해 보고 끝날 때 지우게 넘기며 분석은 계속한다. blame 못 한 파일 수는 메모로 남긴다. / Windows: collecting git history no longer fails with "file is being used by another process" on a temp `sysmri-git*.err` file — git stderr is now read through a pipe, and temp-file cleanup never aborts the run.
+
 ## [0.3.0] - 2026-12-17
 
 코드 에이전트와 함께 일하는 판: 분석 결과로 에이전트 지침·작업 단위 프롬프트·거래별 Boot 3 현대화 브리프를 만들고 웹 "에이전트 작업" 화면에서 본다. 기여도는 스쿼시 머지와 AI 도우미를 따로 다룬다. / Working with coding agents: guideline files, work-unit prompts and per-transaction Boot 3 briefs from the analysis, shown in a web "Agent work" screen; contribution now handles squash merges and AI assistants separately.
@@ -95,7 +102,8 @@ All notable changes are listed here per release, following Keep a Changelog and 
 - **배포**: 내부망(폐쇄망)용 반입본 `scripts/offline-bundle.sh`(JRE·CVE 번들·글꼴 포함, 망 끊고 검증),
   `v*` 태그로 GitHub Release 자동 게시(SHA256SUMS·LICENSES·NOTICE).
 
-[Unreleased]: https://github.com/drsmin/sys-mri-oss/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/drsmin/sys-mri-oss/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/drsmin/sys-mri-oss/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/drsmin/sys-mri-oss/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/drsmin/sys-mri-oss/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/drsmin/sys-mri-oss/releases/tag/v0.1.0

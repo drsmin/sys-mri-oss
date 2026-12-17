@@ -140,12 +140,39 @@ public final class GitRunner {
       }
       Files.writeString(ignoreFile, sb.toString(), StandardCharsets.UTF_8);
       Map<String, List<GitHistory.Owned>> blame = blame(root, prefix, files, ignoreFile, o);
+      if (blame.size() < files.size()) {
+        notes.add("blame 하지 못한 파일 " + (files.size() - blame.size()) + "개는 지금 줄 주인에서 빠졌다");
+      }
       return squash.apply(
           new GitHistory(
               head, headTime, shallow, commits, blame, notes, squash.merges(), Map.of(), Map.of()));
     } finally {
-      Files.deleteIfExists(ignoreFile);
+      quietDelete(ignoreFile);
     }
+  }
+
+  /**
+   * 임시 파일 지우기 — 실패해도 분석을 멈추지 않는다. 윈도우에서는 백신·DLP 검사나 아직 안 끝난 자식 프로세스가 잠시 쥐고 있을 수 있어 조금씩 기다리며 몇 번 더 해
+   * 보고, 그래도 안 되면 JVM 이 끝날 때 지우게 넘긴다.
+   */
+  static boolean quietDelete(Path f) {
+    long wait = 50;
+    for (int i = 0; i < 5; i++) {
+      try {
+        Files.deleteIfExists(f);
+        return true;
+      } catch (IOException e) {
+        try {
+          Thread.sleep(wait);
+        } catch (InterruptedException ie) {
+          Thread.currentThread().interrupt();
+          break;
+        }
+        wait *= 2;
+      }
+    }
+    f.toFile().deleteOnExit();
+    return false;
   }
 
   /** blame 에서 건너뛸 대량 커밋. 조각 커밋({@code <해시>~<n>}, D-153)은 앞 40자로 한 번만. */
@@ -225,36 +252,49 @@ public final class GitRunner {
     }
   }
 
-  /** {@code git -C dir <args>} 표준 출력(실패면 IOException, git 의 오류 첫 줄을 붙인다). */
+  /**
+   * {@code git -C dir <args>} 표준 출력(실패면 IOException, git 의 오류 첫 줄을 붙인다).
+   *
+   * <p>표준 오류는 임시 파일이 아니라 파이프로 받아 따로 도는 스레드가 비운다. 예전엔 {@code sysmri-git*.err} 임시 파일로 돌렸는데, 윈도우에서
+   * blame 을 여럿 동시에 띄우면 다른 git 자식이 그 파일 핸들을 물려받아 쥐고 있거나 백신·DLP 가 새 임시 파일을 검사하느라 잠가서, 끝난 뒤 지우기(또는
+   * 읽기)가 "다른 프로세스가 파일을 사용 중" 으로 실패하고 그 예외가 이력 모으기 전체를 멈췄다(12-17 사용자 은행 PC). 파이프는 지울 파일이 없다.
+   */
   static String run(Path dir, List<String> args) throws IOException {
     // safe.directory: 다른 계정이 만든·복사해 온 저장소(윈도우 USB·공유 폴더)도 읽기만 하니 받아 준다
     List<String> cmd =
         new ArrayList<>(List.of(git(), "-c", "safe.directory=*", "-C", dir.toString()));
     cmd.addAll(args);
-    Path err = Files.createTempFile("sysmri-git", ".err");
+    Process p;
     try {
-      Process p;
-      try {
-        p = new ProcessBuilder(cmd).redirectError(err.toFile()).start();
-      } catch (IOException e) {
-        throw new IOException(NOT_FOUND, e);
-      }
+      p = new ProcessBuilder(cmd).start();
+    } catch (IOException e) {
+      throw new IOException(NOT_FOUND, e);
+    }
+    try {
+      p.getOutputStream().close(); // git 이 표준 입력을 기다리지 않게
+    } catch (IOException ignored) {
+      // 이미 닫혔으면 그만
+    }
+    StderrDrain drain = new StderrDrain(p.getErrorStream());
+    Thread t = new Thread(drain, "sysmri-git-stderr");
+    t.setDaemon(true);
+    t.start();
+    try {
       byte[] out;
       try (InputStream in = p.getInputStream()) {
         out = in.readAllBytes();
       }
       try {
         if (!p.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-          p.destroyForcibly();
           throw new IOException("git " + args.get(0) + " 가 시간 안에 끝나지 않았다");
         }
+        t.join(TimeUnit.SECONDS.toMillis(10));
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
         throw new IOException("git 을 기다리다 끊겼다", e);
       }
       if (p.exitValue() != 0) {
-        String why =
-            Files.readString(err, StandardCharsets.UTF_8).lines().findFirst().orElse("").strip();
+        String why = drain.text().lines().findFirst().orElse("").strip();
         throw new IOException(
             "git "
                 + String.join(" ", args)
@@ -265,7 +305,44 @@ public final class GitRunner {
       }
       return new String(out, StandardCharsets.UTF_8);
     } finally {
-      Files.deleteIfExists(err);
+      if (p.isAlive()) {
+        p.destroyForcibly();
+      }
+    }
+  }
+
+  /** 표준 오류를 끝까지 비우되 앞 {@link #KEEP} 바이트만 남긴다(파이프가 차서 git 이 멈추지 않게). */
+  static final class StderrDrain implements Runnable {
+    static final int KEEP = 8192;
+    private final InputStream in;
+    private final java.io.ByteArrayOutputStream kept = new java.io.ByteArrayOutputStream();
+
+    StderrDrain(InputStream in) {
+      this.in = in;
+    }
+
+    @Override
+    public void run() {
+      byte[] buf = new byte[8192];
+      try (in) {
+        int n;
+        while ((n = in.read(buf)) >= 0) {
+          synchronized (kept) {
+            int room = KEEP - kept.size();
+            if (room > 0) {
+              kept.write(buf, 0, Math.min(room, n));
+            }
+          }
+        }
+      } catch (IOException ignored) {
+        // 프로세스가 끝나며 닫힘 — 모은 만큼만 쓴다
+      }
+    }
+
+    String text() {
+      synchronized (kept) {
+        return kept.toString(StandardCharsets.UTF_8);
+      }
     }
   }
 
