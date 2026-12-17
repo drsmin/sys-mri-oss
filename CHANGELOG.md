@@ -7,6 +7,13 @@ All notable changes are listed here per release, following Keep a Changelog and 
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-17
+
+큰 빌드 결과물(jar·zip·덤프)이 든 프로젝트를 분석할 때 메모리가 모자라던 문제를 고친 패치. / Patch: analyzing trees with large build artifacts no longer runs out of memory.
+
+### Fixed
+- **큰 빌드 결과물이 든 프로젝트 분석의 메모리 부족**: 수백 MB jar·zip·덤프 SQL 이 있으면 첫 단계(스냅샷 만들기)에서 `OutOfMemoryError` 로 실패하던 것을 고쳤다. jar 는 통째로 싣지 않고 필요한 항목만 디스크에서 흘려 읽고(SHA-1 도 흘려 계산, 결과는 같음), 바이너리는 내용을 싣지 않으며, 큰 파일은 하나씩 처리한다. 48MB 넘는 글 파일과 빌드 결과물 폴더(`build`·`target`·`out`·`dist`)는 건너뛰고 무엇을 건너뛰었는지 알린다(폴더까지 보려면 `--include-build-dirs`). 힙은 `SYSMRI_JAVA_OPTS=-Xmx4g` 로 늘리며 실행 화면의 분석에도 넘어간다. 같은 시험 트리가 예전엔 2GB 힙에서도 실패, 이제 256MB 에서 끝난다. / Analyzing a tree with large build artifacts no longer runs out of memory: jars are streamed from disk (hashes too), binaries are not loaded, big files are processed one at a time, text files over 48MB and build output folders are skipped with a note (`--include-build-dirs` to include folders), and `SYSMRI_JAVA_OPTS` raises the heap for the launchers and the run screen.
+
 ## [0.3.1] - 2026-12-17
 
 윈도우에서 형상(git) 이력 모으기가 멈추던 문제를 고친 패치. / Patch: fixes git history collection failing on Windows.
@@ -102,7 +109,8 @@ All notable changes are listed here per release, following Keep a Changelog and 
 - **배포**: 내부망(폐쇄망)용 반입본 `scripts/offline-bundle.sh`(JRE·CVE 번들·글꼴 포함, 망 끊고 검증),
   `v*` 태그로 GitHub Release 자동 게시(SHA256SUMS·LICENSES·NOTICE).
 
-[Unreleased]: https://github.com/drsmin/sys-mri-oss/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/drsmin/sys-mri-oss/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/drsmin/sys-mri-oss/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/drsmin/sys-mri-oss/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/drsmin/sys-mri-oss/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/drsmin/sys-mri-oss/compare/v0.1.0...v0.2.0

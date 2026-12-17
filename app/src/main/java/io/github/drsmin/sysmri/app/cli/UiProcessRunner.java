@@ -48,11 +48,21 @@ final class UiProcessRunner implements UiRuns.StepRunner {
     return p.waitFor();
   }
 
-  /** java [-Xmx…] -D… SysmriCli 인자…(클래스 경로는 환경 변수로). */
+  /**
+   * java [-Xmx…] [SYSMRI_JAVA_OPTS…] -D… SysmriCli 인자…(클래스 경로는 환경 변수로). 힙은 화면 프로세스와 같게 하고, {@code
+   * SYSMRI_JAVA_OPTS} 가 있으면 그 뒤에 붙여 그 값이 이긴다(D-157).
+   */
   static List<String> command(List<String> argv) {
+    return command(argv, System.getenv("SYSMRI_JAVA_OPTS"));
+  }
+
+  static List<String> command(List<String> argv, String javaOpts) {
     List<String> c = new ArrayList<>();
     c.add(java().toString());
     c.add("-Xmx" + Math.max(512, Runtime.getRuntime().maxMemory() / MB) + "m");
+    if (javaOpts != null && !javaOpts.isBlank()) {
+      c.addAll(List.of(javaOpts.strip().split("\\s+")));
+    }
     c.add("-Dfile.encoding=UTF-8");
     c.add("-Dstdout.encoding=UTF-8");
     c.add("-Dstderr.encoding=UTF-8");

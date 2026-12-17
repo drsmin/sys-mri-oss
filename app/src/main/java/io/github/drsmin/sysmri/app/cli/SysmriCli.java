@@ -1,7 +1,6 @@
 package io.github.drsmin.sysmri.app.cli;
 
 import io.github.drsmin.sysmri.core.analysis.AnalysisReport;
-import io.github.drsmin.sysmri.core.analysis.ProjectAnalyzer;
 import io.github.drsmin.sysmri.core.model.CodeGraph;
 import io.github.drsmin.sysmri.core.model.NodeKind;
 import io.github.drsmin.sysmri.core.query.Change;
@@ -373,6 +372,7 @@ public final class SysmriCli {
   private final InputStream in;
   private final PrintStream out;
   private final PrintStream err;
+  private boolean buildDirs; // --include-build-dirs(D-157)
 
   SysmriCli(PrintStream out, PrintStream err) {
     this(InputStream.nullInputStream(), out, err);
@@ -408,6 +408,7 @@ public final class SysmriCli {
   private int go(String[] argv) {
     try {
       Args a = parse(argv);
+      buildDirs = a.flag("include-build-dirs");
       return switch (a.command) {
         case "analyze" -> analyze(a);
         case "impact" -> impact(a);
@@ -545,6 +546,7 @@ public final class SysmriCli {
     m.put("filesSeen", r.filesSeen());
     m.put("filesAnalyzed", r.filesAnalyzed());
     m.put("failures", r.failures().stream().map(f -> f.path() + " — " + f.reason()).toList());
+    AnalyzeNotes.put(r, m);
     m.put("nodes", g.nodes().size());
     m.put("edges", g.edges().size());
     m.put("byKind", ReportCommands.countByKind(g));
@@ -778,11 +780,11 @@ public final class SysmriCli {
     return r.graph();
   }
 
-  private static AnalysisReport analyzeTree(Path root) throws IOException {
+  private AnalysisReport analyzeTree(Path root) throws IOException {
     if (!Files.isDirectory(root)) {
       throw new CliException("디렉터리가 아니다: " + root);
     }
-    return ProjectAnalyzer.installed().analyze(root);
+    return AnalyzeNotes.analyze(root, buildDirs, err);
   }
 
   private static SnapshotRef ref(Args a) {

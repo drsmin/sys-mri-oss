@@ -21,7 +21,6 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.stream.Stream;
 
 /**
  * 소스 루트 하나를 분석해 {@link CodeGraph} 를 만든다(NFR-10, D-016).
@@ -32,7 +31,27 @@ import java.util.stream.Stream;
 public final class ProjectAnalyzer {
 
   /** 내려가지 않는 디렉터리. 숨김 디렉터리({@code .git} 등)도 건너뛴다. */
-  private static final Set<String> SKIP_DIRS = Set.of("build", "target", "node_modules", "out");
+  private static final Set<String> SKIP_DIRS = Set.of("node_modules");
+
+  /**
+   * 빌드 결과물 디렉터리(D-157). 소스가 아니라 만든 것(jar·war·압축·번들)이라 기본은 내려가지 않고, 건너뛴 위치를 {@link
+   * AnalysisReport#skipped()} 에 남긴다. {@link #withBuildDirs()} 면 들어간다.
+   */
+  public static final Set<String> BUILD_DIRS = Set.of("build", "target", "out", "dist");
+
+  /**
+   * 글 파일 상한(D-157). 이보다 큰 글 파일(덤프 SQL·묶은 JS 등)은 플러그인에 넘기지 않고 건너뛴 목록에 남긴다 — 통째로 읽어 줄로 나누면 크기의 몇 배를
+   * 잡아 힙을 넘긴다. jar 는 디스크에서 흘려 읽으므로 크기와 상관없다.
+   */
+  public static final long MAX_TEXT_BYTES = 48L * 1024 * 1024;
+
+  /** 이보다 큰 파일은 한 번에 하나씩만 읽는다(큰 파일 여럿이 동시에 힙에 올라오지 않게, D-157). */
+  static final long BIG_FILE_BYTES = 8L * 1024 * 1024;
+
+  /** 내용을 싣지 않고 디스크 위치만 넘기는 압축 형식(플러그인이 필요한 항목만 흘려 읽는다). */
+  private static final java.util.regex.Pattern ARCHIVE =
+      java.util.regex.Pattern.compile(
+          "(?i).+\\.(jar|war|ear|zip|aar|rar|7z|gz|tgz|tar|whl|egg|nupkg)$");
 
   /**
    * 남의 코드를 들여온 디렉터리(D-126). 아래의 소스 파일은 코드 분석(구조·보안·품질·에이전트)에서 뺀다 — jar·lock·설정은 남겨 스택·CVE 는 계속 본다.
@@ -45,8 +64,20 @@ public final class ProjectAnalyzer {
 
   private final List<LanguageAnalyzer> analyzers;
 
+  private final boolean buildDirs;
+
   public ProjectAnalyzer(List<LanguageAnalyzer> analyzers) {
+    this(analyzers, false);
+  }
+
+  private ProjectAnalyzer(List<LanguageAnalyzer> analyzers, boolean buildDirs) {
     this.analyzers = List.copyOf(analyzers);
+    this.buildDirs = buildDirs;
+  }
+
+  /** 빌드 결과물 디렉터리({@link #BUILD_DIRS})도 들어가는 분석기. */
+  public ProjectAnalyzer withBuildDirs() {
+    return new ProjectAnalyzer(analyzers, true);
   }
 
   /** 클래스패스의 플러그인 전부(ServiceLoader). */
@@ -58,21 +89,73 @@ public final class ProjectAnalyzer {
 
   /** {@code root} 아래 파일을 모두 분석한다. */
   public AnalysisReport analyze(Path root) throws IOException {
-    List<Path> files = listFiles(root);
+    List<String> skipped = new ArrayList<>();
+    List<Path> files = listFiles(root, buildDirs, skipped);
+    Set<Path> tooBig = new HashSet<>();
+    for (Path f : files) {
+      if (!archive(f) && size(f) > MAX_TEXT_BYTES) {
+        tooBig.add(f);
+        skipped.add(relative(root, f) + " (" + (size(f) >> 20) + "MB)");
+      }
+    }
     List<FileFailure> failures = new ArrayList<>();
     List<LanguageAnalyzer.Result> results = new ArrayList<>();
     int analyzed = 0;
+    Gate gate = new Gate();
     try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {
       for (LanguageAnalyzer analyzer : analyzers) {
-        List<Path> mine = files.stream().filter(analyzer::supports).toList();
+        List<Path> mine =
+            files.stream().filter(analyzer::supports).filter(f -> !tooBig.contains(f)).toList();
         analyzed += mine.size();
-        results.add(run(analyzer.pipeline(), root, mine, pool, failures));
+        results.add(run(analyzer.pipeline(), root, mine, pool, gate, failures));
       }
     }
     results.add(infra(root, files)); // 언어와 상관없는 인프라 파일(D-122)
     results.add(quality(root, files)); // 코드 품질 사실·중복 코드(D-123)
     results.add(size(root, files)); // 소스량(D-128)
-    return merge(results, files.size(), analyzed, failures);
+    return merge(results, files.size(), analyzed, failures, skipped);
+  }
+
+  /**
+   * 동시에 읽는 파일 수를 묶는다(D-157). 가상 스레드라도 파일마다 내용을 통째로 잡으므로 다 같이 돌면 힙이 파일 합계만큼 필요하다. 작은 파일은 코어 수의 두
+   * 배까지, {@value #BIG_FILE_BYTES} 바이트 넘는 파일은 하나씩.
+   */
+  private static final class Gate {
+    private final java.util.concurrent.Semaphore all =
+        new java.util.concurrent.Semaphore(
+            Math.max(2, Runtime.getRuntime().availableProcessors() * 2));
+    private final java.util.concurrent.Semaphore big = new java.util.concurrent.Semaphore(1);
+
+    <T> T through(Path file, java.util.concurrent.Callable<T> work) throws Exception {
+      boolean large = size(file) > BIG_FILE_BYTES;
+      if (large) {
+        big.acquire();
+      }
+      try {
+        all.acquire();
+        try {
+          return work.call();
+        } finally {
+          all.release();
+        }
+      } finally {
+        if (large) {
+          big.release();
+        }
+      }
+    }
+  }
+
+  private static long size(Path f) {
+    try {
+      return Files.size(f);
+    } catch (IOException e) {
+      return 0;
+    }
+  }
+
+  private static boolean archive(Path f) {
+    return ARCHIVE.matcher(f.getFileName().toString()).matches();
   }
 
   /**
@@ -138,17 +221,20 @@ public final class ProjectAnalyzer {
       Path root,
       List<Path> files,
       ExecutorService pool,
+      Gate gate,
       List<FileFailure> failures) {
     List<Future<F>> futures = new ArrayList<>(files.size());
     for (Path file : files) {
-      futures.add(pool.submit(() -> pipeline.parse(read(root, file))));
+      futures.add(pool.submit(() -> gate.through(file, () -> pipeline.parse(read(root, file)))));
     }
     List<F> parsed = new ArrayList<>(files.size());
     for (int i = 0; i < files.size(); i++) {
       try {
         parsed.add(futures.get(i).get());
       } catch (ExecutionException e) {
-        failures.add(new FileFailure(relative(root, files.get(i)), describe(e.getCause())));
+        Throwable cause =
+            e.getCause() instanceof UncheckedIOException u ? u.getCause() : e.getCause();
+        failures.add(new FileFailure(relative(root, files.get(i)), describe(cause)));
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
         throw new IllegalStateException("분석이 중단됐다", e);
@@ -158,7 +244,11 @@ public final class ProjectAnalyzer {
   }
 
   private static AnalysisReport merge(
-      List<LanguageAnalyzer.Result> results, int seen, int analyzed, List<FileFailure> failures) {
+      List<LanguageAnalyzer.Result> results,
+      int seen,
+      int analyzed,
+      List<FileFailure> failures,
+      List<String> skipped) {
     Map<String, CodeNode> nodes = new LinkedHashMap<>();
     for (LanguageAnalyzer.Result result : results) {
       for (CodeNode node : result.nodes()) {
@@ -183,7 +273,7 @@ public final class ProjectAnalyzer {
       }
     }
     CodeGraph graph = new CodeGraph(List.copyOf(nodes.values()), edges);
-    return new AnalysisReport(graph, seen, analyzed, failures, dangling);
+    return new AnalysisReport(graph, seen, analyzed, failures, dangling, skipped);
   }
 
   /** 같은 id 의 두 노드: 테이블이면 {@link #preferDeclared}, 그 밖에는 같아야 한다. */
@@ -207,21 +297,54 @@ public final class ProjectAnalyzer {
     return bDeclared && !aDeclared ? b : a;
   }
 
-  private static List<Path> listFiles(Path root) throws IOException {
-    try (Stream<Path> walk = Files.walk(root)) {
-      return walk.filter(Files::isRegularFile)
-          .filter(p -> !skipped(root.relativize(p)))
-          .sorted()
-          .toList();
-    }
+  /**
+   * 분석할 파일 목록. 숨김·{@code node_modules} 는 말없이, 빌드 결과물 디렉터리({@link #BUILD_DIRS})는 건너뛴 위치를 {@code
+   * skipped} 에 남기고 내려가지 않는다. 읽을 수 없는 디렉터리도 넘어간다.
+   */
+  private static List<Path> listFiles(Path root, boolean buildDirs, List<String> skipped)
+      throws IOException {
+    List<Path> out = new ArrayList<>();
+    Files.walkFileTree(
+        root,
+        new java.nio.file.SimpleFileVisitor<>() {
+          @Override
+          public java.nio.file.FileVisitResult preVisitDirectory(
+              Path dir, java.nio.file.attribute.BasicFileAttributes attrs) {
+            if (dir.equals(root)) {
+              return java.nio.file.FileVisitResult.CONTINUE;
+            }
+            String name = dir.getFileName().toString();
+            if (name.startsWith(".") || SKIP_DIRS.contains(name)) {
+              return java.nio.file.FileVisitResult.SKIP_SUBTREE;
+            }
+            if (!buildDirs && BUILD_DIRS.contains(name)) {
+              skipped.add(relative(root, dir) + "/");
+              return java.nio.file.FileVisitResult.SKIP_SUBTREE;
+            }
+            return java.nio.file.FileVisitResult.CONTINUE;
+          }
+
+          @Override
+          public java.nio.file.FileVisitResult visitFile(
+              Path file, java.nio.file.attribute.BasicFileAttributes attrs) {
+            if (attrs.isRegularFile() && !skipped(root.relativize(file))) {
+              out.add(file);
+            }
+            return java.nio.file.FileVisitResult.CONTINUE;
+          }
+
+          @Override
+          public java.nio.file.FileVisitResult visitFileFailed(Path file, IOException e) {
+            return java.nio.file.FileVisitResult.CONTINUE;
+          }
+        });
+    out.sort(null);
+    return out;
   }
 
   private static boolean skipped(Path relative) {
     for (int i = 0; i < relative.getNameCount() - 1; i++) {
       String dir = relative.getName(i).toString();
-      if (dir.startsWith(".") || SKIP_DIRS.contains(dir)) {
-        return true;
-      }
       if (VENDOR_DIRS.contains(dir)
           && SOURCE_EXT.matcher(relative.getFileName().toString()).matches()) {
         return true;
@@ -230,11 +353,32 @@ public final class ProjectAnalyzer {
     return false;
   }
 
+  /**
+   * 파일 하나를 플러그인에 줄 모양으로. 압축 파일과 앞부분에 NUL 이 있는 바이너리는 내용을 싣지 않고 디스크 위치만 준다(D-157) — 통째로 읽으면 2GB 넘는
+   * 파일은 바로, 수백 MB jar 여럿이면 곧 힙을 넘긴다.
+   */
   private static SourceFile read(Path root, Path file) {
+    String rel = relative(root, file);
     try {
-      return new SourceFile(relative(root, file), SourceText.decode(Files.readAllBytes(file)));
+      if (archive(file)) {
+        return new SourceFile(rel, "", file.toAbsolutePath());
+      }
+      if (Files.size(file) > BIG_FILE_BYTES && binary(file)) {
+        return new SourceFile(rel, "", file.toAbsolutePath()); // 큰 바이너리는 앞부분만 보고 판정
+      }
+      byte[] bytes = Files.readAllBytes(file);
+      if (SourceText.isBinary(bytes)) {
+        return new SourceFile(rel, "", file.toAbsolutePath());
+      }
+      return new SourceFile(rel, SourceText.decode(bytes));
     } catch (IOException e) {
       throw new UncheckedIOException(e);
+    }
+  }
+
+  private static boolean binary(Path file) throws IOException {
+    try (java.io.InputStream in = Files.newInputStream(file)) {
+      return SourceText.isBinary(in.readNBytes(SourceText.BINARY_PROBE));
     }
   }
 

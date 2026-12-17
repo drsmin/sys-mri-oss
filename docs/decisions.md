@@ -12,6 +12,7 @@
 
 | D | 결정 | 상태 |
 | --- | --- | --- |
+| D-157 | 큰 빌드 결과물 트리 분석 메모리 상한: jar 흘려 읽기·바이너리 안 싣기·동시 처리 묶기·48MB 넘는 글 파일·빌드 폴더 건너뛰고 알림·SYSMRI_JAVA_OPTS | 채택 |
 | D-156 | 거래별 Boot 3 현대화 브리프(modern-brief·MCP modern_brief)·웹 "현대화 브리프" 탭 | 채택 |
 | D-155 | 작업 단위 프롬프트 묶음(agent-prompts·MCP agent_prompts): 거래별(경로 소견 전부·AS-IS 회귀 테스트로 동작 고정)·소견별 md, zip, 웹 "프롬프트 묶음" 탭 | 채택 |
 | D-154 | AI 도우미 기여는 사람 몫을 깎지 않고 도구별로 따로(contrib.ai.tools) · GitLab 머지 제목 브랜치 이름으로 찾기 | 채택 |

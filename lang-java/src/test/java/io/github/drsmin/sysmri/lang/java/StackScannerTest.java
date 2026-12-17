@@ -242,6 +242,41 @@ class StackScannerTest {
   }
 
   @Test
+  void 디스크의_jar_는_흘려_읽어도_바이트로_읽은_것과_같다(@TempDir Path root) throws IOException {
+    byte[] inner =
+        jar(
+            "META-INF/maven/org.apache.logging.log4j/log4j-core/pom.properties",
+            "groupId=org.apache.logging.log4j\nartifactId=log4j-core\nversion=2.14.1\n");
+    byte[] fat =
+        zip(
+            "META-INF/maven/bank/app/pom.properties",
+            "groupId=bank\nartifactId=app\nversion=1.0\n",
+            "BOOT-INF/lib/log4j-core-2.14.1.jar",
+            inner,
+            "BOOT-INF/lib/broken-1.0.jar",
+            "not a zip");
+    Path file = root.resolve("app-1.0.jar");
+    Files.write(file, fat);
+    List<StackFact> streamed = JarStack.scan(new SourceFile("lib/app-1.0.jar", "", file));
+    assertThat(streamed).isEqualTo(JarStack.scan(binary("lib/app-1.0.jar", fat)));
+    assertThat(streamed)
+        .extracting(StackFact::coord, StackFact::version, StackFact::sha1)
+        .containsExactly(
+            tuple("Maven:bank:app", "1.0", JarHashes.sha1(fat)),
+            tuple("Maven:org.apache.logging.log4j:log4j-core", "2.14.1", JarHashes.sha1(inner)),
+            tuple(
+                "Maven::broken",
+                "1.0",
+                JarHashes.sha1("not a zip".getBytes(StandardCharsets.UTF_8))));
+    // 깨진 jar 는 이름만으로
+    Path bad = root.resolve("bad-2.0.jar");
+    Files.writeString(bad, "garbage");
+    assertThat(JarStack.scan(new SourceFile("lib/bad-2.0.jar", "", bad)))
+        .extracting(StackFact::version, StackFact::basis)
+        .containsExactly(tuple("2.0", "jar"));
+  }
+
+  @Test
   void 분석_트리의_jar_가_스택_노드로_그래프에_들어간다(@TempDir Path root) throws IOException {
     Path lib = Files.createDirectories(root.resolve("WEB-INF/lib"));
     Files.write(

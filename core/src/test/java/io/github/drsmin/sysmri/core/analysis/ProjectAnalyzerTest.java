@@ -108,4 +108,71 @@ class ProjectAnalyzerTest {
     assertThat(SourceText.decode(korean.getBytes(ms949))).isEqualTo(korean);
     assertThat(SourceText.decode(korean.getBytes(StandardCharsets.UTF_8))).isEqualTo(korean);
   }
+
+  @Test
+  void 빌드_결과물_폴더와_너무_큰_글_파일은_건너뛰고_목록에_남긴다(@TempDir Path root) throws IOException {
+    Files.createDirectories(root.resolve("web/dist"));
+    Files.createDirectories(root.resolve("app/target"));
+    Files.writeString(root.resolve("web/dist/bundle.t"), "x");
+    Files.writeString(root.resolve("app/target/gen.t"), "x");
+    Files.writeString(root.resolve("ok.t"), "x");
+    try (var f = new java.io.RandomAccessFile(root.resolve("dump.t").toFile(), "rw")) {
+      f.setLength(ProjectAnalyzer.MAX_TEXT_BYTES + 1); // 성긴 파일 — 디스크는 거의 안 쓴다
+    }
+    LineAnalyzer t = new LineAnalyzer();
+    AnalysisReport r = new ProjectAnalyzer(List.of(t)).analyze(root);
+    assertThat(r.graph().nodes()).containsOnlyKeys("t:ok.t");
+    assertThat(r.skipped()).containsExactlyInAnyOrder("app/target/", "web/dist/", "dump.t (48MB)");
+    assertThat(r.failures()).isEmpty();
+    // 물으면 빌드 결과물 폴더도 본다(큰 글 파일은 여전히 건너뛴다)
+    AnalysisReport all = new ProjectAnalyzer(List.of(t)).withBuildDirs().analyze(root);
+    assertThat(all.graph().nodes())
+        .containsOnlyKeys("t:ok.t", "t:web/dist/bundle.t", "t:app/target/gen.t");
+    assertThat(all.skipped()).containsExactly("dump.t (48MB)");
+  }
+
+  @Test
+  void 압축과_바이너리는_내용을_싣지_않고_디스크_위치만_넘긴다(@TempDir Path root) throws IOException {
+    Files.write(root.resolve("lib.t.jar"), new byte[] {'P', 'K', 3, 4});
+    Files.write(root.resolve("blob.t"), new byte[] {'a', 0, 'b'});
+    Files.writeString(root.resolve("text.t"), "hello");
+    List<SourceFile> seen = new java.util.concurrent.CopyOnWriteArrayList<>();
+    LanguageAnalyzer spy =
+        new LanguageAnalyzer() {
+          @Override
+          public String id() {
+            return "spy";
+          }
+
+          @Override
+          public boolean supports(Path file) {
+            return true;
+          }
+
+          @Override
+          public Pipeline<SourceFile> pipeline() {
+            return new Pipeline<>() {
+              @Override
+              public SourceFile parse(SourceFile file) {
+                seen.add(file);
+                return file;
+              }
+
+              @Override
+              public Result link(List<SourceFile> files) {
+                return new Result(List.of(), List.of());
+              }
+            };
+          }
+        };
+    new ProjectAnalyzer(List.of(spy)).analyze(root);
+    Map<String, SourceFile> by = new java.util.HashMap<>();
+    seen.forEach(f -> by.put(f.path(), f));
+    assertThat(by.get("lib.t.jar").content()).isEmpty();
+    assertThat(by.get("lib.t.jar").origin()).isEqualTo(root.resolve("lib.t.jar").toAbsolutePath());
+    assertThat(by.get("blob.t").content()).isEmpty();
+    assertThat(by.get("blob.t").origin()).isNotNull();
+    assertThat(by.get("text.t").content()).isEqualTo("hello");
+    assertThat(by.get("text.t").origin()).isNull();
+  }
 }

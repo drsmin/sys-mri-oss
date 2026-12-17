@@ -100,7 +100,10 @@ sysmri.cmd server --db 내앱.db --host 0.0.0.0 --users users.txt --token <MCP �
 
 ## 5. 메모리 · 안 될 때
 
-- 큰 시스템은 메모리를 늘립니다: `set JAVA_OPTS=-Xmx4g`(윈도우) · `JAVA_OPTS=-Xmx4g ./start.sh`(리눅스).
+- 큰 시스템은 메모리를 늘립니다: `set SYSMRI_JAVA_OPTS=-Xmx4g` 후 `start.cmd`(윈도우) · `SYSMRI_JAVA_OPTS=-Xmx4g ./start.sh`(리눅스).
+  실행 화면이 띄우는 분석에도 그대로 넘어갑니다. 기본 힙은 PC 메모리의 1/4 입니다(예전 `JAVA_OPTS` 도 되지만 `SYSMRI_JAVA_OPTS` 가 이깁니다).
+- 빌드 결과물 폴더(`build`·`target`·`out`·`dist`)는 읽지 않고, 48MB 넘는 글 파일(덤프 SQL·묶은 JS 등)도 건너뜁니다. 건너뛴 곳은 분석 로그의
+  "알림: 건너뛴 곳" 줄에 나옵니다. 폴더까지 보려면 `--include-build-dirs`. jar·war·zip 은 크기와 상관없이 필요한 부분만 읽습니다.
 - 포트가 쓰이고 있으면 다른 포트(두 번째 인자).
 - 결과서 PDF 의 한글이 네모(□)로 나오면 `SYSMRI_FONT` 로 글꼴 파일을 지정합니다.
 - 경로에 공백이 있어도 되지만, 압축은 **짧은 경로**(예: `C:\sysmri`)에 푸는 것이 좋습니다.

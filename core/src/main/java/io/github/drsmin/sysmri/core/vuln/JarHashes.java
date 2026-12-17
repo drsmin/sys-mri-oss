@@ -209,6 +209,32 @@ public final class JarHashes {
     }
   }
 
+  /** 파일의 SHA-1 — 통째로 싣지 않고 흘려 읽는다(큰 jar 도 메모리가 늘지 않게, D-157). */
+  public static String sha1(Path file) throws IOException {
+    try (InputStream in = Files.newInputStream(file)) {
+      return sha1(in);
+    }
+  }
+
+  /** 흐름 끝까지의 SHA-1(소문자 16진). 흐름은 닫지 않는다. */
+  public static String sha1(InputStream in) throws IOException {
+    MessageDigest d = digest();
+    byte[] buf = new byte[64 * 1024];
+    for (int n = in.read(buf); n >= 0; n = in.read(buf)) {
+      d.update(buf, 0, n);
+    }
+    return HexFormat.of().formatHex(d.digest());
+  }
+
+  /** 새 SHA-1 계산기. */
+  public static MessageDigest digest() {
+    try {
+      return MessageDigest.getInstance("SHA-1");
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException("SHA-1 이 없는 JVM", e);
+    }
+  }
+
   /** 40자 16진인가. */
   public static boolean isSha1(String s) {
     return s != null && s.length() == 40 && s.chars().allMatch(c -> Character.digit(c, 16) >= 0);
@@ -259,7 +285,7 @@ public final class JarHashes {
         if (fromRepositoryPath(rel, "0".repeat(40)).isEmpty()) {
           continue;
         }
-        String sha = sha1(Files.readAllBytes(jar));
+        String sha = sha1(jar);
         if (only.isEmpty() || only.contains(sha)) {
           fromRepositoryPath(rel, sha).ifPresent(out::add);
         }

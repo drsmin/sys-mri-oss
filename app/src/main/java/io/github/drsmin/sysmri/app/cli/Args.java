@@ -37,6 +37,7 @@ final class Args {
           "no-verify",
           "anonymize",
           "no-git",
+          "include-build-dirs",
           "open");
 
   final String command;
