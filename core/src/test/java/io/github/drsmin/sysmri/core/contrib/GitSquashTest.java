@@ -248,6 +248,9 @@ class GitSquashTest {
       String n = author.substring(0, author.indexOf(" <"));
       String e = author.substring(author.indexOf('<') + 1, author.length() - 1);
       cmd.addAll(List.of("-c", "user.name=" + n, "-c", "user.email=" + e));
+    } else {
+      // CI 처럼 전역 git 신원이 없는 곳에서도 merge --squash 가 돌게(커밋을 만들지 않아 결과엔 안 남는다)
+      cmd.addAll(List.of("-c", "user.name=Tester", "-c", "user.email=tester@example.invalid"));
     }
     cmd.addAll(List.of(args));
     ProcessBuilder pb = new ProcessBuilder(cmd).redirectErrorStream(true);
