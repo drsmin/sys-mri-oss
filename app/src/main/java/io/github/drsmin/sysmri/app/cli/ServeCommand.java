@@ -40,6 +40,8 @@ final class ServeCommand {
             웹 "브랜치 분석" 화면에서 원문 루트(--root·--src) git 저장소의 브랜치·태그·커밋을 골라 백그라운드로 분석해 같은 .db 에
             git-<이름>-<커밋> 스냅샷으로 둔다. 리비전은 작업 폴더에 임시 인덱스로 꺼내 원본 작업 트리·.git 은 건드리지 않는다.
             맡기기는 같은 출처 화면·로그인을 켰으면 editor 만. 끝나면 그 스냅샷을 시스템 고르개(<시스템>@<스냅샷>)로 열거나 스냅샷 비교로 견준다
+        serve·server 에이전트 작업 화면(D-152): [--fix-decisions <판단.txt>] — 화면에서 적은 판단(오탐·받아들임…)을 fix-plan --decisions 와
+            같은 글 파일에 쓴다. 없으면 --db 옆 fix-decisions.txt
         serve·server 웹 로그인(FR-76, D-090, 기본 꺼짐): --users <계정 파일> [--session-idle 30(분)] [--auth-secure-cookie]
               [--auth-proxy-header X-Remote-User --auth-proxy-from <프록시 IP|CIDR>[,…] [--auth-proxy-role viewer|editor|none]]
             켜면 /api 는 로그인한 사람만(HttpOnly 세션 쿠키·유휴 만료), CVE 예외 고치기는 editor 역할만, 이력의 변경자는 로그인 아이디.
@@ -49,6 +51,19 @@ final class ServeCommand {
             웹은 요청마다 ?system=<아이디>(화면 상단 고르개), /api 도 같은 인자, MCP 는 도구마다 인자 system 과 list_systems.
             기본 시스템만 띄울 때 열고 나머지는 처음 물을 때 연다. --db 도 주면 그 스냅샷이 기본 시스템
       """;
+
+  /**
+   * 에이전트 작업 화면의 판단 파일(D-152): {@code --fix-decisions}, 없으면 {@code --db} 옆 {@code
+   * fix-decisions.txt}.
+   */
+  static Path fixDecisions(Args a) {
+    if (a.get("fix-decisions") != null) {
+      return Path.of(a.get("fix-decisions")).toAbsolutePath().normalize();
+    }
+    return a.get("db") == null
+        ? null
+        : Path.of(a.get("db")).toAbsolutePath().normalize().resolveSibling("fix-decisions.txt");
+  }
 
   /** 한 프로세스 서버가 담아 둘 스냅샷 그래프 기본 수. */
   static final int DEFAULT_CACHE = 4;
@@ -120,7 +135,8 @@ final class ServeCommand {
                     port,
                     a.get("font"),
                     store,
-                    new WebServer.Extras(mounts(systems), auth, revisions))) {
+                    new WebServer.Extras(mounts(systems), auth, revisions)
+                        .withFixDecisions(fixDecisions(a)))) {
               err.println(banner(a, w, systems, cache));
               notices(host, writable, exFiles, auth);
               if (revisions != null) {

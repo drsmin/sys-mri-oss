@@ -10,7 +10,7 @@ subprojects {
 
     group = "io.github.drsmin.sysmri"
     // 판 번호(docs/releasing.md): 평소는 다음 판의 -SNAPSHOT, 태그 릴리스는 -Psysmri.version=<판> 으로 덮는다
-    version = (findProperty("sysmri.version") as String?) ?: "0.2.0-SNAPSHOT"
+    version = (findProperty("sysmri.version") as String?) ?: "0.3.0-SNAPSHOT"
 
     repositories { mavenCentral() }
 

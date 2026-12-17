@@ -58,8 +58,8 @@
 = Confirmed (measured) = counted from version history (commits, people, bulk commits) · Estimated = treats the last author of current lines as the person who knows them (the author is not always the one who knows the work best)
 줄 수·커밋 수는 실력이나 성과가 아니다: 어려운 버그 하나를 고친 한 줄과 화면 복사 천 줄이 같은 무게가 아니고, 검토·설계·운영·장애 대응·짝 작업은 이력에 남지 않는다. 이 표는 사람 평가가 아니라 지식이 어디에 몰렸는지(누구에게 물어야 하나, 누가 빠지면 멈추나)를 보려는 것이다. 지금 줄의 주인은 git blame(공백 무시·같은 파일 안 이동 추적)으로 잰 마지막 작성자다 — 남의 코드를 정리만 한 사람이 주인으로 보일 수 있다. 대량·포맷·이관 커밋은 빼고 그 줄은 주인 모름으로 센다. 같은 사람의 다른 이름·메일은 .mailmap·같은 메일·같은 이름으로 묶고 남은 것은 별칭 표(--authors)로 묶는다. 공통 도우미처럼 여러 묶음에 닿는 파일은 묶음 담당에서 뺀다.
 = Line and commit counts are not skill or performance: one line fixing a hard bug weighs differently from a thousand copied screen lines, and review, design, operations, incident response and pair work leave no trace in the history. This table is not a people evaluation; it shows where knowledge is concentrated (whom to ask, what stops if someone is away). The owner of a current line is its last author measured with git blame (ignoring whitespace, tracking moves within a file), so someone who only tidied others' code can appear as owner. Bulk, formatting and migration commits are excluded and their lines count as owner unknown. Other names and emails of the same person are merged by .mailmap, same email or same name, and the rest through an alias table (--authors). Files reached by several groups, such as shared helpers, are left out of group ownership.
-평가 참고용 양 지표다. 줄·커밋 수는 성과가 아니다 — 업무 난이도·설계·검토·운영·장애 대응은 이력에 없다. 남은 줄 비율이 낮은 것은 나쁜 코드가 아니라 뒤에 바뀐 업무·리팩터링 탓일 수 있다. 대량·포맷 커밋은 뺐다. MR 을 스쿼시로 머지하면 작성자가 머지한 사람으로 바뀌므로, 원래 커밋(refs/merge-requests)이나 작성자 표(--commit-authors)로 실제 작성자를 되살린다 — 머지는 "머지한 MR" 로 따로 센다.
-= Volume indicators for reference in evaluation. Line and commit counts are not performance; task difficulty, design, review, operations and incident response are not in the history. A low share of remaining lines may come from later business changes or refactoring, not bad code. Bulk and formatting commits are excluded. Squash merges make the merger look like the author, so the real authors are restored from the original commits (refs/merge-requests) or an author table (--commit-authors); merges are counted separately as "merged MRs".
+평가 참고용 양 지표다. 줄·커밋 수는 성과가 아니다 — 업무 난이도·설계·검토·운영·장애 대응은 이력에 없다. 남은 줄 비율이 낮은 것은 나쁜 코드가 아니라 뒤에 바뀐 업무·리팩터링 탓일 수 있다. 대량·포맷 커밋은 뺐다. MR 을 스쿼시로 머지하면 작성자가 머지한 사람으로 바뀌므로, 원래 커밋(refs/merge-requests)이나 작성자 표(--commit-authors)로 실제 작성자를 되살린다 — 머지는 "머지한 MR" 로 따로 센다. 스쿼시 커밋은 남은 PR·MR 머리(refs/pull·refs/merge-requests)·브랜치의 원래 커밋 작성자별 줄 수로, 그것도 없으면 Co-authored-by 공동 작성자에게 고르게 나눈다(여러 번 머지된 브랜치는 머지마다 나눠 합산) — 이렇게 나눈 몫은 "추정" 열에 따로 보인다(관측이 아님).
+= Volume indicators for reference in evaluation. Line and commit counts are not performance; task difficulty, design, review, operations and incident response are not in the history. A low share of remaining lines may come from later business changes or refactoring, not bad code. Bulk and formatting commits are excluded. Squash merges make the merger look like the author, so the real authors are restored from the original commits (refs/merge-requests) or an author table (--commit-authors); merges are counted separately as "merged MRs". Squash commits are split by the original authors' line counts on the PR/MR heads (refs/pull, refs/merge-requests) or branches still in the repository, or, failing that, evenly among Co-authored-by co-authors (a branch merged several times is split per merge and summed); shares split this way appear separately in the "estimated" columns (not observed).
 기간 {0}(이력 전체) · 커밋·줄·파일·날 = 기간 안 커밋 · 남은 줄 = 기간 안에 쓴 줄 중 지금 코드에 남은 줄 · 지금 줄 = 기간과 무관한 지금 코드의 주인 · {1}
 = Period {0} (whole history) · commits, lines, files, days = commits in the period · remaining lines = lines written in the period still in current code · current lines = owner of current code regardless of period · {1}
 기간 {0} · 커밋·줄·파일·날 = 기간 안 커밋 · 남은 줄 = 기간 안에 쓴 줄 중 지금 코드에 남은 줄 · 지금 줄 = 기간과 무관한 지금 코드의 주인 · {1}
@@ -218,3 +218,43 @@ git 에 남은 이름·메일이 누구로 묶였나. 잘못 묶였거나 갈라
 = No version history: the CLI takes --git <repository> or --git-history <history.txt>; mcp, serve and server collect it themselves when --src is a git repository (needs the git executable, or SYSMRI_GIT), otherwise give the same options at startup. {0}
 지금 줄 = 지금 코드 중 그 사람이 마지막으로 쓴 줄. 순위표가 아니다 — {0}
 = Current lines = lines of today's code last written by that person. This is not a ranking. {0}
+스쿼시 커밋은 남은 PR·MR 머리(refs/pull·refs/merge-requests)·브랜치의 원래 커밋 작성자별 줄 수로, 그것도 없으면 Co-authored-by 공동 작성자에게 고르게 나눈다(여러 번 머지된 브랜치는 머지마다 나눠 합산) — 이렇게 나눈 몫은 "추정" 열에 따로 보인다(관측이 아님).
+= Squash commits are split by the original authors' line counts on the PR/MR heads (refs/pull, refs/merge-requests) or branches still in the repository, or, failing that, evenly among Co-authored-by co-authors (a branch merged several times is split per merge and summed); shares split this way appear separately in the "estimated" columns (not observed).
+추정 줄
+= Estimated lines
+추정 지금 줄
+= Estimated current lines
+{0} / {1} (추정 {2})
+= {0} / {1} (estimated {2})
+{0} ({1}) (추정 {2})
+= {0} ({1}) (estimated {2})
+주인 아는 지금 줄 {0}줄 중 {1}줄({2})은 스쿼시 커밋을 원래 작성자별로 나눈 추정 주인이다
+= Of {0} current lines with known owner, {1} ({2}) have an estimated owner from splitting squash commits by original author
+스쿼시 커밋 {0}개는 원래 브랜치 커밋을 그대로 되살렸다(트리 일치)
+= Restored {0} squash commits to their original branch commits as they were (tree match)
+스쿼시 커밋 {0}개는 원래 브랜치(PR·MR 머리·남은 브랜치) 커밋의 작성자별 줄 수로 나눴다 — 추정
+= Split {0} squash commits by the original branch commits' line counts per author (PR/MR heads, remaining branches) — estimated
+여러 번 스쿼시 머지된 브랜치 {0}개는 머지마다 그 사이 커밋으로 나눠 합산했다 — 추정
+= {0} branches squash-merged several times were split per merge by the commits in between and summed — estimated
+스쿼시 커밋 {0}개는 Co-authored-by 공동 작성자에게 고르게 나눴다 — 추정
+= Split {0} squash commits evenly among their Co-authored-by co-authors — estimated
+남은 브랜치 {0}개 중 앞 {1}개만 스쿼시 커밋과 견줬다
+= Compared squash commits with only the first {1} of {0} remaining branches
+PR·MR 번호가 있거나 스쿼시로 보이는 커밋 {0}개는 원래 브랜치를 찾지 못해 커밋 작성자 그대로 셌다 — 저장소에서 {1} 뒤 다시 분석하면 나눌 수 있다
+= {0} commits with a PR/MR number or that look squashed had no original branch and were counted under their commit author — run {1} in the repository and analyze again to split them
+MR 머지 {0}건 중 {1}건은 스쿼시로 작성자가 머지한 사람으로 바뀐 것으로 보인다({2}건 못 되살림) — 저장소에서 {3} 또는 {4} 뒤 다시 분석하거나, GitLab API 로 sysmri gitlab-authors 를 돌려 --commit-authors 로 준다
+= Of {0} MR merges, {1} look squashed so the author became the merger ({2} not restored) — run {3} or {4} in the repository and analyze again, or run sysmri gitlab-authors against the GitLab API and pass the result with --commit-authors
+AI 함께 쓴 커밋
+= Commits with AI
+AI 함께 쓴 줄
+= Lines with AI
+AI 와 함께 쓴 커밋(Co-authored-by·Assisted-by·Generated with 줄, AI 가 작성자인 커밋)을 도구별로 따로 셌다. 함께 쓴 줄은 커밋한 사람 몫에도 그대로 있다(검토·책임은 사람) — 사람 표와 줄이 겹친다. AI 가 직접 커밋한 지금 줄은 지식 분포에서 주인 모름이다. 찾는 법은 기준 contrib.ai.tools.
+= Commits written with AI (Co-authored-by, Assisted-by and "Generated with" lines, or commits authored by an AI) are counted separately per tool. Those lines also stay in the committer's share (review and accountability stay with the person), so they overlap with the people table. Current lines committed directly by an AI count as owner unknown in the knowledge distribution. Detection follows the criteria key contrib.ai.tools.
+AI 도우미 기여
+= AI assistant contributions
+AI 도우미
+= AI assistant
+직접 커밋
+= Committed directly
+함께 쓴 사람
+= People who used it

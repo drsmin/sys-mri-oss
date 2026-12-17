@@ -38,19 +38,14 @@ final class FixPlanCommand {
   /** 이 명령만 받는 옵션. */
   static java.util.Set<String> with(java.util.Set<String> options) {
     java.util.Set<String> all = new java.util.HashSet<>(options);
-    all.addAll(java.util.List.of("area", "cards", "decisions"));
+    all.addAll(java.util.List.of("area", "cards", "decisions", "file", "fix-decisions", "unit"));
     return ContribCommand.with(all); // 담당자·지식 분포(D-127) 옵션도 여기서 — SysmriCli 줄 상한
   }
 
   int run(Args a) throws IOException {
     Map<String, String> meta = MriReportCommand.meta(a);
     meta.put("src", srcArgs(a));
-    MriInput in =
-        MriReportCommand.input(a, loader.load(a), meta)
-            .withAgentTraces(AgentTuningCommand.traces(a))
-            .withBatchHistory(SastCommand.history(a))
-            .withCoverage(SastCommand.coverage(a));
-    FixPlan plan = FixPlan.of(in, meta);
+    FixPlan plan = FixPlan.of(input(a, loader, meta), meta);
     String area = a.get("area");
     String level = a.get("level");
     int round = 1;
@@ -78,6 +73,15 @@ final class FixPlanCommand {
           return null;
         });
     return a.flag("fail-on-new") && plan.count("new") > 0 ? NEW_EXIT : 0;
+  }
+
+  /** 결과서와 같은 입력(기준·실측) — 지침 파일(D-152)도 같은 것을 쓴다. */
+  static MriInput input(Args a, PatternCommands.GraphLoader loader, Map<String, String> meta)
+      throws IOException {
+    return MriReportCommand.input(a, loader.load(a), meta)
+        .withAgentTraces(AgentTuningCommand.traces(a))
+        .withBatchHistory(SastCommand.history(a))
+        .withCoverage(SastCommand.coverage(a));
   }
 
   private void write(Args a, FixPlan plan, FixMarkdown.Links links) throws IOException {
@@ -128,7 +132,7 @@ final class FixPlanCommand {
   }
 
   /** {@code --decisions 판단.txt}: 보고 줄 {@code ID: 오탐 — 이유}. 파일이 아직 없으면(첫 판) 빈 것. */
-  private static Map<String, String> decisions(Args a) throws IOException {
+  static Map<String, String> decisions(Args a) throws IOException {
     String f = a.get("decisions");
     if (f == null || !Files.isRegularFile(Path.of(f))) {
       return Map.of();
@@ -187,7 +191,7 @@ final class FixPlanCommand {
           "agent-trace");
 
   /** 확인 명령에 그대로 넣을 원문 인자(+ 같은 입력 옵션). */
-  private static String srcArgs(Args a) {
+  static String srcArgs(Args a) {
     StringBuilder sb = new StringBuilder();
     if (a.get("src") != null) {
       sb.append("--src ").append(a.get("src"));
@@ -205,7 +209,7 @@ final class FixPlanCommand {
     return sb.toString();
   }
 
-  private static FixSource source(Args a) {
+  static FixSource source(Args a) {
     String root = a.get("src") != null ? a.get("src") : a.get("root");
     if (root == null || !Files.isDirectory(Path.of(root))) {
       return FixSource.none();

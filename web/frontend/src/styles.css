@@ -1698,3 +1698,95 @@ table.grid tfoot td {
 td .path-tail {
   max-width: 280px;
 }
+
+/* 에이전트 작업(D-152): 지침 파일 미리 보기·작업 카드 */
+.md-lite {
+  font-size: 14px;
+  line-height: 1.6;
+  max-height: calc(100vh - 300px);
+  overflow: auto;
+}
+.md-lite h2 {
+  font-size: 20px;
+  margin: 4px 0 8px;
+}
+.md-lite h3 {
+  font-size: 16px;
+  margin: 18px 0 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.md-lite h4 {
+  font-size: 14px;
+  margin: 12px 0 4px;
+}
+.md-lite p,
+.md-lite ul,
+.md-lite ol {
+  margin: 6px 0;
+}
+.md-lite code,
+.kv code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--accent-soft);
+  padding: 0 3px;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+.md-lite blockquote {
+  margin: 6px 0;
+  padding: 4px 10px;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+}
+.md-raw {
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.md-raw.tall {
+  max-height: calc(100vh - 300px);
+  overflow: auto;
+}
+.md-raw.prompt {
+  max-height: 320px;
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+}
+ol.toc {
+  margin: 0 0 6px;
+  padding-left: 20px;
+}
+dl.kv {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+}
+dl.kv dt {
+  color: var(--muted);
+}
+dl.kv dd {
+  margin: 0;
+}
+.badge.st-new {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.badge.st-changed {
+  color: var(--accent);
+}
+.badge.st-decided,
+.badge.st-human {
+  color: var(--muted);
+}
+input.grow {
+  flex: 1;
+  min-width: 160px;
+}

@@ -19,6 +19,7 @@ final class ContribNames {
 
   private final ContribAuthors authors;
   private final ContribConfig cfg;
+  private final ContribAi ai;
   private final Set<String> nonHuman = new HashSet<>();
   private final Map<String, String> names = new HashMap<>();
   private final Map<String, Map<String, Integer>> seen = new HashMap<>();
@@ -26,6 +27,7 @@ final class ContribNames {
   ContribNames(GitHistory h, ContribConfig cfg, ContribAuthors authors) {
     this.authors = authors;
     this.cfg = cfg;
+    this.ai = ContribAi.of(cfg);
     for (GitHistory.Commit c : h.commits()) {
       authors.see(c.name(), c.email());
     }
@@ -52,7 +54,9 @@ final class ContribNames {
     Pattern bots = cfg.bots();
     String id = authors.id(name, email);
     seen.computeIfAbsent(id, k -> new TreeMap<>()).merge(name, weight, Integer::sum);
-    if (bots.matcher(name).find() || bots.matcher(email).find()) {
+    if (bots.matcher(name).find()
+        || bots.matcher(email).find()
+        || ai.author(name, email) != null) { // AI 도우미가 직접 커밋(D-154) — 따로 센다
       nonHuman.add(id);
     }
     String a = authors.aliasName(name, email);
@@ -63,6 +67,10 @@ final class ContribNames {
 
   String id(String name, String email) {
     return authors.id(name, email);
+  }
+
+  ContribAi ai() {
+    return ai;
   }
 
   boolean nonHuman(String id) {

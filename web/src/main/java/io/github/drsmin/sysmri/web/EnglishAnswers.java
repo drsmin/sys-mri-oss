@@ -42,6 +42,7 @@ class EnglishAnswers implements ResponseBodyAdvice<Object> {
       Set.of(
           "note",
           "limits",
+          "aiNote",
           "where",
           "kindLabel",
           "basis",

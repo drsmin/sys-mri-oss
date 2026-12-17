@@ -922,6 +922,9 @@ contrib.bulk.keyword.files = 20
 contrib.bulk.words = (?:\b(?:re)?format|prettier|spotless|eslint --fix|checkstyle|whitespace|indent|license|copyright|initial import|import from svn|git-svn|svn2git|\bmove\b|rename|포맷|정렬|들여쓰기|공백|줄바꿈|코드 ?정리|라이선스|이관|최초 ?(?:등록|반영|커밋)|일괄)
 # 사람 아닌 계정(그 줄은 주인 모름)
 contrib.bots = (?:\[bot\]|dependabot|renovate|github-actions|gitlab-ci|jenkins|buildbot|^ci$|^build$|^deploy$|^root$|^admin(?:istrator)?$)
+# AI 도우미(D-154): "이름:정규식" 을 ; 로 잇는다(대소문자 무시·낱말 경계). 커밋 작성자·Co-authored-by·Assisted-by·"Generated with" 줄에서 찾는다.
+# 사람 이름과 겹치지 않게 메일·도구 이름으로 적는다(Claude·Devin·Jules 는 사람 이름이기도 하다). AI 와 함께 쓴 줄은 커밋한 사람 몫에 그대로 두고, AI 도우미는 도구별로 따로 센다. 새 도구가 나오면 여기 더한다
+contrib.ai.tools = Claude:anthropic|claude[ -]code|claude\.ai|claude[ -](?:opus|sonnet|haiku|fable); Copilot:copilot; Cursor:cursoragent|cursor\.com|cursor agent; Codex:codex|chatgpt|noreply@openai\.com; Gemini:gemini|google-labs-jules|jules\.google; Devin:devin-ai|devin\.ai|devin ai; Aider:aider; Amazon Q:amazon q|amazon-q|codewhisperer; Windsurf:windsurf|codeium; Tabnine:tabnine; Cline:cline\.bot|cline bot; Qwen Code:qwen-code|qwen code
 # 뺄 파일: 생성 코드·외부 라이브러리·잠금 파일·압축 JS·빌드 산출물
 contrib.skip.paths = (?:^|/)(?:node_modules|vendor|third_party|dist|build|target|out|generated|gen|\.idea|\.vscode)/|(?:package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|Pipfile\.lock|go\.sum|gradle\.lockfile)$|\.min\.(?:js|css)$|\.map$
 # 사람 이름 대신 "개발자 A·B…"(결과서를 넓게 돌릴 때)

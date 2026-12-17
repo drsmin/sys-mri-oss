@@ -32,6 +32,7 @@ import { SizeView } from "./views/Size";
 import { ContribView } from "./views/Contrib";
 import { Summary } from "./views/Summary";
 import { Vulns } from "./views/Vulns";
+import { AgentWork } from "./views/AgentWork";
 import { FINDING_KINDS, FindingsView, findingKind } from "./views/Findings";
 
 type Tab = { view: View; label: string };
@@ -57,11 +58,12 @@ export const NAV: NavItem[] = [
   },
   {
     label: tr("현대화"),
-    title: tr("현대화 난이도·패턴 검토·시스템 규모"),
+    title: tr("현대화 난이도·패턴 검토·시스템 규모·코드 에이전트에게 줄 지침과 작업"),
     items: [
       { view: "difficulty", label: tr("현대화 난이도") },
       { view: "review", label: tr("패턴 검토") },
       { view: "size", label: tr("시스템 규모") },
+      { view: "agent", label: tr("에이전트 작업") },
     ],
   },
   {
@@ -231,6 +233,14 @@ function Main({ me, systems, launcher, onLogout }: { me: Me; systems: Systems | 
           {view === "size" && <SizeView kind={p("kind")} type={p("type")} q={p("q")} />}
           {view === "contrib" && <ContribView level={p("level")} q={p("q")} units={p("units")} tab={p("tab")} from={p("from")} to={p("to")} />}
           {view === "branches" && <Branches />}
+          {view === "agent" && (
+            <AgentWork
+              key={p("tab") ?? "guide"}
+              tab={p("tab")}
+              file={p("file")}
+              filter={{ area: p("area"), level: p("level"), prev: p("prev"), status: p("status"), q: p("q"), id: p("id"), unit: p("unit") }}
+            />
+          )}
           {view === "run" && <Run empty={empty} />}
           {findingKind(view) && (
             <FindingsView

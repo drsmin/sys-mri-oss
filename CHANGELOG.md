@@ -7,6 +7,21 @@ All notable changes are listed here per release, following Keep a Changelog and 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
+코드 에이전트와 함께 일하는 판: 분석 결과로 에이전트 지침·작업 단위 프롬프트·거래별 Boot 3 현대화 브리프를 만들고 웹 "에이전트 작업" 화면에서 본다. 기여도는 스쿼시 머지와 AI 도우미를 따로 다룬다. / Working with coding agents: guideline files, work-unit prompts and per-transaction Boot 3 briefs from the analysis, shown in a web "Agent work" screen; contribution now handles squash merges and AI assistants separately.
+
+### Added
+- **거래별 Boot 3 현대화 브리프**: 거래 하나를 Java 21·Spring Boot 3.5 로 옮기는 지침서 — 지금 구조, 바꿀 것(근거 위치), 목표 구조(거래별 패키지·라이브러리 대응), 이 거래 원문으로 만든 전후 예시(서비스·SQL JdbcClient/MyBatis 3·@RestController·record), 옮기는 순서(AS-IS 회귀 테스트로 먼저 고정, 끝에 tobe-tests), 완료 기준. 자동 변환이 아니다. CLI `sysmri modern-brief`(폴더·zip), MCP `modern_brief`, 웹 "에이전트 작업" 네 번째 탭. / Per-transaction Spring Boot 3 modernization briefs (English with `--lang en`).
+- **작업 단위 프롬프트 묶음**: 거래별(그 거래 경로의 소견 전부·흐름·관련 파일·AS-IS 회귀 테스트로 동작 고정·완료 기준)·소견별 Markdown 을 하나씩 코드 에이전트에 붙여 넣는다. CLI `sysmri agent-prompts`(폴더·zip), MCP `agent_prompts`, 웹 "에이전트 작업 › 프롬프트 묶음"(미리보기·복사·md·zip). / Work-unit prompt bundle per transaction and per finding (CLI, MCP, web tab).
+- **코드 에이전트 지침 파일**: 분석 결과로 `AGENTS.md`·`CLAUDE.md` 를 만든다(빌드·시험 명령, 구조·주요 흐름, 위험 구역, 손대지 말 곳, 열린 높음 작업, 작업 규칙). 손으로 쓴 칸은 다시 만들어도 남는다. CLI `sysmri agent-guide`, MCP `agent_guide`. / Agent guideline files generated from the analysis.
+- **웹 "에이전트 작업" 화면**: 지침 파일 미리보기·내려받기, 작업 지시서(fix-plan) 카드 거르기·작업마다 프롬프트 복사·판단 기록(`serve --fix-decisions`)·다시 분석 뒤 해소 목록. / Web "Agent work" screen for guidelines and fix-plan tasks.
+- **스쿼시 머지 기여 되살리기(D-153)**: 스쿼시로 합쳐진 커밋을 PR·MR 번호(`refs/pull`·`refs/merge-requests`)·남은 브랜치·같은 내용·`Co-authored-by` 로 원래 작성자에게 돌려준다. 한 브랜치가 여러 번 머지되면 사람별로 합산. 나눈 몫은 "추정 줄"로 따로 보인다(결과서·xlsx·웹·MCP `estimatedLines`). 로컬 git 단서만 쓴다. / Squash-merge credit recovery from PR/MR refs, surviving branches, identical content and Co-authored-by; split shares are marked as estimated.
+- **AI 도우미 기여 따로 보기(D-154)**: 커밋 작성자·꼬리말(`Co-authored-by`·`Assisted-by`·`Generated-by` 등)에서 AI 도구를 찾아(기준 키 `contrib.ai.tools`, 바꿀 수 있음) 도구별 커밋·줄·함께 쓴 사람을 따로 센다. 함께 쓴 줄은 사람 몫을 깎지 않는다. 결과서 "AI 도우미 기여" 표·웹·MCP/`/api` `review.ai`. / AI assistant contribution shown per tool (configurable `contrib.ai.tools`) without reducing the human author's share.
+
+### Fixed
+- **GitLab 머지 커밋**: `Merge branch 'x' into 'y'` 제목의 브랜치 이름으로 원래 브랜치를 찾고, 시각이 어긋나는 브랜치 커밋을 하나뿐이라는 이유로 통째로 붙이던 대체를 없앴다. / GitLab merge commits: the branch name in the title is used to find the source branch, and a fallback that attached unrelated later branch commits was removed.
+
 ## [0.2.0] - 2026-12-16
 
 영어 판(결과서·명령줄·웹 /api)과 웹 화면 다듬기·파비콘. 기본은 한국어 그대로. / English edition (report, CLI, web /api), web UI polish and a favicon; Korean stays the default.
@@ -80,6 +95,7 @@ All notable changes are listed here per release, following Keep a Changelog and 
 - **배포**: 내부망(폐쇄망)용 반입본 `scripts/offline-bundle.sh`(JRE·CVE 번들·글꼴 포함, 망 끊고 검증),
   `v*` 태그로 GitHub Release 자동 게시(SHA256SUMS·LICENSES·NOTICE).
 
-[Unreleased]: https://github.com/drsmin/sys-mri-oss/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/drsmin/sys-mri-oss/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/drsmin/sys-mri-oss/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/drsmin/sys-mri-oss/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/drsmin/sys-mri-oss/releases/tag/v0.1.0

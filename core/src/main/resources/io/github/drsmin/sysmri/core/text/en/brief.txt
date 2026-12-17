@@ -1,0 +1,406 @@
+# 거래별 Boot 3 현대화 브리프(D-156): 브리프 글·목차·바꿀 것 표·코드 틀 주석·modern-brief 명령 줄.
+
+거래별 현대화 브리프
+= Per-transaction modernization briefs
+
+시스템 {0} · {1} · 브리프 {2}개 / 거래 {3}개 · 대상 {4} — SYS-MRI 가 분석 결과로 만들었다.
+= System {0} · {1} · {2} briefs / {3} transactions · target {4} — built by SYS-MRI from the analysis.
+
+자동 변환이 아니다. 거래마다 지금 구조, 바꿀 것, 목표 구조, 이 거래 원문으로 만든 전후 예시, 옮기는 순서, 완료 기준을 담은 지침서다 — 사람이 따라 옮기거나 코드 에이전트에 맡기고 사람이 검토한다.
+= This is not automatic conversion. Each transaction gets a guide with its current structure, what changes, the target structure, before/after examples built from that transaction's own source, the step order and done criteria — a person follows it, or hands it to a coding agent and reviews the result.
+
+1. 아래 표 순서(난이도 낮은 것부터)로 거래 하나를 고른다.
+= 1. Pick one transaction in the order of the table below (easiest first).
+
+2. 브리프의 첫 단계대로 AS-IS 회귀 테스트로 지금 동작부터 고정한다 — 없으면 sysmri asis-tests 로 만든다.
+= 2. As the brief's first step says, lock the current behavior with the AS-IS regression test — if there is none, build it with sysmri asis-tests.
+
+3. 순서대로 옮긴다. 코드 에이전트에 맡길 때는 저장소 루트에 AGENTS.md(sysmri agent-guide)를 두고 브리프 파일을 통째로 붙여 넣는다.
+= 3. Move it step by step. To hand it to a coding agent, put AGENTS.md (sysmri agent-guide) at the repository root and paste the whole brief file.
+
+4. AS-IS 기록으로 만든 TO-BE 테스트(sysmri tobe-tests)가 모두 통과해야 그 거래가 끝난다.
+= 4. The transaction is done only when every TO-BE test built from the AS-IS record (sysmri tobe-tests) passes.
+
+| 순서 | 파일 | 거래 | 난이도 | 쓰기 | SQL 층 | 바꿀 것 | AS-IS 회귀 테스트 | 소견 |
+= | Order | File | Transaction | Difficulty | Write | SQL layer | Changes | AS-IS regression tests | Findings |
+
+ (빠른 성과)
+=  (quick win)
+
+옮길 거래가 없다.
+= No transactions to move.
+
+첫 거래 추천
+= Suggested first transaction
+
+[{0}]({1}) — {2}. 방법을 한 거래로 먼저 굳힌 뒤 같은 틀로 넓힌다.
+= [{0}]({1}) — {2}. Settle the method on one transaction first, then widen with the same template.
+
+쓰기 거래
+= write transaction
+
+읽기 거래
+= read transaction
+
+회귀 테스트는 먼저 만든다
+= build the regression test first
+
+회귀 테스트 있음
+= has a regression test
+
+난이도 없음
+= no difficulty score
+
+난이도 {0}
+= difficulty {0}
+
+현대화 브리프 — {0}
+= Modernization brief — {0}
+
+SYS-MRI 현대화 브리프 · 시스템 {0} · {1} · 대상 {2}. 자동 변환 결과가 아니라 사람과 코드 에이전트가 따라 옮기는 지침서다 — 전후 예시의 "후" 는 이 거래의 이름으로 채운 틀이고 검증 전이다.
+= SYS-MRI modernization brief · system {0} · {1} · target {2}. Not an automatic conversion but a guide that people and coding agents follow — the "after" side of each example is a template filled with this transaction's names and is not yet verified.
+
+거래 {0} 의 백엔드를 {1} 로 옮긴다. 같은 입력에 같은 응답·같은 테이블 변경·같은 오류 코드를 낸다. 화면·채널·거래코드·URL·테이블은 그대로 두고 거래 하나씩 바꾼다(교살자 방식).
+= Move the backend of transaction {0} to {1}. The same input must give the same response, the same table changes and the same error codes. Screens, channels, transaction codes, URLs and tables stay as they are; transactions move one at a time (strangler pattern).
+
+- 같은 화면이 거래코드 {0} 도 부른다 — 그 거래는 제 브리프에서 따로 옮긴다
+= - The same screen also calls transaction code {0} — that one moves separately, in its own brief
+
+- 쓰기 거래 — 트랜잭션 경계와 되돌림이 원본과 같아야 한다
+= - Write transaction — the transaction boundary and rollback must match the original
+
+- 읽기 거래
+= - Read transaction
+
+- 난이도 {0}/100 · 현대화 순서 {1}{2}
+= - Difficulty {0}/100 · modernization order {1}{2}
+
+지금 구조 (AS-IS)
+= Current structure (AS-IS)
+
+| 층 | 원본 | 위치 |
+= | Layer | Original | Location |
+
+입구
+= Entry
+
+(원문 폴더가 없어 원문 조각 없이 그래프로만 썼다 — --src 또는 --root 를 주면 전후 예시에 원본 코드가 실린다)
+= (No source folder, so this was written from the graph alone without source excerpts — pass --src or --root to put the original code in the before/after examples)
+
+바꿀 것 한눈에
+= What changes at a glance
+
+| 옛 방식 | 근거 | Boot 3 에서 |
+= | Old way | Evidence | In Boot 3 |
+
+ 외 {0}곳
+=  and {0} more
+
+전후 예시
+= Before/after examples
+
+"전" 은 이 거래의 원본 그대로, "후" 는 같은 이름으로 채운 Boot 3 틀이다. 업무 본문(검사·계산·오류 코드)은 원본을 줄 단위로 옮긴다.
+= "Before" is this transaction's original code as is; "after" is a Boot 3 template filled with the same names. The business body (checks, calculations, error codes) is moved from the original line by line.
+
+서비스 — 설정자 주입·Map → 생성자 주입·record·@Transactional
+= Service — setter injection and Map → constructor injection, records, @Transactional
+
+SQL — iBATIS 동적 SQL → MyBatis 3 매퍼
+= SQL — iBATIS dynamic SQL → MyBatis 3 mapper
+
+SQL — iBATIS 문장 → JdbcClient 저장소
+= SQL — iBATIS statements → JdbcClient repository
+
+동적 태그 대응: isNotEmpty → <if test="x != null and x != ''">, isEqual → <if test="x == 'v'">, dynamic → <where>, iterate → <foreach>, #x# → #{x}, $x$ → ${x}(치환은 허용 값으로 거른다).
+= Dynamic tag mapping: isNotEmpty → <if test="x != null and x != ''">, isEqual → <if test="x == 'v'">, dynamic → <where>, iterate → <foreach>, #x# → #{x}, $x$ → ${x} (filter substitutions against allowed values).
+
+(나머지 SQL {0}개도 같은 방식 — 문장은 그대로, 바인딩만)
+= (The other {0} SQL statements go the same way — statement unchanged, bindings only)
+
+주의: {0} 에 문자열 치환 {1} 이 있다 — 바인딩으로 바꾸거나 허용 값 목록으로 거른다.
+= Caution: {0} has string substitution {1} — turn it into a binding or filter it against a list of allowed values.
+
+입구 — 화면 컨트롤러·거래코드 → @RestController
+= Entry — screen controller or transaction code → @RestController
+
+전: 채널 Java 없이 화면 {0} 이 거래코드 {1} 를 바로 부른다.
+= Before: screen {0} calls transaction code {1} directly, with no channel Java.
+
+옛 화면·채널은 바꾸지 않는다. 옮기는 동안 옛 입구(거래코드)는 호환 입구(/tx.do, D-048)가 새 서비스로 잇고, 새 화면만 REST 를 쓴다.
+= Old screens and channels do not change. While moving, the compatibility entry (/tx.do, D-048) connects the old entry (transaction code) to the new service; only new screens use REST.
+
+요청·응답 — Map → record
+= Request and response — Map → record
+
+전: (원문 없음)
+= Before: (no source)
+
+전 — 원본 {0}
+= Before — original {0}
+
+후 — Boot 3 틀(검증 전)
+= After — Boot 3 template (not verified)
+
+옮기는 순서
+= Step order
+
+**먼저 지금 동작을 고정한다.**
+= **Lock the current behavior first.**
+
+이 거래를 지키는 AS-IS 회귀 테스트가 없다 — 원본을 돌려 기록한 회귀 JUnit 을 지금 모듈에 넣는다(D-098):
+= There is no AS-IS regression test guarding this transaction — add a regression JUnit recorded by running the original to the current module (D-098):
+
+ --src <원문 폴더> --project {0} --out <기록 폴더> --legacy-cp <원본 클래스패스>
+=  --src <source folder> --project {0} --out <record folder> --legacy-cp <original classpath>
+
+아래 AS-IS 회귀 테스트가 지금 코드에서 모두 통과하는지 본다:
+= Check that these AS-IS regression tests all pass on the current code:
+
+새 패키지 {0} 를 목표 구조대로 만든다(Boot 3 모듈 하나에 거래별 패키지).
+= Create the new package {0} following the target structure (one package per transaction in one Boot 3 module).
+
+요청·응답 record 를 만든다 — 키 이름은 원본 그대로.
+= Create the request and response records — key names as in the original.
+
+매퍼로 SQL 을 옮긴다 — 문장은 그대로, 동적 태그만 MyBatis 3 로.
+= Move the SQL into the mapper — statements unchanged, only the dynamic tags become MyBatis 3.
+
+저장소로 SQL 을 옮긴다 — 문장은 그대로, 바인딩만 :이름 으로.
+= Move the SQL into the repository — statements unchanged, only bindings become :name.
+
+서비스 본문을 원본에서 줄 단위로 옮긴다 — 검사 순서·trim·기본값·오류 코드·외부 호출 순서까지 같게.
+= Move the service body from the original line by line — same check order, trim, defaults, error codes and order of external calls.
+
+입구(@RestController)를 붙이고, 옛 거래코드 입구는 호환 입구로 잇는다.
+= Add the entry (@RestController) and connect the old transaction-code entry through the compatibility entry.
+
+AS-IS 기록으로 TO-BE 테스트를 만들어 돌린다(D-096):
+= Build and run TO-BE tests from the AS-IS record (D-096):
+
+ --project <TO-BE 프로젝트> --tobe-cp <TO-BE 클래스·라이브러리> --run --junit-cp @agent/build/harness/junit.cp --out <폴더>
+=  --project <TO-BE project> --tobe-cp <TO-BE classes and libraries> --run --junit-cp @agent/build/harness/junit.cp --out <folder>
+
+자동 생성까지 차등 비교해 보려면(선택): sysmri modernize 가 원본을 돌린 결과와 생성 코드를 케이스마다 견준다(D-026) — 결과는 사람이 검토한다.
+= To also try differential checking of generated code (optional): sysmri modernize compares, case by case, the original's results with the generated code (D-026) — a person reviews the result.
+
+옮기며 함께 볼 소견
+= Findings to watch while moving
+
+옮기는 변경에는 동작을 바꾸는 수정을 섞지 않는다. 아래 소견은 옮긴 코드에서도 그대로 남는지 보고, 고치는 것은 따로(프롬프트 묶음의 거래별 프롬프트) 한다.
+= Do not mix behavior-changing fixes into the move. Check whether these findings carry over into the moved code, and fix them separately (the per-transaction prompt in the prompt bundle).
+
+| ID | 중요도 | 위치 | 제목 |
+= | ID | Severity | Location | Title |
+
+| … | | | 외 {0}건 |
+= | … | | | {0} more |
+
+하지 않을 것
+= Do not
+
+- 업무 규칙·오류 코드·문구를 "고치지" 않는다 — 바꿀 규칙이면 옮긴 뒤 따로 결정한다.
+= - Do not "fix" business rules, error codes or messages — a rule to change is decided separately after the move.
+
+- SQL 을 옮기면서 튜닝하지 않는다(문장 그대로). 튜닝은 옮긴 뒤 sql-tuning 소견으로.
+= - Do not tune SQL while moving it (statements unchanged). Tune afterwards from the sql-tuning findings.
+
+- 거래코드·URL·테이블·컬럼 이름과 다른 시스템과의 약속(전문·API)을 바꾸지 않는다.
+= - Do not change transaction codes, URLs, table and column names, or contracts with other systems (messages, APIs).
+
+- 화면·채널·MCI 를 함께 바꾸지 않는다 — 거래 하나씩.
+= - Do not change screens, channels or MCI along with it — one transaction at a time.
+
+AS-IS 회귀 테스트가 옮기기 전 지금 코드에서 통과한다
+= The AS-IS regression test passes on the current code before the move
+
+AS-IS 기록으로 만든 TO-BE 테스트가 모든 케이스에서 통과한다(응답·테이블 변경·오류 코드)
+= The TO-BE tests built from the AS-IS record pass in every case (response, table changes, error codes)
+
+새 패키지에 옛 방식이 없다: {0} 가 빈 결과
+= No old ways in the new package: {0} returns nothing
+
+지금 모듈 빌드·시험이 그대로 통과한다: {0}
+= The current module's build and tests still pass: {0}
+
+지금 모듈 빌드·시험이 그대로 통과한다(AGENTS.md 의 명령)
+= The current module's build and tests still pass (the commands in AGENTS.md)
+
+새 서비스 메서드 {0} 의 반환·예외가 원본과 같은 모양이다
+= The new service method {0} returns and throws in the same shape as the original
+
+보고: 바꾼 파일, 원본과 다르게 둔 곳과 이유, 남은 소견
+= Report: files changed, places left different from the original and why, remaining findings
+
+spring-boot-starter-jdbc 의 JdbcClient
+= JdbcClient from spring-boot-starter-jdbc
+
+HikariCP(Boot 기본 풀)
+= HikariCP (Boot's default pool)
+
+(원문 없음 — 그래프로만)
+= (no source — from the graph only)
+
+설정자 주입(setXxx)
+= Setter injection (setXxx)
+
+생성자 주입(final 필드)
+= Constructor injection (final fields)
+
+XML 빈 정의(<bean>·<property ref>)
+= XML bean definitions (<bean>, <property ref>)
+
+@Service·@Repository 컴포넌트 스캔
+= @Service and @Repository component scan
+
+XML 트랜잭션 선언(tx:advice)
+= XML transaction declaration (tx:advice)
+
+@Transactional(서비스 메서드 하나 = 트랜잭션 하나)
+= @Transactional (one service method = one transaction)
+
+iBATIS DAO(SqlMapClient·BaseDao)
+= iBATIS DAO (SqlMapClient, BaseDao)
+
+JdbcClient 저장소(동적 SQL 이면 MyBatis 3 @Mapper)
+= JdbcClient repository (MyBatis 3 @Mapper for dynamic SQL)
+
+iBATIS SqlMap XML(#x# 바인딩)
+= iBATIS SqlMap XML (#x# bindings)
+
+SQL 문장은 그대로, 바인딩만 :x(JdbcClient)·#{x}(MyBatis 3)
+= SQL statements unchanged, only bindings: :x (JdbcClient) or #{x} (MyBatis 3)
+
+문자열 치환 SQL($x$·${x})
+= String-substituted SQL ($x$, ${x})
+
+바인딩으로 — 치환이 꼭 필요하면 허용 값 목록으로 거른다
+= Use bindings — if substitution is truly needed, filter against a list of allowed values
+
+raw Map·List 입출력과 형 변환((String) input.get)
+= Raw Map and List in and out, with casts ((String) input.get)
+
+요청·응답 record(키 이름 그대로)
+= Request and response records (same key names)
+
+javax.* 패키지
+= javax.* packages
+
+jakarta.*(Boot 3 = Jakarta EE 10)
+= jakarta.* (Boot 3 = Jakarta EE 10)
+
+옛 MVC 컨트롤러(ModelAndView·Controller 상속·Struts Action)
+= Old MVC controllers (ModelAndView, Controller subclasses, Struts Action)
+
+@RestController + record 응답
+= @RestController + record responses
+
+java.util.Date·SimpleDateFormat
+= java.util.Date, SimpleDateFormat
+
+java.time(LocalDate·LocalDateTime) — 형식 문자열은 같게
+= java.time (LocalDate, LocalDateTime) — keep the same format strings
+
+업무 오류 예외(오류 코드 문자열)
+= Business error exceptions (error code strings)
+
+오류 코드 enum + @RestControllerAdvice(코드 값·문구 그대로)
+= Error code enum + @RestControllerAdvice (same code values and messages)
+
+동적 SQL 태그(isNotEmpty·iterate 등)
+= Dynamic SQL tags (isNotEmpty, iterate, …)
+
+MCI 경유(채널 → 허브 → 백엔드)
+= Via MCI (channel → hub → backend)
+
+채널·MCI·전문은 그대로, 수신부 뒤 백엔드만 바꾼다
+= Channel, MCI and messages stay; only the backend behind the receiver changes
+
+화면(JSP·RIA·XML)
+= Screens (JSP, RIA, XML)
+
+화면은 그대로 — 거래코드 입구(호환 /tx.do, D-048)가 새 서비스를 부른다
+= Screens stay — the transaction-code entry (compatibility /tx.do, D-048) calls the new service
+
+목표 구조 (TO-BE)
+= Target structure (TO-BE)
+
+Boot 3 모듈 하나에 거래마다 패키지 하나 — 층은 하위 패키지로 나눈다. 여러 거래가 함께 쓰는 오류 코드·예외 처리는 공통 패키지에 한 번만 둔다.
+= One package per transaction in one Boot 3 module — layers are sub-packages. Error codes and exception handling shared by several transactions live once in a common package.
+
+입구(REST) — 거래 {0}
+= Entry (REST) — transaction {0}
+
+업무 규칙
+= Business rules
+
+요청 record
+= Request record
+
+응답 record
+= Response record
+
+공통 — 오류 코드 값 그대로
+= Common — same error code values
+
+데이터소스(HikariCP)·JNDI
+= Data source (HikariCP) or JNDI
+
+AS-IS 기록으로 만든 시험(tobe-tests)
+= Tests built from the AS-IS record (tobe-tests)
+
+| 지금 | Boot 3 에서 |
+= | Now | In Boot 3 |
+
+(새로)
+= (new)
+
+지금 판: {0}
+= Current versions: {0}
+
+원본 {0} 을 옮겼다(거래 {1}).
+= Moved from the original {0} (transaction {1}).
+
+입력 키 그대로, 값은 문자열(원본 Map 과 같게)
+= Same input keys, string values (as in the original Map)
+
+필드 이름은 원본 응답 키 그대로, 타입은 짐작 — 원본 VO·컬럼으로 확정
+= Field names are the original response keys; types are guesses — confirm them from the original VO and columns
+
+XML <bean> 대신 컴포넌트 스캔
+= Component scan instead of an XML <bean>
+
+원본과 같은 인터페이스 — 구현 빈은 그대로
+= Same interface as the original — the implementation bean stays
+
+여기부터 원본 본문을 줄 단위로 옮긴다 — 검사 순서·trim·기본값·오류 코드는 그대로, 타입만 바꾼다
+= From here, move the original body line by line — keep check order, trim, defaults and error codes; change only the types
+
+DAO 호출은 같은 이름의 저장소 메서드로
+= DAO calls become repository methods with the same names
+
+설정자 주입 대신 생성자 주입
+= Constructor injection instead of setter injection
+
+원본
+= Original
+
+한 행이면 .optional()
+= .optional() for a single row
+
+또는 요청 record
+= or the request record
+
+현대화 브리프 {0}개(AS-IS 회귀 테스트 있음 {1} · 쓰기 거래 {2}) — 전체 거래 {3}개
+= Modernization briefs: {0} (with an AS-IS regression test {1} · write transactions {2}) — {3} transactions in total
+
+그런 거래가 없다: {0}
+= No such transaction: {0}
+
+원본 tx:advice — 서비스 메서드 하나 = 트랜잭션 하나
+= Original tx:advice — one service method = one transaction
+
+… 외 {0}개
+= … and {0} more
+
+<기록 폴더>
+= <record folder>

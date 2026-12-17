@@ -17,13 +17,27 @@ public final class FixJson {
 
   /** 지도(MCP·CLI 공용). {@code limit} 은 작업 행 수(요약은 전체). */
   public static Map<String, Object> answer(FixPlan p, FixSource src, int limit) {
+    return answer(p, src, limit, false);
+  }
+
+  /** {@code prompts} 면 작업마다 붙여 넣을 프롬프트({@link FixPrompt}, D-152)도 싣는다(웹 "에이전트 작업" 화면). */
+  public static Map<String, Object> answer(FixPlan p, FixSource src, int limit, boolean prompts) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("format", FixPlan.FORMAT);
     m.put("meta", meta(p.meta()));
     m.put("filter", new LinkedHashMap<>(p.filter()));
     m.put("summary", summary(p));
     List<Object> rows = new ArrayList<>();
-    p.tasks().stream().limit(Math.max(0, limit)).forEach(t -> rows.add(task(p, t, src)));
+    p.tasks().stream()
+        .limit(Math.max(0, limit))
+        .forEach(
+            t -> {
+              Map<String, Object> r = task(p, t, src);
+              if (prompts) {
+                r.put("prompt", FixPrompt.of(p, t, src));
+              }
+              rows.add(r);
+            });
     m.put("tasks", rows);
     List<Object> gone = new ArrayList<>();
     for (FixTask t : p.resolved()) {

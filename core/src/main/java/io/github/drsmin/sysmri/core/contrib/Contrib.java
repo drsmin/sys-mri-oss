@@ -163,17 +163,36 @@ public record Contrib(
    * @param identities 묶인 이름·메일(별칭 합치기 확인용, 익명이면 빈 목록)
    */
   public record Review(
-      String period, boolean whole, List<Contributor> people, List<Identity> identities) {
+      String period,
+      boolean whole,
+      List<Contributor> people,
+      List<Identity> identities,
+      List<AiUse> ai) {
 
     public Review {
       people = List.copyOf(people);
       identities = List.copyOf(identities);
+      ai = ai == null ? List.of() : List.copyOf(ai);
     }
 
     public static Review none() {
-      return new Review("", true, List.of(), List.of());
+      return new Review("", true, List.of(), List.of(), List.of());
     }
   }
+
+  /**
+   * AI 도우미 하나의 기여(D-154). 사람 몫을 깎지 않고 따로 센다 — 같은 줄이 커밋한 사람 몫에도 있다.
+   *
+   * @param tool 도구 이름(기준 contrib.ai.tools)
+   * @param commits 기간 안 함께 쓴 커밋(Co-authored-by·Generated with 등) + 직접 쓴 커밋
+   * @param authored 그중 AI 가 작성자인 커밋(에이전트가 직접 커밋)
+   * @param lines 그 커밋들의 더한·지운 줄
+   * @param people 함께 쓴 사람 수
+   * @param current 지금 코드 중 그 커밋들이 남긴 줄(기간 무관)
+   * @param share 지금 줄 중 비율
+   */
+  public record AiUse(
+      String tool, int commits, int authored, int lines, int people, int current, double share) {}
 
   /**
    * 기간 안 한 사람의 기여.
@@ -198,6 +217,10 @@ public record Contrib(
    * @param transactions 손댄 거래 수(거래가 닿는 파일을 바꿈)
    * @param bulk 기간 안 기여로 세지 않은 대량·포맷 커밋
    * @param merges 기간 안 머지한 MR(첫 부모 줄기의 머지 커밋, D-140) — 검토·승인 몫, 줄로는 세지 않음
+   * @param estimated 더한·지운 줄 중 스쿼시 커밋을 원래 작성자별로 나눈 추정 몫(D-153)
+   * @param estimatedOwned 지금 줄 중 추정 몫
+   * @param aiCommits 기간 안 커밋 중 AI 도우미와 함께 쓴 것(D-154)
+   * @param aiLines 그 커밋들의 더한·지운 줄(사람 몫에 그대로 들어 있다)
    */
   public record Contributor(
       String name,
@@ -219,7 +242,11 @@ public record Contrib(
       List<String> groups,
       int transactions,
       int bulk,
-      int merges) {
+      int merges,
+      int estimated,
+      int estimatedOwned,
+      int aiCommits,
+      int aiLines) {
 
     public Contributor {
       modules = List.copyOf(modules);

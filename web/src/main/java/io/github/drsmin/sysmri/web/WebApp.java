@@ -17,6 +17,7 @@ import org.springframework.context.annotation.Import;
   SystemController.class,
   RevisionController.class,
   LaunchController.class,
+  AgentWorkController.class,
   ExceptionSync.class,
   EnglishAnswers.class
 })

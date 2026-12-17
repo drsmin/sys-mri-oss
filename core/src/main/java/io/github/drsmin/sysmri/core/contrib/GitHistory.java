@@ -22,6 +22,9 @@ import java.util.TreeMap;
  * @param blame 파일 → 지금 줄의 주인(커밋별 줄 수)
  * @param notes 모으면서 남긴 말(뺀 파일 수·시간 제한 등)
  * @param merges 첫 부모 줄기의 머지 커밋(MR 머지 승인, D-140) — 기여 줄로는 세지 않고 "머지한 MR" 수로만
+ * @param estimated 작성자가 추정인 커밋 id → 까닭(D-153). 스쿼시 커밋을 원래 작성자별로 나눈 조각({@code <해시>~<n>})이 커밋과 지금
+ *     줄(blame) 양쪽에 쓰인다. 까닭: branch(브랜치 커밋 줄 수로 나눔)·co-authored(공동 작성자에게 고르게)·blame(지금 줄만 나눔)
+ * @param ai 커밋 → 메시지의 AI·공동 작성 단서 줄(D-154). 어느 AI 도우미인지는 분석 때 기준 contrib.ai.tools 로 가린다
  */
 public record GitHistory(
     String head,
@@ -30,7 +33,9 @@ public record GitHistory(
     List<GitHistory.Commit> commits,
     Map<String, List<GitHistory.Owned>> blame,
     List<String> notes,
-    List<GitHistory.Merge> merges) {
+    List<GitHistory.Merge> merges,
+    Map<String, String> estimated,
+    Map<String, String> ai) {
 
   public static final String FORMAT = "sysmri-git/1";
 
@@ -85,6 +90,23 @@ public record GitHistory(
     blame = java.util.Collections.unmodifiableMap(b);
     notes = List.copyOf(notes);
     merges = merges == null ? List.of() : List.copyOf(merges);
+    estimated =
+        estimated == null
+            ? Map.of()
+            : java.util.Collections.unmodifiableMap(new TreeMap<>(estimated));
+    ai = ai == null ? Map.of() : java.util.Collections.unmodifiableMap(new TreeMap<>(ai));
+  }
+
+  /** 커밋(조각이면 원래 스쿼시 커밋)의 AI·공동 작성 단서 줄(D-154, 없으면 null). */
+  public String aiEvidence(String commit) {
+    String e = ai.get(commit);
+    int t = commit.indexOf('~');
+    return e != null || t < 0 ? e : ai.get(commit.substring(0, t));
+  }
+
+  /** 작성자가 추정인 커밋(스쿼시를 나눈 조각)인가(D-153). */
+  public boolean estimated(String commit) {
+    return estimated.containsKey(commit);
   }
 
   public GitHistory(
@@ -94,7 +116,7 @@ public record GitHistory(
       List<Commit> commits,
       Map<String, List<Owned>> blame,
       List<String> notes) {
-    this(head, headTime, shallow, commits, blame, notes, List.of());
+    this(head, headTime, shallow, commits, blame, notes, List.of(), Map.of(), Map.of());
   }
 
   public static GitHistory none() {
@@ -105,8 +127,12 @@ public record GitHistory(
   public GitHistory reassign(
       java.util.function.BiFunction<String, String, String[]> who, List<String> moreNotes) {
     List<Commit> cs = new ArrayList<>();
+    Map<String, String> est = new TreeMap<>(estimated); // 작성자 표로 바로잡은 조각은 더는 추정이 아니다
     for (Commit c : commits) {
       String[] w = who.apply(c.id(), null);
+      if (w != null) {
+        est.remove(c.id());
+      }
       cs.add(w == null ? c : new Commit(c.id(), c.time(), w[0], w[1], c.subject(), c.changes()));
     }
     Map<String, List<Owned>> b = new TreeMap<>();
@@ -115,13 +141,16 @@ public record GitHistory(
           List<Owned> out = new ArrayList<>();
           for (Owned o : os) {
             String[] w = who.apply(o.commit(), path);
+            if (w != null) {
+              est.remove(o.commit());
+            }
             out.add(w == null ? o : new Owned(o.commit(), o.time(), w[0], w[1], o.lines()));
           }
           b.put(path, out);
         });
     List<String> ns = new ArrayList<>(notes);
     ns.addAll(moreNotes);
-    return new GitHistory(head, headTime, shallow, cs, b, ns, merges);
+    return new GitHistory(head, headTime, shallow, cs, b, ns, merges, est, ai);
   }
 
   public boolean empty() {
@@ -280,6 +309,9 @@ public record GitHistory(
           .append(m.restored() ? 1 : 0)
           .append('\n');
     }
+    estimated.forEach(
+        (id, how) -> sb.append("E\t").append(id).append('\t').append(how).append('\n'));
+    ai.forEach((id, e) -> sb.append("A\t").append(id).append('\t').append(clean(e)).append('\n'));
     for (Commit c : commits) {
       sb.append("C\t")
           .append(c.id())
@@ -360,6 +392,8 @@ public record GitHistory(
     private boolean shallow;
     private final List<String> notes = new ArrayList<>();
     private final List<Merge> merges = new ArrayList<>();
+    private final Map<String, String> estimated = new TreeMap<>();
+    private final Map<String, String> ai = new TreeMap<>();
     private final List<Commit> commits = new ArrayList<>();
     private final Map<String, List<Owned>> blame = new TreeMap<>();
     private String[] cur;
@@ -378,6 +412,8 @@ public record GitHistory(
             merges.add(
                 new Merge(
                     p[1], Long.parseLong(p[2]), p[3], p[4], "1".equals(p[5]), "1".equals(p[6])));
+        case "E" -> estimated.put(p[1], p[2]);
+        case "A" -> ai.put(p[1], p[2]);
         case "C" -> {
           flush();
           cur = new String[] {p[1], p[2], p[3], p[4], p[5]};
@@ -415,7 +451,7 @@ public record GitHistory(
 
     GitHistory done() {
       flush();
-      return new GitHistory(head, headTime, shallow, commits, blame, notes, merges);
+      return new GitHistory(head, headTime, shallow, commits, blame, notes, merges, estimated, ai);
     }
   }
 

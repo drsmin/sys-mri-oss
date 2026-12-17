@@ -35,7 +35,10 @@ final class SecurityTools {
         infraConfig(),
         codeQuality(),
         codeOwnership(),
-        fixPlan());
+        fixPlan(),
+        agentGuide(),
+        agentPrompts(),
+        modernBrief());
   }
 
   private Tool codeSecurity() {
@@ -279,5 +282,75 @@ final class SecurityTools {
                 a.string("area", ""),
                 a.string("level", ""),
                 a.integer("limit", 50, MAX_LIMIT)));
+  }
+
+  private Tool agentGuide() {
+    return new Tool(
+        "agent_guide",
+        "코드 에이전트 지침 파일(D-152): 분석 결과로 리포에 둘 AGENTS.md(구조·업무 묶음·거래 흐름·위험 구역·빌드/시험 명령·건드리지 않을 곳·작업 규칙) "
+            + "또는 CLAUDE.md(짧은 판, @AGENTS.md 로 본문을 끌어옴)를 Markdown 으로 준다. \"이 저장소용 AGENTS.md 를 만들어 줘\", \"에이전트에게 줄 지침\" 에 "
+            + "쓴다. 답의 markdown 을 그대로 파일로 저장하면 된다(사람이 적는 곳 표시 사이는 사람 몫). CLI sysmri agent-guide 와 같은 글.",
+        object(List.of(), "file", str("agents(기본)·claude")),
+        a ->
+            io.github.drsmin.sysmri.core.snapshot.SnapshotAgentWork.guideAnswer(
+                ctx,
+                io.github.drsmin.sysmri.core.guide.GuideMarkdown.Kind.of(a.string("file", ""))));
+  }
+
+  private Tool agentPrompts() {
+    return new Tool(
+        "agent_prompts",
+        "작업 단위 프롬프트 묶음(D-155): 코드 에이전트에 하나씩 그대로 붙여 넣을 Markdown — 거래별(그 거래 코드 경로에 걸린 소견 전부·흐름·관련 파일·"
+            + "AS-IS 회귀 테스트로 지금 동작 고정·완료 기준·보고 형식)과 소견별(목표·관련 파일·닿는 거래·작업 카드·완료 기준). \"이 거래 소견을 고칠 프롬프트\", "
+            + "\"에이전트에게 맡길 작업 하나씩\" 에 쓴다. id 를 주면 그 프롬프트 하나의 글, 아니면 목록(글은 limit 개까지). AS-IS 회귀 테스트가 없는 거래는 "
+            + "sysmri asis-tests 로 먼저 만들라고 적는다. CLI sysmri agent-prompts --out 묶음.zip 과 같은 글.",
+        object(
+            List.of(),
+            "unit",
+            str("transaction·finding·all(기본)"),
+            "id",
+            str("프롬프트 하나: 소견 ID 또는 거래 코드(예 TR0201)·파일 이름"),
+            "area",
+            str("이 분야만(쉼표로 여럿, 비면 전부)"),
+            "level",
+            str("이 중요도 이상만: 높음·중간·참고(비면 전부)"),
+            "limit",
+            integer("종류마다 프롬프트 수", 10, MAX_LIMIT)),
+        a ->
+            io.github.drsmin.sysmri.core.prompt.PromptArchive.answer(
+                io.github.drsmin.sysmri.core.snapshot.SnapshotAgentWork.prompts(
+                    ctx,
+                    new io.github.drsmin.sysmri.core.snapshot.SnapshotAgentWork.PromptAsk(
+                        a.string("area", ""),
+                        a.string("level", ""),
+                        a.string("unit", ""),
+                        a.integer("limit", 10, MAX_LIMIT),
+                        a.string("id", ""),
+                        java.util.Map.of()),
+                    false),
+                true));
+  }
+
+  private Tool modernBrief() {
+    return new Tool(
+        "modern_brief",
+        "거래별 Spring Boot 3 현대화 브리프(D-156): 거래 하나를 Java 21·Boot 3 로 옮길 때 사람과 코드 에이전트가 따라 하는 지침서 — 지금 구조(층별 원본 위치), "
+            + "바꿀 것(설정자 주입·XML 빈·tx:advice·iBATIS·raw Map·javax 등 근거 위치), 목표 구조(거래별 패키지·라이브러리 대응), 이 거래 원문으로 만든 전후 예시"
+            + "(서비스·SQL→JdbcClient 또는 MyBatis 3·@RestController·record), 옮기는 순서(AS-IS 회귀 테스트로 먼저 동작 고정, 끝에 tobe-tests), 완료 기준. "
+            + "자동 변환이 아니다. \"이 거래 Boot 3 로 어떻게 옮기나\", \"현대화 순서\" 에 쓴다. id 를 주면 그 거래 하나의 글, 아니면 목록(현대화 순서, 글은 limit 개까지). "
+            + "CLI sysmri modern-brief --out 묶음.zip 과 같은 글.",
+        object(
+            List.of(),
+            "id",
+            str("거래 하나: 거래 코드(예 TR0201)·이름·파일 이름"),
+            "limit",
+            integer("브리프 수", 10, MAX_LIMIT)),
+        a ->
+            io.github.drsmin.sysmri.core.snapshot.SnapshotAgentWork.briefs(
+                    ctx,
+                    new io.github.drsmin.sysmri.core.snapshot.SnapshotAgentWork.BriefAsk(
+                        a.integer("limit", 10, MAX_LIMIT), a.string("id", ""), java.util.Map.of()),
+                    false)
+                .answer(true));
   }
 }

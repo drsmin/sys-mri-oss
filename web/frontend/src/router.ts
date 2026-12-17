@@ -1,7 +1,7 @@
 // 해시 라우팅(#/flow?entry=…). 서버 쪽 SPA 라우팅 설정이 필요 없고, 주소를 그대로 공유할 수 있다.
 import { useEffect, useState } from "react";
 
-export type View = "summary" | "flow" | "impact" | "report" | "crud" | "difficulty" | "review" | "search" | "vulns" | "diff" | "size" | "contrib" | "branches" | "run" | FindingView;
+export type View = "summary" | "flow" | "impact" | "report" | "crud" | "difficulty" | "review" | "search" | "vulns" | "diff" | "size" | "contrib" | "branches" | "run" | "agent" | FindingView;
 
 /** 분석 결과 소견 화면(D-131) — 서버 /api 경로와 같은 이름. */
 export type FindingView = "sast" | "privacy" | "sql-tuning" | "batch" | "infra" | "quality";
@@ -11,7 +11,7 @@ export interface Route {
   params: URLSearchParams;
 }
 
-const VIEWS: View[] = ["summary", "flow", "impact", "report", "crud", "difficulty", "review", "search", "vulns", "diff", "size", "contrib", "branches", "run", "sast", "privacy", "sql-tuning", "batch", "infra", "quality"];
+const VIEWS: View[] = ["summary", "flow", "impact", "report", "crud", "difficulty", "review", "search", "vulns", "diff", "size", "contrib", "branches", "run", "agent", "sast", "privacy", "sql-tuning", "batch", "infra", "quality"];
 
 export function parse(hash: string): Route {
   const raw = hash.replace(/^#\/?/, "");

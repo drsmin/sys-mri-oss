@@ -1,0 +1,255 @@
+# 코드 에이전트 지침 파일(D-152): AGENTS.md·CLAUDE.md 본문, 카드별 프롬프트, agent-guide 명령 줄.
+
+ (원문 없이 짐작)
+=  (guessed without source)
+
+지침 파일은 agents·claude 중 하나: {0}
+= Guideline file must be agents or claude: {0}
+
+1. 시스템 한눈에
+= 1. System at a glance
+
+2. 빌드·시험
+= 2. Build and test
+
+3. 구조
+= 3. Structure
+
+4. 거래 흐름
+= 4. Transaction flows
+
+5. 위험 구역 — 바꾸기 전에 영향부터
+= 5. Risk zones — check impact before changing
+
+6. 건드리지 않을 곳
+= 6. Do not touch
+
+7. 작업 규칙
+= 7. Work rules
+
+본문은 AGENTS.md 에 있다(구조·흐름·위험 구역·건드리지 않을 곳). Claude Code 는 아래 줄로 그것을 함께 읽는다.
+= The main guide is AGENTS.md (structure, flows, risk zones, do-not-touch areas). Claude Code reads it through the line below.
+
+Claude Code 에서
+= In Claude Code
+
+완료 = AGENTS.md 2절 빌드·시험 통과. 명령을 모르면 사람에게 묻고 그 답을 2절에 적는다.
+= Done = the build and tests in AGENTS.md section 2 pass. If the commands are unknown, ask a person and write the answer into section 2.
+
+완료 = `{0}` 통과(폴더 `{1}`). 시험을 끄거나 건너뛰어 통과시키지 않는다.
+= Done = `{0}` passes (folder `{1}`). Never pass by disabling or skipping tests.
+
+완료 = AGENTS.md 2절 시험 명령 {0}개 모두 통과. 시험을 끄거나 건너뛰어 통과시키지 않는다.
+= Done = all {0} test commands in AGENTS.md section 2 pass. Never pass by disabling or skipping tests.
+
+바꾸기 전에 AGENTS.md 5절(위험 구역)·6절(건드리지 않을 곳)을 본다. 6절에 걸리면 고치기 전에 사람에게 묻는다.
+= Before changing anything, read AGENTS.md section 5 (risk zones) and section 6 (do not touch). If a change hits section 6, ask a person first.
+
+sys-mri MCP 서버가 붙어 있으면 추측 대신 묻는다: 흐름 `trace_flow`, 영향 `impact_of`·`change_impact`, 테이블 `crud_matrix`, 고칠 목록 `fix_plan`.
+= If the sys-mri MCP server is connected, ask it instead of guessing: flows `trace_flow`, impact `impact_of` and `change_impact`, tables `crud_matrix`, fix list `fix_plan`.
+
+큰 파일은 범위로 읽는다. 작업 하나가 끝나면 /clear 로 대화를 비우고 다음 작업을 시작한다.
+= Read large files by range. After each task, run /clear and start the next task fresh.
+
+분석 소견 {0}건(높음 {1})은 `sysmri fix-plan` 작업 지시서로 하나씩 고친다 — 지시서 없이 한꺼번에 고치지 않는다.
+= Fix the {0} analysis findings ({1} high) one by one from the `sysmri fix-plan` work order — never all at once without it.
+
+sys-mri 가 만든 지침 파일 ({0}) — 다시 만들기: {1}
+= Guideline file made by sys-mri ({0}) — regenerate: {1}
+
+sys-mri 가 코드 분석으로 만든 지침이다({0}{1}). 분석 시점의 사실이라 코드와 다르면 코드가 맞다 — 다르면 사람에게 알린다. 팀 규칙은 맨 아래 "사람이 적는 곳" 에 적는다(다시 만들어도 남는다).
+= Guidelines made by sys-mri from code analysis ({0}{1}). They are facts as of the analysis; where they differ from the code, the code wins — tell a person. Team rules go in "Written by people" at the bottom (kept when regenerated).
+
+, 스냅샷 {0}
+= , snapshot {0}
+
+- **기술**: 
+= - **Stack**: 
+
+- **규모**: 거래 {0} · 화면 {1} · 테이블 {2} · SQL {3} · 모듈 {4}
+= - **Size**: transactions {0} · screens {1} · tables {2} · SQL {3} · modules {4}
+
+- 고칠 때는 위 판에서 컴파일되는 API 만 쓴다(더 새 판의 API 를 끌어오지 않는다).
+= - Use only APIs that compile on the versions above (do not pull in APIs from newer versions).
+
+분석 소견 중 지금 고칠 것은 없다.
+= No analysis findings to fix right now.
+
+고칠 분석 소견: {0}건(높음 {1}) — {2}.
+= Analysis findings to fix: {0} ({1} high) — {2}.
+
+작업 지시서: `sysmri fix-plan {0} --out fix-plan.md`, 고친 뒤 `--prev fix-plan.json` 으로 다시 돌려 해소를 본다.
+= Work order: `sysmri fix-plan {0} --out fix-plan.md`; after fixing, run again with `--prev fix-plan.json` to see what is resolved.
+
+사람이 적는 곳
+= Written by people
+
+(팀 규칙·배포 절차·금지 사항·묻는 곳을 적는다. 이 두 표시 사이는 다시 만들어도 그대로 남는다.)
+= (Write team rules, release steps, prohibitions and whom to ask. Text between these two markers is kept when the file is regenerated.)
+
+바꾸기 전에 그 코드를 지나는 거래·화면부터 본다(5절 위험 구역, MCP `impact_of`·`trace_flow`). 공유 모듈·여러 거래가 쓰는 테이블은 한 거래만 보고 바꾸지 않는다.
+= Before changing code, look at the transactions and screens that pass through it (section 5, MCP `impact_of` and `trace_flow`). Never change a shared module or a table used by many transactions after looking at only one transaction.
+
+업무 동작(입출력·SQL 결과·화면)과 다른 시스템과의 약속(6절)은 지킨다. 바꿔야만 하면 고치지 말고 사람에게 묻는다.
+= Keep business behavior (input/output, SQL results, screens) and contracts with other systems (section 6). If they must change, do not fix it yourself; ask a person.
+
+시험 없는 거래 처리 코드를 바꿀 때는 먼저 지금 동작을 고정하는 시험을 만든다(`sysmri asis-tests`).
+= Before changing transaction code that has no tests, first write tests that pin the current behavior (`sysmri asis-tests`).
+
+새 코드는 4절 층 순서(화면·컨트롤러 → 서비스 → DAO → SQL)를 따른다. 층을 건너뛰지 않는다.
+= New code follows the layer order in section 4 (screen/controller → service → DAO → SQL). Do not skip layers.
+
+비밀값은 읽어 출력하거나 커밋 메시지·보고에 쓰지 않는다. 값 옮기기는 저장소 밖(환경 변수·비밀 저장소)으로.
+= Never print secret values or put them in commit messages or reports. Move values out of the repository (environment variables, a secret store).
+
+분석 소견을 고칠 때는 작업 지시서(`sysmri fix-plan`)의 카드 하나씩, 그 규칙(확정은 고치고 추정은 먼저 판단)대로 한다.
+= Fix analysis findings one card at a time from the work order (`sysmri fix-plan`), following its rules (fix confirmed findings, judge estimated ones first).
+
+끝나면 2절 빌드·시험을 돌린다. 시험을 끄거나 건너뛰어 통과시키지 않는다. 돌릴 수 없으면 그렇다고 보고한다.
+= When done, run the build and tests in section 2. Never pass by disabling or skipping tests. If you cannot run them, say so in your report.
+
+빌드 파일을 찾지 못했다. 빌드·시험 명령을 사람에게 묻고 아래 "사람이 적는 곳" 에 적는다.
+= No build file was found. Ask a person for the build and test commands and write them in "Written by people" below.
+
+| 할 일 | 명령 | 폴더 | 근거 |
+= | Task | Command | Folder | Basis |
+
+> 원문 폴더 없이 기술 스택 근거로 짐작한 명령이다. 한 번 돌려 보고 맞지 않으면 고쳐 적는다.
+= > These commands were guessed from the tech stack evidence without the source folder. Run them once and correct them if they are wrong.
+
+- 시험 폴더: {0}
+= - Test folders: {0}
+
+- 완료 = 빌드·시험 통과. 시험을 끄거나(skip·주석) 기대값을 바꿔 통과시키지 않는다.
+= - Done = build and tests pass. Never pass by disabling tests (skip, comment out) or changing expected values.
+
+검사
+= Check
+
+모듈(지나는 거래 많은 순). 공유 모듈은 거래 여럿이 지나 바꾸면 영향이 크다.
+= Modules (most transactions first). Shared modules carry many transactions, so changes there have a wide impact.
+
+| 모듈 | 지나는 거래 | 공유 | 난이도 |
+= | Module | Transactions | Shared | Difficulty |
+
+업무 묶음(진입점 파일의 폴더로 나눔, 거래 많은 순).
+= Business groups (split by the folder of the entry point file, most transactions first).
+
+| 업무 묶음 | 폴더 | 거래 | 대표 패턴 | 쓰는 테이블 |
+= | Business group | Folder | Transactions | Main pattern | Tables written |
+
+분석에서 모듈·업무 묶음을 찾지 못했다.
+= The analysis found no modules or business groups.
+
+분석에서 진입점부터 테이블까지 이어진 거래 흐름을 찾지 못했다.
+= The analysis found no transaction flow from an entry point to a table.
+
+업무 묶음마다 대표 거래 하나의 층 순서다. 새 거래·수정도 같은 순서를 따른다. 다른 거래의 흐름은 MCP `trace_flow` 나 웹 "업무 흐름 맵" 에서 본다.
+= The layer order of one representative transaction per business group. New transactions and changes follow the same order. See other flows with MCP `trace_flow` or the web "Flow map".
+
+**소견이 몰린 파일** — 고칠 거리가 많아 같이 바뀌기 쉽다. 한 번에 한 소견씩.
+= **Files with many findings** — much to fix, so changes pile up. One finding at a time.
+
+| 파일 | 높음 | 소견 | 분야 |
+= | File | High | Findings | Areas |
+
+**어려운 거래**(현대화 난이도 높음) — 흐름이 길고 의존이 많다. 고치기 전에 지금 동작을 고정하는 시험부터.
+= **Hard transactions** (high modernization difficulty) — long flows with many dependencies. Pin the current behavior with tests before changing them.
+
+**여러 거래가 쓰는 테이블** — 쓰기 SQL·컬럼을 바꾸면 다른 거래가 깨진다. MCP `crud_matrix` 로 누가 쓰는지 본다.
+= **Tables written by many transactions** — changing write SQL or columns breaks other transactions. Use MCP `crud_matrix` to see who writes them.
+
+쓰기 {0} · 읽기 {1}
+= writes {0} · reads {1}
+
+**공유 모듈**: {0} — 바꾸면 거래 여럿이 함께 바뀐다. MCP `impact_of` 로 닿는 화면·거래를 먼저 센다.
+= **Shared modules**: {0} — changes affect many transactions. Count the screens and transactions reached with MCP `impact_of` first.
+
+눈에 띄는 위험 구역이 없다.
+= No notable risk zones.
+
+분석에서 따로 찾은 곳이 없다. 팀이 정한 곳은 "사람이 적는 곳" 에 적는다.
+= The analysis found nothing specific. Write team-defined areas in "Written by people".
+
+빌드 산출물·반입 라이브러리
+= Build output and vendored libraries
+
+비밀값이 든 파일
+= Files with secrets
+
+거래코드·연계 인터페이스 ID
+= Transaction codes and interface IDs
+
+DB 테이블·컬럼 이름
+= DB table and column names
+
+공개 URL·화면 경로
+= Public URLs and screen paths
+
+— 고치지 않는다. 빌드가 다시 만들고, 라이브러리는 판 올림으로 바꾼다:
+= — do not edit. The build regenerates them; libraries change by version upgrades:
+
+— 값을 읽어 출력·복사·커밋하지 않는다. 옮기는 작업만 지시서대로:
+= — never print, copy or commit the values. Only move them as the work order says:
+
+— 다른 시스템과의 약속이다. 코드·전문 형식을 바꾸지 않는다(바꿔야 하면 사람 확인):
+= — contracts with other systems. Do not change codes or message formats (ask a person if they must change):
+
+— 배치·다른 시스템도 쓴다. DDL·이름 변경은 사람 확인 뒤에:
+= — batches and other systems use them too. DDL and renames only after a person approves:
+
+— 화면·외부 호출이 부르는 주소다. 바꾸지 않는다:
+= — addresses called by screens and external callers. Do not change them:
+
+이 저장소의 분석 소견 하나를 고친다: {0}
+= Fix one analysis finding in this repository: {0}
+
+- 대상 판 {0} — 이 판에서 컴파일되는 API 만 쓴다.
+= - Target versions {0} — use only APIs that compile on these versions.
+
+- 확인 수준이 추정이다. 입력이 어디서 오는지 코드를 따라가 맞는지 먼저 판단하고, 아니면 고치지 말고 오탐으로 보고한다.
+= - Certainty is estimated. Follow the code to where the input comes from and judge whether it is real first; if not, do not fix it and report a false positive.
+
+- 확인 수준이 확정이다. 수정 방향대로 고친다.
+= - Certainty is confirmed. Fix it as the fix direction says.
+
+- 카드가 가리키는 곳만 고친다. 업무 동작·다른 시스템과의 약속(전문·API·테이블)이 바뀌어야 하면 고치지 말고 사람 확인으로 보고한다.
+= - Change only what the card points to. If business behavior or a contract with other systems (messages, APIs, tables) would have to change, do not fix it; report needs human review.
+
+- 비밀값은 읽어 출력하거나 보고에 쓰지 않는다. 시험이 있으면 고친 뒤 돌린다.
+= - Never print secret values or put them in the report. Run the tests after fixing if there are any.
+
+끝나면 한 줄로 보고한다:
+= When done, report in one line:
+
+: 해소 — 한 일 · 확인한 법` 또는 `
+= : resolved — what you did · how you checked` or `
+
+: 오탐|받아들임|사람 확인 필요|못 고침 — 이유`
+= : false positive|accepted|needs human review|cannot fix — reason`
+
+저장: {0} (사람이 적는 곳은 그대로)
+= Saved: {0} ("Written by people" kept)
+
+고칠 소견 {0}건(높음 {1}) · 빌드·시험 명령 {2}개 · 건드리지 않을 곳 {3}종
+= Findings to fix {0} ({1} high) · build/test commands {2} · do-not-touch kinds {3}
+
+# 웹 "에이전트 작업" 화면의 판단 기록 안내·오류(D-152)
+
+판단 파일 없이 띄웠다 — serve·server 에 --fix-decisions <판단.txt> 를 주면 화면에서 판단을 적는다(--db 로 띄우면 그 옆 fix-decisions.txt)
+= Started without a decisions file — give serve or server --fix-decisions <decisions.txt> to record decisions on screen (with --db it is fix-decisions.txt next to the database)
+
+판단은 편집(editor) 역할만 적는다 — {0} 은 보기 전용(viewer)
+= Only the editor role records decisions — {0} is view-only (viewer)
+
+작업 ID 모양이 아니다: {0}
+= Not a task ID: {0}
+
+판단은 오탐·받아들임·사람 확인 필요·못 고침 중 하나: {0}
+= Decision must be false positive, accepted, needs human review or cannot fix: {0}
+
+그사이 판단 파일이 바뀌었다(본 판 {0}, 지금 {1}) — 새로 불러와 다시
+= The decisions file changed meanwhile (seen {0}, now {1}) — reload and try again
+
+저장소에 없는 스냅샷: {0}
+= Snapshot not in the store: {0}

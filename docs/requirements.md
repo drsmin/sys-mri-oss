@@ -262,6 +262,11 @@ M = 6주차 v1 에 반드시, S = v1 에 넣고 싶음(밀리면 7주 이후), C
 | FR-144 | 시스템 규모(D-128): 언어·모듈·쓰임새(업무·시험·생성·들여온 코드)별 파일·전체·코드·주석·빈 줄, 기능 수(화면·API·거래코드·배치·테이블·SQL·클래스·메서드), 기능점수 간이법 근사(EI·EO·EQ·ILF·EIF)와 단가 × 보정 개발원가 참고값. 추정임을 표시(결과서 장·CLI `size`·MCP `system_size`·웹 `/api/size`·"시스템 규모" 탭(D-129)) | S |
 | FR-147 | 웹 "점검" 묶음 메뉴(D-131): SAST·개인정보·SQL 튜닝·배치·인프라·품질 소견을 공통 소견 목록 화면 하나로 — 중요도·확인 수준·규칙·낱말 거르기(주소에 남음), 위치 → 원문, 엑셀 내려받기, 답의 덧붙는 표. 서버 `/api/<종류>` 그대로 | S |
 | FR-149 | 사람별 기여 요약(D-138): 기간(시작~끝) 안 사람별 커밋·더한/지운 줄·손댄 파일·커밋한 날·기간에 쓴 줄 중 지금 남은 줄과 비율·지금 줄·시험 코드 비율·주 모듈·주 업무 묶음·손댄 거래·뺀 대량 커밋. 작성자 별칭 합치기(이름·메일 묶음 표, 그 자리 별칭). 사후 평가 참고용 양 지표이고 한계를 표 위에 밝힌다. CLI `--period`·웹 "사람별 기여"·엑셀·결과서 표·MCP `code_ownership` from/to | S |
+| FR-158 | 작업 단위 프롬프트 묶음(D-155): 거래별(그 거래 코드 경로의 고칠 소견 전부·흐름·관련 파일·AS-IS 회귀 테스트 실행 명령 또는 asis-tests 로 먼저 만들기·규칙·완료 기준·보고 형식)·소견별(목표·관련 파일·닿는 거래·작업 카드·완료 기준) md 와 목차·prompts.json(CLI `agent-prompts` 폴더·zip, MCP `agent_prompts`, 웹 탭 미리보기·복사·md·zip). 판단 끝난 작업은 뺀다. 영어 판 | S |
+| FR-159 | 거래별 Boot 3 현대화 브리프(D-156): 거래마다 지금 구조·바꿀 것(근거 위치)·목표 구조(거래별 패키지·라이브러리 대응)·이 거래 원문으로 만든 전후 예시(서비스·SQL·입구·record)·옮기는 순서(AS-IS 회귀 테스트로 먼저 고정, 끝에 tobe-tests)·완료 기준 md, 현대화 순서 목차·briefs.json(CLI `modern-brief` 폴더·zip, MCP `modern_brief`, 웹 에이전트 작업 네 번째 탭). 자동 변환 아님. 영어 판 | S |
+| FR-157 | AI 도우미 기여(D-154): 커밋 작성자·Co-authored-by·Assisted-by·"Generated with" 줄에서 기준 목록(contrib.ai.tools)으로 AI 도우미를 찾아, 사람 몫은 그대로 두고 도구별 커밋·직접 커밋·줄·지금 줄과 사람별 AI 함께 쓴 커밋을 따로 보인다. GitLab 머지 제목의 브랜치 이름으로 남은 브랜치를 찾는다 | S |
+| FR-156 | 스쿼시 머지 기여 되살리기(D-153): 로컬 git 만으로 PR·MR 번호·남은 브랜치(refs/pull·refs/merge-requests·refs/heads·refs/remotes)·같은 파일 내용으로 원래 브랜치를 찾아 스쿼시 커밋을 원래 작성자별 줄 수로 나누고, 여러 번 머지된 브랜치는 머지마다 나눠 합산, 브랜치가 없으면 Co-authored-by 로 나눈다. 나눈 몫은 "추정"으로 사람별 따로 보인다 | S |
+| FR-155 | 코드 에이전트 지침 파일·에이전트 작업 화면(D-152): 분석 결과로 AGENTS.md·CLAUDE.md(스택·빌드·시험 명령·구조·주요 흐름·위험 구역·손대지 말 곳·열린 높음 작업·작업 규칙)를 만들고 손으로 쓴 칸은 남긴다(CLI `agent-guide`·MCP `agent_guide`). 웹 "에이전트 작업" 화면에서 지침 미리보기·내려받기, 작업 지시서 카드 거르기·프롬프트 복사·판단(오탐·받아들임 등) 쓰기·다시 분석 뒤 해소 목록 | S |
 | FR-153 | PHP 분석(D-142): `.php`·composer 파일에서 Laravel·Symfony·Slim 라우트·콘솔 명령(옛 앱은 관례 라우팅·스크립트 페이지) → 컨트롤러 → 서비스 → 리포지토리·모델 → SQL(PDO·mysqli·DB 파사드)·ORM(Eloquent·Doctrine·라우트 모델 바인딩) → 테이블, PHP 코드 보안·개인정보 점검, composer.lock CVE(OSV Packagist)·PHP·Laravel·Symfony EOL, 규모·품질, 결과서 PHP 말투 | S |
 | FR-154 | 외부 정적 분석 도구 결과 합치기(D-144): SARIF·SonarQube issues/hotspots JSON·CSV 를 코드 보안 소견에 겹치고(CWE·규칙 이름 대응, 같은 곳은 한 소견, 도구만 낸 것 따로), 묶은 SpotBugs+FindSecBugs 로 컴파일된 클래스를 점검. 결과서·웹·MCP·CLI·실행 화면·반입본 | S |
 | FR-152 | 결과서 담당자 장·JRE 분리 반입(D-141): 형상 이력을 붙이면 결과서 분량(요약 포함)과 무관하게 담당자 장을 싣고, 못 모았으면 까닭을 적는다. 반입본은 JRE 를 따로 묶어 판이 바뀔 때만 다시 반입하고, 실행기는 앱 옆 `sysmri-jre` 를 찾는다 | S |
@@ -414,6 +419,11 @@ MCP 리소스(선택): `sysmri://snapshot/summary`. 프롬프트(선택): "테�
 | AC-57 | 보안·가드레일(D-115): 가상 은행 상담 에이전트(웹 읽기·커밋하는 이체·subprocess 보고서·npx stdio·평문 http MCP·키)는 보안 규칙 6종이 모두 걸리고(인젝션은 동작 도구가 있어 높음, 이름이 move 인 도구도 몸체 commit 으로 승인 소견), 승인·구조화 출력·가드레일을 둔 같은 에이전트는 0건 | 단위 테스트 |
 | AC-59 | RAG(D-118): 일부러 어긴 규정 검색 에이전트(기본 청크·겹침 0·영어 전용 임베딩·k 20·리랭커 없음·필터 없음·도구 안 FAISS 색인)는 정적 RAG 규칙 7종이 모두 걸리고, pgvector·리랭커·필터·같은 임베딩을 쓴 것은 0건. LlamaIndex 토큰 청크·similarity_top_k 를 읽고, 트레이스 평균 문서 수가 기준을 넘으면 rag.k 가 확정(실측) | 단위 테스트 |
 | AC-67 | 사람별 기여 요약(D-138): 기간 밖 커밋은 세지 않고 지식 분포·소견은 기간과 무관하게 같다, 포맷 커밋만 한 사람은 빠진다, 남은 비율 상한 100%, 별칭 대표 이름이 이미 있는 사람의 git 이름이면 합친다. petclinic 2024년으로 웹 표·정렬·별칭 합치기와 결과서(본문 9열·xlsx 18열)가 나온다 | 단위·화면 시험·스크린샷 |
+| AC-76 | 프롬프트 묶음(D-155): 벤치 은행 앱에서 TR0201 거래 프롬프트에 흐름·관련 파일·asis-tests 명령·완료 기준이 나오고, asis.properties·시험 클래스를 넣은 사본에서는 그 시험 실행 명령(`-Dtest=sysmri.asis.TR0201AsIsRegressionTest`)으로 바뀐다. zip 에 README·prompts.json·두 폴더, 웹 md 내려받기 = 미리보기 글, MCP 와 같은 목록. 영어 판에 한국어 머리글 0 | CLI·서버 테스트 |
+| AC-77 | 현대화 브리프(D-156): 벤치 은행 앱 TR0201 브리프가 대표 코드의 TransferServiceImpl#transfer 만 싣고(AC0101 서비스 없음) 원본 메서드·XML 빈 → 생성자 주입·@Transactional·TransferRequest/Response record, SQL 은 JdbcClient 이름 바인딩, 동적 SQL 인 계좌 조회는 MyBatis 3 `<if>` 로 나온다. asis 사본에서는 회귀 테스트 실행 명령, zip·영어 판, 웹 md = MCP 글 |
+| AC-75 | AI 도우미(D-154): Claude 공동 작성 커밋은 사람 몫 그대로·AI 함께 1, Copilot 작성 커밋은 사람 표에 없고 AI 직접 커밋 1, 사람 이름 Claude Dupont 은 사람, 기준만 바꿔 이력 파일로 다시 세면 도구 이름이 바뀜, `Merge branch 'feature/loan'` 만 있는 스쿼시가 남은 브랜치로 나뉨 | 단위(실제 git) |
+| AC-74 | 스쿼시 나눔(D-153): `(#5)` 스쿼시(트리 어긋남)가 refs/pull/5/head 의 Dev·Kim 줄로 나뉘어 Kim 줄·지금 줄이 "추정", 두 번 스쿼시된 남은 브랜치는 머지마다 Dev·Kim 으로, 브랜치 없는 Co-authored-by 는 고르게(AI 도우미 제외), 글 파일로 추정 표시 유지 | 단위(실제 git) |
+| AC-73 | 에이전트 작업(D-152): 벤치 은행 앱에서 지침 md 에 gradle 시험 명령·거래 흐름·비밀값 파일이 나오고 MCP 답과 웹 답이 같으며, 다시 만들어도 손으로 쓴 칸이 남는다. 영어 판에 원문에 없는 한글 0. 비밀값을 고친 다음 스냅샷과 비교하면 그 작업이 해소 목록에, 쓰기 머리 없으면 403·옛 판이면 409 | 단위·CLI·서버 테스트 |
 | AC-71 | PHP(D-142): 묶음 접두·이름공간·문자열 액션·resource·#[Route]·@Route·명령·관례 라우팅·스크립트 페이지가 진입점이 되고, 생성자 승격 주입 서비스·Eloquent 관계·DB::table·Doctrine 리포지토리·persist·`$sql .=` 이 테이블까지 이어지며, `$_GET` 을 이은 mysqli_query 가 SQL 인젝션(입력)으로 걸린다. composer.lock 판이 Packagist 좌표로 | 단위 |
 | AC-72 | 외부 도구(D-144): SpotBugs SARIF 의 SQL_INJECTION_JDBC 가 sys-mri 같은 줄 소견과 한 소견(tools sys-mri+SpotBugs)으로 묶이고, Semgrep CWE-116 은 external·LOW CONFIDENCE 한 단계 낮춤, Sonar CODE_SMELL·FALSE-POSITIVE 는 빠지며, 이름만 같은 두 파일은 경로 못 찾음, `sast.map.<id>` 로 바꾸기·끄기 | 단위 |
 | AC-70 | 담당자 장(D-141): 분량 SUMMARY·STANDARD·FULL 모두 담당자 장이 부록 바로 앞에, 이력 없으면 장 없음, 못 모은 말만 있으면 장에 그 말 | 단위 |
@@ -486,6 +496,11 @@ MCP 리소스(선택): `sysmri://snapshot/summary`. 프롬프트(선택): "테�
 
 ## 변경 이력
 
+- v0.72 (2026-12-17) 작업 단위 프롬프트 묶음(D-155): FR-158, AC-76, CLI `agent-prompts`, MCP `agent_prompts`.
+- v0.73 (2026-12-17) 거래별 Boot 3 현대화 브리프(D-156): FR-159, AC-77, CLI `modern-brief`, MCP `modern_brief`.
+- v0.71 (2026-12-17) AI 도우미 기여·GitLab 브랜치 이름(D-154): FR-157, AC-75.
+- v0.70 (2026-12-17) 스쿼시 머지 기여 되살리기(D-153): FR-156, AC-74.
+- v0.69 (2026-12-17) 코드 에이전트 지침 파일·에이전트 작업 화면(D-152): FR-155, AC-73, CLI `agent-guide`, MCP `agent_guide`.
 - v0.68 (2026-12-09) 결과서 담당자 장 요약 분량·JRE 분리 반입(D-141): FR-152, AC-70.
 - v0.67 (2026-12-09) MR 스쿼시 작성자 바로잡기(D-140): FR-151, AC-69, `gitlab-authors`, `--commit-authors`.
 - v0.66 (2026-12-09) 명령어 없이 쓰는 실행 화면(D-139): FR-150, AC-68, `sysmri ui`, 반입본 `start.cmd` 인자 없이.

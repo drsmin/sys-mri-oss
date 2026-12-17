@@ -31,7 +31,8 @@ public record ContribConfig(Map<String, String> values) {
           "bulk.keyword.files");
 
   /** 글자 값 키(정규식·참거짓). */
-  public static final List<String> WORDS = List.of("bulk.words", "bots", "skip.paths", "anonymize");
+  public static final List<String> WORDS =
+      List.of("bulk.words", "bots", "skip.paths", "anonymize", "ai.tools");
 
   public ContribConfig {
     values = Map.copyOf(new TreeMap<>(values));
@@ -142,6 +143,11 @@ public record ContribConfig(Map<String, String> values) {
   /** 사람이 아닌 계정(정규식, 이름·메일에 맞춤). */
   public Pattern bots() {
     return Pattern.compile(values.getOrDefault("bots", "^$"), Pattern.CASE_INSENSITIVE);
+  }
+
+  /** AI 도우미 목록 {@code 이름:정규식; …}(D-154). */
+  public String aiTools() {
+    return values.getOrDefault("ai.tools", "");
   }
 
   /** 뺄 파일 경로(정규식: 생성 코드·외부 라이브러리·잠금 파일·압축 JS 등). */

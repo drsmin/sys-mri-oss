@@ -87,12 +87,27 @@ public final class WebServer implements AutoCloseable {
    * @param auth 웹 로그인(FR-76, D-090). {@link WebAuth#OFF} 면 인증 없이(지금까지와 같다)
    * @param revisions 웹에서 브랜치 골라 분석하기(D-130). null 이면 꺼짐(기본)
    * @param launcher 명령어 없이 쓰는 실행 화면(D-139, {@code sysmri ui}). null 이면 꺼짐(기본)
+   * @param fixDecisions 에이전트 작업 화면이 판단을 적을 파일(D-152). null 이면 적지 않는다
    */
   public record Extras(
-      Map<String, RawEndpoint> mounts, WebAuth auth, RevisionJobs revisions, Launcher launcher) {
+      Map<String, RawEndpoint> mounts,
+      WebAuth auth,
+      RevisionJobs revisions,
+      Launcher launcher,
+      java.nio.file.Path fixDecisions) {
     public Extras {
       Objects.requireNonNull(mounts, "mounts");
       Objects.requireNonNull(auth, "auth");
+    }
+
+    public Extras(
+        Map<String, RawEndpoint> mounts, WebAuth auth, RevisionJobs revisions, Launcher launcher) {
+      this(mounts, auth, revisions, launcher, null);
+    }
+
+    /** 에이전트 작업 화면의 판단 파일(D-152). null 이면 판단은 읽기 전용(파일 없음). */
+    public Extras withFixDecisions(java.nio.file.Path file) {
+      return new Extras(mounts, auth, revisions, launcher, file);
     }
 
     public Extras(Map<String, RawEndpoint> mounts, WebAuth auth) {
@@ -155,6 +170,9 @@ public final class WebServer implements AutoCloseable {
               () -> new RevisionController.Access(extras.revisions()));
           g.registerBean(
               LaunchController.Access.class, () -> new LaunchController.Access(extras.launcher()));
+          g.registerBean(
+              AgentWorkController.Access.class,
+              () -> new AgentWorkController.Access(extras.fixDecisions()));
           g.registerBean(
               "systemFilter",
               FilterRegistrationBean.class,

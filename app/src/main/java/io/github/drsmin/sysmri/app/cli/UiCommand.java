@@ -85,7 +85,8 @@ final class UiCommand {
             port,
             a.get("font"),
             null,
-            new WebServer.Extras(Map.of(), WebAuth.OFF, null, runs))) {
+            new WebServer.Extras(Map.of(), WebAuth.OFF, null, runs)
+                .withFixDecisions(ws.root().resolve("fix-decisions.txt")))) {
       String opened = w.url() + "#/run";
       err.println(
           "sysmri ui: "

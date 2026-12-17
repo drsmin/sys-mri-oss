@@ -133,6 +133,27 @@ public final class MriContrib {
         ContribMaps.PEOPLE_HEADER,
         ContribMaps.peopleRows(c),
         limit);
+    review(blocks, c, limit);
+    table(
+        blocks,
+        "자주 바뀐 파일",
+        "최근 커밋 많은 순. 최대 복잡도 = 파일 안 메서드의 순환 복잡도 최댓값(코드 품질 장과 같은 값).",
+        ContribMaps.HOT_HEADER,
+        ContribMaps.hotRows(c).stream().limit(HOT_ROWS).toList(),
+        limit);
+    table(
+        blocks,
+        "기여로 세지 않은 커밋",
+        "대량·포맷·이관 커밋. 이 커밋에 남은 줄은 주인 모름으로 셌다.",
+        ContribMaps.EXCLUDED_HEADER,
+        ContribMaps.excludedRows(c),
+        limit);
+    findings(blocks, c, k, limit, top);
+    return new Chapter(TITLE, blocks);
+  }
+
+  /** 사람별 기여 요약(D-138)과 AI 도우미 기여(D-154). */
+  private static void review(List<Block> blocks, Contrib c, int limit) {
     if (!c.review().people().isEmpty()) {
       // 본문은 간추린 9열, xlsx·md 는 바로 뒤 전체 18열(같은 제목이면 본문 표를 대신한다)
       table(
@@ -151,20 +172,11 @@ public final class MriContrib {
     }
     table(
         blocks,
-        "자주 바뀐 파일",
-        "최근 커밋 많은 순. 최대 복잡도 = 파일 안 메서드의 순환 복잡도 최댓값(코드 품질 장과 같은 값).",
-        ContribMaps.HOT_HEADER,
-        ContribMaps.hotRows(c).stream().limit(HOT_ROWS).toList(),
+        "AI 도우미 기여",
+        ContribMaps.AI_NOTE,
+        ContribMaps.AI_HEADER,
+        ContribMaps.aiRows(c),
         limit);
-    table(
-        blocks,
-        "기여로 세지 않은 커밋",
-        "대량·포맷·이관 커밋. 이 커밋에 남은 줄은 주인 모름으로 셌다.",
-        ContribMaps.EXCLUDED_HEADER,
-        ContribMaps.excludedRows(c),
-        limit);
-    findings(blocks, c, k, limit, top);
-    return new Chapter(TITLE, blocks);
   }
 
   private static void findings(List<Block> blocks, Contrib c, MriCriteria k, int limit, int top) {

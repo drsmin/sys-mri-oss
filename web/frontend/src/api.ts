@@ -332,7 +332,7 @@ export interface NodeDetail extends NodeSummary {
 /** 로그인이 필요하다는 401(D-090)을 받으면 화면이 로그인 칸을 다시 띄우게 알린다. */
 export const LOGIN_EVENT = "sysmri-login";
 
-function needLogin(res: Response) {
+export function needLogin(res: Response) {
   if (res.status === 401 && typeof window !== "undefined") window.dispatchEvent(new Event(LOGIN_EVENT));
 }
 
@@ -353,7 +353,7 @@ export async function me(): Promise<Me> {
 }
 
 /** 쓰기·로그인 요청에 붙이는 머리 — 같은 출처 화면에서 왔다는 표시(서버가 이것 없는 요청을 거절한다). */
-const WRITE_HEADERS = { "Content-Type": "application/json", "X-Sysmri-Write": "1" };
+export const WRITE_HEADERS = { "Content-Type": "application/json", "X-Sysmri-Write": "1" };
 
 /** 아이디·비밀번호 로그인. 성공하면 서버가 HttpOnly 세션 쿠키를 준다. */
 export async function login(id: string, password: string): Promise<Me> {

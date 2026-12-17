@@ -45,7 +45,10 @@ public final class Tr {
           "en/contrib.txt",
           "en/misc.txt",
           "en/cli.txt",
-          "en/output.txt");
+          "en/output.txt",
+          "en/guide.txt",
+          "en/prompts.txt",
+          "en/brief.txt");
 
   /** 이어 붙은 값 안에서도 먼저 통째로 바꿀 만큼 긴 쌍(글자 수). */
   private static final int LONG = 60;

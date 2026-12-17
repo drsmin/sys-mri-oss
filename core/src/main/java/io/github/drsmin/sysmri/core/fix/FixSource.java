@@ -74,6 +74,19 @@ public final class FixSource {
     return out;
   }
 
+  /** 원문 파일 줄 전부(D-156 현대화 브리프 — 줄 값은 {@link #masked} 로 가려 싣는다). 없거나 읽지 못하면 빈 목록. */
+  public List<String> file(String path) {
+    if (root == null || path == null || path.isEmpty()) {
+      return List.of();
+    }
+    return cache.computeIfAbsent(path, this::read);
+  }
+
+  /** 비밀값 류 값 가림(카드와 같은 규칙). */
+  public static String masked(String line) {
+    return mask(line);
+  }
+
   /** 비밀값 규칙(sast secret.hardcoded·infra secret.env 등)은 원문을 싣지 않는다. */
   static boolean hidden(FixTask t) {
     return t.rule().contains("secret");

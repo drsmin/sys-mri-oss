@@ -583,30 +583,11 @@ public final class SnapshotReports {
    */
   public static Map<String, Object> fixPlanAnswer(
       SnapshotContext ctx, String area, String level, int limit) {
-    Map<String, String> meta = new LinkedHashMap<>();
-    meta.put("시스템", ctx.ref().systemId());
-    meta.put("스냅샷", ctx.ref().snapshotId());
-    meta.put(
-        "src",
-        ctx.sourceRoot() != null
-            ? "--src " + ctx.sourceRoot()
-            : "--db <스냅샷 저장소> --snapshot " + ctx.ref().snapshotId());
-    MriInput in = plain(ctx, meta).withAgentTraces(ctx.agentTraces()).withCoverage(ctx.coverage());
-    if (ctx.sqlTuningInReport()) {
-      in = in.withSqlTuning(ctx.sqlTuning());
-    }
-    io.github.drsmin.sysmri.core.fix.FixPlan p =
-        io.github.drsmin.sysmri.core.fix.FixPlan.of(in, meta)
-            .filter(io.github.drsmin.sysmri.core.fix.FixArea.parse(area), level);
-    return io.github.drsmin.sysmri.core.fix.FixJson.answer(
-        p,
-        ctx.sourceRoot() == null
-            ? io.github.drsmin.sysmri.core.fix.FixSource.none()
-            : io.github.drsmin.sysmri.core.fix.FixSource.of(ctx.sourceRoot()),
-        limit);
+    return SnapshotAgentWork.fixPlanAnswer(
+        ctx, new SnapshotAgentWork.PlanAsk(area, level, limit, null, Map.of(), false));
   }
 
-  private static MriInput plain(SnapshotContext ctx, Map<String, String> meta) {
+  static MriInput plain(SnapshotContext ctx, Map<String, String> meta) {
     return new MriInput(
             ctx.graph(),
             ctx.classification(),

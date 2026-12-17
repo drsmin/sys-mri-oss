@@ -29,6 +29,20 @@ export interface Contributor {
   transactions: number;
   bulkCommits: number;
   merges: number;
+  estimatedLines?: number;
+  estimatedOwnedLines?: number;
+  aiCommits?: number;
+  aiLines?: number;
+}
+
+export interface AiUse {
+  tool: string;
+  commits: number;
+  authored: number;
+  lines: number;
+  people: number;
+  currentLines: number;
+  share: number;
 }
 
 export interface Identity {
@@ -43,6 +57,8 @@ export interface Review {
   whole: boolean;
   people: Contributor[];
   identities: Identity[];
+  ai?: AiUse[];
+  aiNote?: string;
   limits: string;
 }
 
@@ -73,6 +89,13 @@ const COLS: Col[] = [
   { key: "transactions", label: tr("손댄 거래"), num: true },
   { key: "bulkCommits", label: tr("뺀 대량 커밋"), num: true, title: tr("대량·포맷·이관 커밋 — 양에 세지 않음") },
   { key: "merges", label: tr("머지한 MR"), num: true, title: tr("기간 안 머지 승인한 MR — 줄로는 세지 않음") },
+  {
+    key: "estimatedLines",
+    label: tr("추정 줄"),
+    num: true,
+    title: tr("더한·지운 줄 중 스쿼시 커밋을 원래 작성자별로 나눈 몫 — 관측이 아닌 추정. 작게 보이는 수는 지금 줄 중 추정 몫"),
+  },
+  { key: "aiCommits", label: tr("AI 함께 쓴 커밋"), num: true, title: tr("기간 안 커밋 중 AI 도우미와 함께 쓴 것 — 줄은 이 사람 몫에 그대로 있다. 작게 보이는 수는 그 줄") },
 ];
 
 const KEY = "sysmri.contrib.aliases";
@@ -246,6 +269,14 @@ export function ContribPeople({ from, to, onPeriod }: { from?: string; to?: stri
                       <td className="num">{n(p.transactions)}</td>
                       <td className="num">{p.bulkCommits ? n(p.bulkCommits) : "—"}</td>
                       <td className="num">{p.merges ? n(p.merges) : "—"}</td>
+                      <td className="num" title={tr("추정")}>
+                        {p.estimatedLines ? n(p.estimatedLines) : "—"}
+                        {!!p.estimatedOwnedLines && <span className="muted small"> {tr("지금 {0}", { "0": n(p.estimatedOwnedLines) })}</span>}
+                      </td>
+                      <td className="num">
+                        {p.aiCommits ? n(p.aiCommits) : "—"}
+                        {!!p.aiLines && <span className="muted small"> {tr("{0}줄", { "0": n(p.aiLines) })}</span>}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -265,6 +296,39 @@ export function ContribPeople({ from, to, onPeriod }: { from?: string; to?: stri
               </table>
             </div>
           </Card>
+          {!!r.ai?.length && (
+            <Card title={tr("AI 도우미 기여")}>
+              <div className="muted small">{r.aiNote}</div>
+              <div className="table-wrap">
+                <table className="grid compact">
+                  <thead>
+                    <tr>
+                      <th>{tr("AI 도우미")}</th>
+                      <th className="num">{tr("커밋")}</th>
+                      <th className="num" title={tr("AI 가 작성자인 커밋(에이전트가 직접 커밋)")}>{tr("직접 커밋")}</th>
+                      <th className="num">{tr("더한·지운 줄")}</th>
+                      <th className="num">{tr("함께 쓴 사람")}</th>
+                      <th className="num">{tr("지금 줄")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {r.ai.map((a) => (
+                      <tr key={a.tool}>
+                        <td>{a.tool}</td>
+                        <td className="num">{n(a.commits)}</td>
+                        <td className="num">{a.authored ? n(a.authored) : "—"}</td>
+                        <td className="num">{n(a.lines)}</td>
+                        <td className="num">{n(a.people)}</td>
+                        <td className="num">
+                          {n(a.currentLines)} <span className="muted small">{pct(a.share)}</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          )}
           <details className="card" open={r.identities.length > 0 && !!applied}>
             <summary>
               {tr("작성자 별칭 합치기")} <span className="muted small">{tr("같은 사람이 다른 이름·메일로 커밋했으면 여기서 묶는다")}</span>

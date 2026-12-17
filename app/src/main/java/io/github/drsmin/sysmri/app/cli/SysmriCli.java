@@ -202,7 +202,7 @@ public final class SysmriCli {
             --sql-stats 는 Oracle AWR(텍스트·HTML)·실행 계획 출력(EXPLAIN — Oracle·MySQL·PostgreSQL, "-- sql: 문장id" 표시 줄)·
             성능 뷰 CSV(V$SQL·DBA_HIST_SQLSTAT·pg_stat_statements·MySQL 다이제스트)도 그대로 받는다(D-103).
             --ddl(D-103): DDL 인덱스로 조건 컬럼(WHERE·ON)을 확인해 "조건 컬럼 인덱스 없음" 소견, 인덱스 계열 근거 끝에 "DDL: 테이블.컬럼 → 인덱스|없음"
-        fix-plan (--src | --db [--root <원문>]) [--out <지시서.md>] [--prev <지난 지시서.json>] [--area sast,privacy,vuln,sql,batch,infra,quality,agent] [--level 높음|중간|참고] [--cards N] [--decisions <판단.txt>] [--no-json] [--fail-on-new] [결과서 입력 옵션 --criteria·--coverage·--batch-history·--sql-stats·--ddl·--agent-trace] 코드 에이전트용 작업 지시서(D-125): 분석 세트 소견을 작업 하나씩(안정 ID·파일:줄·근거·찾을 줄·확인 수준·왜·수정 방향·확인 명령·MCP 도구·원문 몇 줄)으로, 고칠 순서대로 Markdown + 옆 JSON(sysmri-fix-plan/1). 고친 뒤 --prev 로 다시 돌리면 해소·남음·근거 바뀜·새로(거르기는 지난 판 것을 따름), --decisions 의 'ID: 오탐 — 이유' 줄은 판단 끝남으로 내림, --fail-on-new 면 새 소견에 종료 코드 3. MCP fix_plan
+        fix-plan (--src | --db [--root <원문>]) [--out <지시서.md>] [--prev <지난 지시서.json>] [--area sast,privacy,vuln,sql,batch,infra,quality,agent] [--level 높음|중간|참고] [--cards N] [--decisions <판단.txt>] [--no-json] [--fail-on-new] [결과서 입력 옵션 --criteria·--coverage·--batch-history·--sql-stats·--ddl·--agent-trace] 코드 에이전트용 작업 지시서(D-125): 분석 세트 소견을 작업 하나씩(안정 ID·파일:줄·근거·찾을 줄·확인 수준·왜·수정 방향·확인 명령·MCP 도구·원문 몇 줄)으로, 고칠 순서대로 Markdown + 옆 JSON(sysmri-fix-plan/1). 고친 뒤 --prev 로 다시 돌리면 해소·남음·근거 바뀜·새로(거르기는 지난 판 것을 따름), --decisions 의 'ID: 오탐 — 이유' 줄은 판단 끝남으로 내림, --fail-on-new 면 새 소견에 종료 코드 3. MCP fix_plan · agent-guide (--src | --db [--root <원문>]) [--out <폴더|AGENTS.md|CLAUDE.md>] [--file agents|claude|both] 코드 에이전트 지침 파일(D-152): 구조·업무 묶음·거래 흐름·위험 구역·빌드/시험 명령·건드리지 않을 곳·작업 규칙을 AGENTS.md 로, 짧은 판 CLAUDE.md(@AGENTS.md). 있던 파일의 "사람이 적는 곳" 은 남김. MCP agent_guide·웹 에이전트 작업 · agent-prompts (--src | --db) [--out <폴더|묶음.zip>] [--unit transaction|finding|all] [--id <소견 ID|거래 코드>] [--area …] [--level …] [--decisions <판단.txt>] [--limit N] 작업 단위 프롬프트 묶음(D-155): 거래별(그 거래 경로의 소견 전부·흐름·관련 파일·AS-IS 회귀 테스트로 동작 고정·완료 기준)·소견별(목표·관련 파일·닿는 거래·카드·완료 기준) Markdown 을 하나씩 에이전트에 붙여 넣는다. 목차 README.md·prompts.json. MCP agent_prompts·웹 에이전트 작업 · modern-brief (--src | --db) [--out <폴더|묶음.zip>] [--id <거래 코드>] [--limit N] 거래별 Boot 3 현대화 브리프(D-156): 지금 구조·바꿀 것·목표 구조(거래별 패키지·라이브러리)·이 거래 원문으로 만든 전후 예시·옮기는 순서(AS-IS 회귀 테스트로 먼저 고정, 끝에 tobe-tests)·완료 기준. 자동 변환 아님. MCP modern_brief·웹 에이전트 작업
         sast | privacy | batch | infra | quality | contrib | size (--src | --db) [--criteria …] [--out <소견.md|.xlsx|.json>] [--rule …] [--level …] [--certainty measured|statement|inferred] [--q …] [--fail-on-high] — 결과서 장 기본(끄기 --criteria 의 <세트>.<규칙>.off), --fail-on-high 면 높음 소견이 있을 때 종료 코드 3
             sast 코드 보안 점검(D-119): 주입·XSS·경로 조작·비밀값·약한 암호·역직렬화·XXE·로그 민감값 등 17종(MCP code_security·웹 /api/sast). 외부 도구 합치기(D-144): --sarif <파일|폴더,…>(SARIF·SonarQube issues/hotspots JSON·sysmri-ext/1 CSV) · --spotbugs auto|<클래스 폴더·jar,…>(묶은 SpotBugs+FindSecBugs, [--spotbugs-aux 의존 jar] [--spotbugs-out x.sarif]) — analyze·mri-report·serve·mcp 등 그래프를 여는 모든 명령이 받고, sast 는 [--tool 도구|overlap|external] 로 거른다. 대응 못 한 규칙은 기준 sast.map.<도구 규칙 id>=<규칙> · privacy 개인정보 흐름(D-120): 개인정보 컬럼 → SQL → 화면·API·거래, 암호화·마스킹 빠진 곳·URL·외부 전송 7종 [--kind rrn…] [--ddl a.sql,…](MCP privacy_flow)
             batch 배치·스케줄(D-121): @Scheduled·Quartz·Spring Batch·crontab·셸·Control-M·K8s·Celery·APScheduler·node-cron → 시각표·선후·같은 시간 같은 테이블 쓰기·온라인 잠금(batch.online.hours)·중복 실행·재시작·커밋 간격 9종, --batch-history 이력.csv(job_name·start_time·end_time|duration·status)면 확정(실측)(mri-report 도). MCP batch_schedule·웹 /api/batch · infra 인프라·설정(D-122): Dockerfile·compose·K8s(root 실행·태그·비밀값 env·프로브·자원 한도·특권·JVM 힙 대 한도·복제본)·커넥션 풀(Spring Boot·Spring XML·Tomcat·JEUS·WebLogic 크기·대기·검증·수명)·시간 제한·HTTP 클라이언트 15종. MCP infra_config·웹 /api/infra · quality 코드 품질·테스트(D-123): 거대 클래스·긴/복잡한 메서드·매개변수·중복 코드·테스트 없는 거래(호출·URL·AS-IS 회귀 테스트·이름)·모듈 시험 양·복잡한데 시험 없는 메서드 10종, --coverage jacoco.xml|coverage.xml|lcov.info 면 확정(실측)(mri-report·mcp·serve·server 도). MCP code_quality·웹 /api/quality · contrib 담당자·지식 분포(D-127): git 커밋·blame 을 업무 묶음·모듈·거래에 겹쳐 사람별 지금 줄·주 담당·버스 팩터·떠난 사람의 코드·자주 바뀌는 복잡한 파일·주인 없는 파일 6종(사람 순위 아님). 이력은 --src 저장소 또는 --git <폴더>·--git-history <이력.txt>(--save-history 로 저장), --authors 별칭 표(sysmri-authors/1), --anonymize, --since, --period 시작~끝(사람별 기여 요약 기간, D-138), --commit-authors 작성자표.txt(MR 스쿼시로 바뀐 작성자 바로잡기, D-140 — refs/merge-requests 가 저장소에 있으면 스스로 되살림). mri-report·mcp·serve·server 도 같은 옵션. MCP code_ownership·웹 /api/contrib · size 시스템 규모(D-128): 언어·모듈별 전체/코드/주석/빈 줄, 기능 수(화면·API·거래코드·배치·테이블·SQL), 기능점수 근사(간이법 EI·EO·EQ·ILF·EIF, size.fp.price·adjust 로 개발원가 참고값) [--kind 화면|API|거래코드|배치] [--type EI|EO|EQ|NONE]. MCP system_size·웹 /api/size
@@ -455,7 +455,10 @@ public final class SysmriCli {
             "size",
             "agent-tuning",
             "agent-eval",
-            "fix-plan" ->
+            "fix-plan",
+            "agent-guide",
+            "agent-prompts",
+            "modern-brief" ->
             report(a);
         case "help", "--help", "-h" -> {
           out.print(CliLang.usage(CliLang.english(argv)));
@@ -501,16 +504,15 @@ public final class SysmriCli {
       case "agent-tuning" -> new AgentTuningCommand(out, err, this::graph).run(a);
       case "agent-eval" -> new AgentEvalCommand(out, err).run(a);
       case "fix-plan" -> new FixPlanCommand(out, err, this::graph).run(a);
+      case "agent-guide", "agent-prompts", "modern-brief" ->
+          new AgentGuideCommand(out, err, this::graph).run(a);
       case "asis-record", "asis-tests", "tobe-tests", "tobe-replay", "asis-openapi" ->
           new ToBeCommand(out, this::graph).run(a);
       default -> new ReportCommands(out, err, this::graph).run(a);
     };
   }
 
-  /**
-   * 빌드된 war·jar 를 푼 폴더처럼 Java 소스 없이 {@code .class} 만 있으면 경고 문장(아니면 null). 그래프는 화면·설정·라이브러리만 잡고
-   * 호출·SQL 연결은 비어 패턴·난이도가 의미 없다(소스 없는 war 시험).
-   */
+  /** 소스 없이 {@code .class} 만 있으면(푼 war·jar) 경고 문장, 아니면 null — 호출·SQL 연결이 비어 패턴·난이도가 의미 없다. */
   static String binaryOnlyWarning(Path root) throws IOException {
     if (!Files.isDirectory(root)) {
       return null;
@@ -683,8 +685,8 @@ public final class SysmriCli {
   }
 
   /**
-   * Streamable HTTP 전송(FR-46, D-088). 기본 127.0.0.1:7400/mcp. 루프백 밖에 묶으려면 토큰(--token 또는
-   * SYSMRI_MCP_TOKEN)이 필요하다. Ctrl+C 로 끝낸다.
+   * Streamable HTTP 전송(FR-46, D-088). 기본 127.0.0.1:7400/mcp. 루프백 밖은 토큰(--token·SYSMRI_MCP_TOKEN)
+   * 필요.
    */
   private void serveHttp(Args a, McpServer server, String what) throws IOException {
     String token = a.get("token") != null ? a.get("token") : System.getenv("SYSMRI_MCP_TOKEN");

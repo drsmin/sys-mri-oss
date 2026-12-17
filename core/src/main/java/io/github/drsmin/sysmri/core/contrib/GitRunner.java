@@ -110,15 +110,16 @@ public final class GitRunner {
     }
     log.addAll(List.of("HEAD", "--", prefix.isEmpty() ? "." : prefix));
     GitSquash.Result squash =
-        GitSquash.run(root, prefix, GitHistory.parseLog(run(root, log), prefix), o.since());
-    List<GitHistory.Commit> commits = squash.commits(); // 스쿼시 커밋은 MR 원래 커밋으로(D-140)
+        GitSquash.run(
+            root,
+            prefix,
+            GitHistory.parseLog(run(root, log), prefix),
+            o.since(),
+            cfg.bots(),
+            ContribAi.of(cfg));
+    List<GitHistory.Commit> commits = squash.commits(); // 스쿼시 커밋은 원래 커밋·조각으로(D-140, D-153)
     List<String> notes = new ArrayList<>();
-    List<String> ignore = new ArrayList<>();
-    for (GitHistory.Commit c : commits) {
-      if (ContribBulk.reason(c, cfg) != null) {
-        ignore.add(c.id());
-      }
-    }
+    List<String> ignore = ignoreRevs(commits, cfg);
     List<String> files = files(root, prefix, cfg);
     if (files.size() > o.maxFiles()) {
       notes.add("원문 파일 " + files.size() + "개 중 앞 " + o.maxFiles() + "개만 blame 했다");
@@ -139,11 +140,23 @@ public final class GitRunner {
       }
       Files.writeString(ignoreFile, sb.toString(), StandardCharsets.UTF_8);
       Map<String, List<GitHistory.Owned>> blame = blame(root, prefix, files, ignoreFile, o);
-      return new GitHistory(head, headTime, shallow, commits, blame, notes, squash.merges())
-          .reassign(squash::lookup, squash.notes());
+      return squash.apply(
+          new GitHistory(
+              head, headTime, shallow, commits, blame, notes, squash.merges(), Map.of(), Map.of()));
     } finally {
       Files.deleteIfExists(ignoreFile);
     }
+  }
+
+  /** blame 에서 건너뛸 대량 커밋. 조각 커밋({@code <해시>~<n>}, D-153)은 앞 40자로 한 번만. */
+  private static List<String> ignoreRevs(List<GitHistory.Commit> commits, ContribConfig cfg) {
+    java.util.Set<String> out = new java.util.LinkedHashSet<>();
+    for (GitHistory.Commit c : commits) {
+      if (ContribBulk.reason(c, cfg) != null) {
+        out.add(c.id().length() > 40 ? c.id().substring(0, 40) : c.id());
+      }
+    }
+    return new ArrayList<>(out);
   }
 
   /** 원문 루트 안의 추적 파일(원문 확장자, 뺄 경로 제외). 원문 루트 기준 경로. */

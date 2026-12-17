@@ -34,6 +34,9 @@ final class ContribReview {
     int testAdded;
     int bulk;
     int merges;
+    int estimated;
+    int aiCommits;
+    int aiLines;
     long first = Long.MAX_VALUE;
     long last;
     final Set<String> files = new HashSet<>();
@@ -62,12 +65,15 @@ final class ContribReview {
   private final Map<String, Stat> stats = new HashMap<>();
   private final Map<String, Map<String, int[]>> ids = new TreeMap<>();
   private final Map<String, Integer> survived = new HashMap<>();
+  private final Map<String, Integer> estimatedOwned = new HashMap<>();
+  private final ContribAiTally ai;
 
   ContribReview(Facts facts) {
     this.x = facts;
     this.h = facts.history();
     this.names = facts.names();
     this.period = facts.period();
+    this.ai = new ContribAiTally(facts.names().ai(), h);
   }
 
   static boolean test(String path) {
@@ -98,13 +104,19 @@ final class ContribReview {
           }
         });
     out.sort(Comparator.comparing(Contrib.Contributor::name));
-    return new Contrib.Review(period.label(first, last), period.all(), out, identities());
+    return new Contrib.Review(
+        period.label(first, last), period.all(), out, identities(), ai.result());
   }
 
   /** 커밋 하나: 이름·메일 묶음은 늘, 양은 기간 안만. */
   private void commit(GitHistory.Commit c) {
     String who = names.id(c.name(), c.email());
+    Set<String> tools = ai.tools(c.id(), c.name(), c.email());
+    boolean counted = period.contains(c.time()) && !x.bulk().contains(c.id());
     if (names.nonHuman(who)) {
+      if (counted && !tools.isEmpty()) {
+        ai.commit(c.id(), tools, null, lines(c)); // AI 가 직접 커밋
+      }
       return;
     }
     ids.computeIfAbsent(who, k -> new TreeMap<>())
@@ -132,7 +144,26 @@ final class ContribReview {
       s.testAdded += test(f.path()) ? a : 0;
       s.files.add(f.path());
       s.byFile.merge(f.path(), a + d, Integer::sum);
+      if (h.estimated(c.id())) {
+        s.estimated += a + d; // 스쿼시를 나눈 조각(D-153)
+      }
     }
+    if (!tools.isEmpty()) { // AI 와 함께 쓴 커밋(D-154) — 사람 몫은 그대로
+      int n = lines(c);
+      s.aiCommits++;
+      s.aiLines += n;
+      ai.commit(c.id(), tools, who, n);
+    }
+  }
+
+  private int lines(GitHistory.Commit c) {
+    int n = 0;
+    for (GitHistory.Change f : c.changes()) {
+      if (!x.skip().test(f.path())) {
+        n += Math.max(0, f.added()) + Math.max(0, f.deleted());
+      }
+    }
+    return n;
   }
 
   /** 지금 줄 중 기간 안 커밋이 쓴 것. */
@@ -143,8 +174,18 @@ final class ContribReview {
       }
       for (GitHistory.Owned o : e.getValue()) {
         String who = names.id(o.name(), o.email());
-        if (!names.nonHuman(who) && !x.bulk().contains(o.commit()) && period.contains(o.time())) {
+        if (x.bulk().contains(o.commit())) {
+          continue;
+        }
+        ai.owned(ai.tools(o.commit(), o.name(), o.email()), o.lines());
+        if (names.nonHuman(who)) {
+          continue;
+        }
+        if (period.contains(o.time())) {
           survived.merge(who, o.lines(), Integer::sum);
+        }
+        if (h.estimated(o.commit())) {
+          estimatedOwned.merge(who, o.lines(), Integer::sum);
         }
       }
     }
@@ -174,7 +215,11 @@ final class ContribReview {
         x.groupFiles().isEmpty() ? List.of() : top(s.byFile, groupOfFile::get),
         touched(s.files),
         s.bulk,
-        s.merges);
+        s.merges,
+        s.estimated,
+        estimatedOwned.getOrDefault(p, 0),
+        s.aiCommits,
+        s.aiLines);
   }
 
   /** 이름·메일 묶음(익명이면 비움). */

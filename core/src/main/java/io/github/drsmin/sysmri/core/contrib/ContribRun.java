@@ -112,6 +112,16 @@ final class ContribRun {
     if (h.shallow()) {
       notes.add("얕은 복제(shallow clone)라 이력이 잘렸다 — git fetch --unshallow 로 다시 모은다");
     }
+    if (estimatedOwned > 0 && summary.knownLines() > 0) {
+      notes.add( // D-153: 스쿼시를 나눈 몫은 관측이 아니다
+          "주인 아는 지금 줄 "
+              + summary.knownLines()
+              + "줄 중 "
+              + estimatedOwned
+              + "줄("
+              + ContribFindings.pct((double) estimatedOwned / summary.knownLines())
+              + ")은 스쿼시 커밋을 원래 작성자별로 나눈 추정 주인이다");
+    }
     List<Contrib.Unit> both = new ArrayList<>(groups);
     both.addAll(modules);
     List<ContribFinding> findings = new ContribFindings(cfg, summary, ps, both, hot).all();
@@ -198,6 +208,9 @@ final class ContribRun {
     }
   }
 
+  /** 스쿼시를 나눈 추정 주인의 지금 줄 수(D-153). */
+  private int estimatedOwned;
+
   private boolean skip(String path) {
     return ContribBulk.skip(path, cfg) || generated.contains(path);
   }
@@ -213,6 +226,9 @@ final class ContribRun {
         String who = names.id(o.name(), o.email());
         boolean unknown = names.nonHuman(who) || bulk.containsKey(o.commit());
         m.merge(unknown ? Contrib.UNKNOWN : who, o.lines(), Integer::sum);
+        if (!unknown && h.estimated(o.commit())) {
+          estimatedOwned += o.lines();
+        }
       }
       owners.put(e.getKey(), m);
     }

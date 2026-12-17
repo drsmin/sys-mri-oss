@@ -31,11 +31,16 @@ public final class ContribMaps {
           "사람", "활동", "지금 줄", "비율", "커밋", "더한 줄", "지운 줄", "손댄 파일", "커밋한 날", "첫 커밋", "마지막 커밋",
           "주 담당 묶음");
 
+  /** 스쿼시 나눔(D-153) 설명 — 추정 열 뜻. */
+  public static final String SQUASH_NOTE =
+      "스쿼시 커밋은 남은 PR·MR 머리(refs/pull·refs/merge-requests)·브랜치의 원래 커밋 작성자별 줄 수로, 그것도 없으면 Co-authored-by 공동 작성자에게 고르게 나눈다(여러 번 머지된 브랜치는 머지마다 나눠 합산) — 이렇게 나눈 몫은 \"추정\" 열에 따로 보인다(관측이 아님).";
+
   /** 사람별 기여 요약(D-138) 한계 — 표 바로 위에 짧게. */
   public static final String REVIEW_LIMITS =
       "평가 참고용 양 지표다. 줄·커밋 수는 성과가 아니다 — 업무 난이도·설계·검토·운영·장애 대응은 이력에 없다. "
           + "남은 줄 비율이 낮은 것은 나쁜 코드가 아니라 뒤에 바뀐 업무·리팩터링 탓일 수 있다. 대량·포맷 커밋은 뺐다. "
-          + "MR 을 스쿼시로 머지하면 작성자가 머지한 사람으로 바뀌므로, 원래 커밋(refs/merge-requests)이나 작성자 표(--commit-authors)로 실제 작성자를 되살린다 — 머지는 \"머지한 MR\" 로 따로 센다.";
+          + "MR 을 스쿼시로 머지하면 작성자가 머지한 사람으로 바뀌므로, 원래 커밋(refs/merge-requests)이나 작성자 표(--commit-authors)로 실제 작성자를 되살린다 — 머지는 \"머지한 MR\" 로 따로 센다. "
+          + SQUASH_NOTE;
 
   public static final List<String> REVIEW_HEADER =
       List.of(
@@ -56,7 +61,19 @@ public final class ContribMaps {
           "주 모듈",
           "주 업무 묶음",
           "손댄 거래",
-          "뺀 대량 커밋");
+          "뺀 대량 커밋",
+          "머지한 MR",
+          "추정 줄",
+          "추정 지금 줄",
+          "AI 함께 쓴 커밋",
+          "AI 함께 쓴 줄");
+
+  /** AI 도우미 표(D-154) 설명. */
+  public static final String AI_NOTE =
+      "AI 와 함께 쓴 커밋(Co-authored-by·Assisted-by·Generated with 줄, AI 가 작성자인 커밋)을 도구별로 따로 셌다. 함께 쓴 줄은 커밋한 사람 몫에도 그대로 있다(검토·책임은 사람) — 사람 표와 줄이 겹친다. AI 가 직접 커밋한 지금 줄은 지식 분포에서 주인 모름이다. 찾는 법은 기준 contrib.ai.tools.";
+
+  public static final List<String> AI_HEADER =
+      List.of("AI 도우미", "커밋", "직접 커밋", "더한·지운 줄", "함께 쓴 사람", "지금 줄", "지금 줄 비율");
 
   /** 결과서 본문(PDF)용 간추린 열 — 전체 열은 xlsx·md. */
   public static final List<String> REVIEW_BRIEF_HEADER =
@@ -133,7 +150,11 @@ public final class ContribMaps {
               String.join(", ", p.groups()),
               String.valueOf(p.transactions()),
               String.valueOf(p.bulk()),
-              String.valueOf(p.merges())));
+              String.valueOf(p.merges()),
+              String.valueOf(p.estimated()),
+              String.valueOf(p.estimatedOwned()),
+              String.valueOf(p.aiCommits()),
+              String.valueOf(p.aiLines())));
     }
     return rows;
   }
@@ -145,17 +166,38 @@ public final class ContribMaps {
       rows.add(
           List.of(
               p.name() + (p.active() ? "" : " (최근 없음)"),
-              String.valueOf(p.commits()),
-              p.added() + " / " + p.deleted(),
+              p.commits() + (p.aiCommits() > 0 ? " (AI " + p.aiCommits() + ")" : ""),
+              p.added() + " / " + p.deleted() + estimatedTag(p.estimated()),
               String.valueOf(p.files()),
               String.valueOf(p.days()),
               p.survived() + (p.survival() < 0 ? "" : " (" + pct(p.survival()) + ")"),
-              p.owned() + " (" + pct(p.share()) + ")",
+              p.owned() + " (" + pct(p.share()) + ")" + estimatedTag(p.estimatedOwned()),
               ratio(p.testShare()),
               String.valueOf(p.merges()),
               String.join(", ", main.subList(0, Math.min(2, main.size())))));
     }
     return rows;
+  }
+
+  /** AI 도우미 표 행(D-154). */
+  public static List<List<String>> aiRows(Contrib c) {
+    return c.review().ai().stream()
+        .map(
+            a ->
+                List.of(
+                    a.tool(),
+                    String.valueOf(a.commits()),
+                    String.valueOf(a.authored()),
+                    String.valueOf(a.lines()),
+                    String.valueOf(a.people()),
+                    String.valueOf(a.current()),
+                    pct(a.share())))
+        .toList();
+  }
+
+  /** 추정 몫 꼬리표 " (추정 12)" — 없으면 빈 값. */
+  static String estimatedTag(int n) {
+    return n > 0 ? " (추정 " + n + ")" : "";
   }
 
   public static List<List<String>> identityRows(Contrib c) {
@@ -418,7 +460,21 @@ public final class ContribMaps {
             .map(ContribMaps::contributor)
             .toList());
     m.put("identities", r.identities().stream().map(ContribMaps::identity).toList());
+    m.put("ai", r.ai().stream().map(ContribMaps::aiUse).toList());
+    m.put("aiNote", AI_NOTE);
     m.put("limits", REVIEW_LIMITS);
+    return m;
+  }
+
+  static Map<String, Object> aiUse(Contrib.AiUse a) {
+    Map<String, Object> m = new LinkedHashMap<>();
+    m.put("tool", a.tool());
+    m.put("commits", a.commits());
+    m.put("authored", a.authored());
+    m.put("lines", a.lines());
+    m.put("people", a.people());
+    m.put("currentLines", a.current());
+    m.put("share", Math.round(a.share() * 1000) / 1000.0);
     return m;
   }
 
@@ -444,6 +500,10 @@ public final class ContribMaps {
     m.put("transactions", p.transactions());
     m.put("bulkCommits", p.bulk());
     m.put("merges", p.merges());
+    m.put("estimatedLines", p.estimated());
+    m.put("estimatedOwnedLines", p.estimatedOwned());
+    m.put("aiCommits", p.aiCommits());
+    m.put("aiLines", p.aiLines());
     return m;
   }
 
